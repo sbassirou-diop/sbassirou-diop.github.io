@@ -9,7 +9,7 @@ project:
 website:
   title: "S. Bassirou Diop"
   description: "Hydrologist working on water resources, hydrological modelling and extremes in a changing climate."
-  site-url: https://diopbachir.github.io
+  site-url: https://sbassirou-diop.github.io
   open-graph: true
   search: false
   navbar:
