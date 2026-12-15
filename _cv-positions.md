@@ -1,6 +1,6 @@
 ## Employment
 
-Nov 2026 – Nov 2027
+Nov 2026 – Present
 : **Postdoctoral researcher**, IMT Mines Alès (CREER), France. Climate projections and bias correction in the ADEME-funded PREV'IA project, for Southern France (Montpellier and Perpignan).
 
 Apr – July 2026
