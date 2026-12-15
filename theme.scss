@@ -65,7 +65,7 @@ p, li { text-wrap: pretty; }
 .intro { display: grid; grid-template-columns: minmax(0, 1fr) 12rem; gap: 2rem clamp(2rem, 6vw, 5rem); align-items: start; }
 .intro h1 { font-size: clamp(1.6rem, 3vw, 2.1rem); margin: 0 0 1rem; }
 .intro p { max-width: 38rem; }
-.portrait img { width: 88%; aspect-ratio: 6/5; object-position: center 25%; object-fit: cover; border-radius: 4px; display: block; }
+.portrait img { width: 88%; aspect-ratio: 6/5; object-position: center top; object-fit: cover; border-radius: 4px; display: block; }
 .portrait p { margin: 0; }
 .portrait p + p { margin-top: .75rem; font-size: .92rem; color: $mute; line-height: 1.45; }
 .portrait a[href^="mailto:"] { font-size: .86rem; white-space: nowrap; }
