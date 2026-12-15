@@ -38,3 +38,4 @@ format:
     anchor-sections: false
     email-obfuscation: references
     link-external-newwindow: false
+    include-after-body: assets/side-nav.html

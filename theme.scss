@@ -62,12 +62,13 @@ a:focus-visible { outline: 3px solid $laterite; outline-offset: 3px; border-radi
 p, li { text-wrap: pretty; }
 
 /* Home */
-.intro { display: grid; grid-template-columns: minmax(0, 1fr) 15rem; gap: 2rem clamp(2rem, 6vw, 5rem); align-items: start; }
+.intro { display: grid; grid-template-columns: minmax(0, 1fr) 12rem; gap: 2rem clamp(2rem, 6vw, 5rem); align-items: start; }
 .intro h1 { font-size: clamp(1.6rem, 3vw, 2.1rem); margin: 0 0 1rem; }
 .intro p { max-width: 38rem; }
-.portrait img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 4px; display: block; }
+.portrait img { width: 100%; aspect-ratio: 6/5; object-position: center 25%; object-fit: cover; border-radius: 4px; display: block; }
 .portrait p { margin: 0; }
 .portrait p + p { margin-top: .75rem; font-size: .92rem; color: $mute; line-height: 1.45; }
+.portrait a[href^="mailto:"] { font-size: .86rem; white-space: nowrap; }
 .profiles ul, .profiles p { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin: 1.5rem 0 0; font-weight: 600; }
 
 /* Work entries: projects and courses */
@@ -112,6 +113,7 @@ main.content dd p { margin: 0; }
 
 /* Quarto overrides */
 main.content > section.level2:first-of-type > h2:first-child { margin-top: 3.5rem; }
+main.content > .intro + section.level2 > h2:first-child { margin-top: .5rem; }
 main.content > section.level1 > h1 { margin-top: 0; }
 body .nav-footer { padding-inline: var(--gutter); border-top: 0; box-shadow: 0 -1px 0 $line; }
 body .nav-footer .nav-footer-left, body .nav-footer .nav-footer-right { flex: 0 1 auto; padding: 0; margin: 0; }
@@ -169,3 +171,37 @@ a[href*="linkedin.com"] { --logo: url("data:image/svg+xml,%3Csvg role=%22img%22 
 .profiles a[href^="mailto:"]::before, .nav-footer-right a[href^="mailto:"]::before { content: ""; width: 1.15em; height: 1.15em; flex: none; background: currentColor; -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }
 .portrait .name { font-size: 1.15rem; font-weight: 650; color: $ocean; }
 .portrait p + p + p { margin-top: .4rem; }
+
+/* Collapsible section panel on the left (built by assets/side-nav.html) */
+#side-nav { display: none; }
+@media (min-width: 992px) {
+  body.has-side-nav #quarto-content {
+    display: flex; align-items: flex-start; max-width: calc(var(--page) + 2 * var(--gutter) + 14rem); margin: 0 auto;
+  }
+  body.has-side-nav #quarto-content > main#quarto-document-content.content { flex: 1 1 0; min-width: 0; margin: 0 !important; }
+  #side-nav {
+    display: block; flex: 0 0 14rem; position: sticky; top: 1.5rem; margin: 3.4rem 0 0; padding-left: var(--gutter);
+    font-size: .95rem;
+  }
+  body.side-collapsed #side-nav { flex-basis: 3.5rem; }
+  .side-toggle {
+    display: flex; align-items: center; gap: .6rem; background: none; border: 0; padding: .25rem 0; cursor: pointer;
+    font: inherit; font-weight: 650; color: $ocean;
+  }
+  .side-toggle:hover .side-title { text-decoration: underline; text-underline-offset: .2em; }
+  .side-chevron {
+    width: .55rem; height: .55rem; border-right: 2px solid $mute; border-bottom: 2px solid $mute;
+    transform: rotate(45deg); margin: 0 .25rem .2rem 0;
+  }
+  body.side-collapsed .side-chevron { transform: rotate(-45deg); margin: 0 .25rem 0 0; }
+  body.side-collapsed .side-title, body.side-collapsed #side-list { display: none; }
+  #side-list { list-style: none; margin: .75rem 0 0; padding: 0; border-left: 1px solid $line; }
+  #side-list li { margin: 0; }
+  #side-list a {
+    display: block; padding: .4rem .5rem .4rem .9rem; margin-left: -1px; border-left: 2px solid transparent;
+    color: $mute; line-height: 1.35; text-wrap: balance;
+  }
+  #side-list a:hover { color: $ocean; text-decoration: none; }
+  #side-list a[aria-current] { color: $ocean; font-weight: 650; border-left-color: $laterite; }
+}
+@media print { #side-nav { display: none !important; } }

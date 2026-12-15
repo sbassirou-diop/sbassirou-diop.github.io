@@ -1,7 +1,9 @@
 ---
 pagetitle: "S. Bassirou Diop, hydrologist"
 description: "Hydrologist and postdoctoral researcher at IMT Mines Alès. Hydrological modelling, water resources, extremes and climate change."
-image: assets/portrait.jpg
+image: assets/share.jpg
+twitter-card:
+  card-style: summary
 page-layout: full
 ---
 
