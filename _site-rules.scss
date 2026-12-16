@@ -71,13 +71,19 @@ main.content dd p { margin: 0; }
 .btn-cv a:hover { background: $ocean; text-decoration: none; }
 
 @media (max-width: 767px) {
-  .navbar > .container-fluid { justify-content: space-between; }
+  .navbar > .container-fluid { justify-content: flex-start; }
   .navbar .navbar-brand-container { order: 0; }
   .navbar .navbar-toggler { order: 1; padding-right: 0; }
   .navbar .navbar-collapse { order: 2; }
   body #quarto-content > main#quarto-document-content.content { padding-top: 2rem !important; }
   .intro { grid-template-columns: 1fr; }
-  .portrait { max-width: 13rem; order: -1; }
+  /* On a phone the portrait becomes a compact card: a small photo beside the name and affiliation */
+  .portrait { order: -1; display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: .1rem 1rem; align-items: center; margin-bottom: .5rem; }
+  .portrait > p:first-child { grid-row: 1 / span 2; }
+  .portrait img { width: 100%; aspect-ratio: 1 / 1; border-radius: 50%; }
+  .portrait p + p { margin-top: 0; }
+  .portrait p + p + p { margin-top: 0; font-size: .85rem; }
+  .portrait a[href^="mailto:"] { white-space: normal; overflow-wrap: anywhere; font-size: .82rem; }
   .entry { grid-template-columns: 1fr; }
   main.content dl { grid-template-columns: 1fr; gap: 0; }
   main.content dt, main.content dd { grid-column: 1; }
@@ -95,10 +101,11 @@ body .nav-footer .nav-footer-left, body .nav-footer .nav-footer-right { flex: 0 
 body .nav-footer .nav-footer-center { display: none; }
 body .nav-footer { justify-content: space-between; }
 @media (max-width: 767px) {
-  body .navbar .navbar-brand-container { margin: 0 auto 0 0; padding: 0; }
+  body .navbar .navbar-brand-container { margin: 0 !important; padding: 0; }
   body .navbar .navbar-brand { margin: 0; }
-  body .navbar .navbar-toggler { margin: 0 0 0 auto; padding: .25rem 0; border: 0; }
-  body .navbar .quarto-navbar-tools { display: none; }
+  body .navbar .navbar-toggler { order: 3 !important; margin: 0 0 0 .5rem; padding: .25rem 0; border: 0; }
+  body .navbar #quarto-search { order: 1 !important; margin-left: auto !important; }
+  body .navbar .quarto-navbar-tools { display: flex; align-items: center; order: 2 !important; margin-left: .25rem; }
   main.content h2, main.content h2.anchored { margin-top: 3rem !important; }
   main.content .entry h2, main.content .entry h2.anchored { margin-top: 0 !important; }
 }
