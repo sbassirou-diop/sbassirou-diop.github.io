@@ -17,7 +17,7 @@ Open, hands-on tutorials for students and researchers.
 ::: {.body}
 ## Remote Sensing and Land Cover Mapping with Python
 
-[Bachelor level, 2025]{.when}
+[Bachelor level, 2026]{.when}
 
 A five-chapter practical course that goes from the first lines of Python to a land cover map. It covers Landsat imagery and cloud-free composites from Google Earth Engine, spectral indices, the principles of machine learning, and a supervised Random Forest classification of the Saint-Louis area in Senegal, with training data digitised in QGIS and the area of each class measured in a suitable projection.
 
