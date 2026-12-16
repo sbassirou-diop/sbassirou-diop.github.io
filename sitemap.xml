@@ -2,22 +2,46 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://sbassirou-diop.github.io/publications.html</loc>
-    <lastmod>2026-12-14T14:36:24.396Z</lastmod>
+    <lastmod>2026-12-15T18:45:01.384Z</lastmod>
   </url>
   <url>
     <loc>https://sbassirou-diop.github.io/index.html</loc>
-    <lastmod>2026-12-15T15:01:17.916Z</lastmod>
+    <lastmod>2026-12-15T18:45:01.375Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sbassirou-diop.github.io/courses/remote-sensing/05-classification.html</loc>
+    <lastmod>2026-12-16T00:16:22.282Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sbassirou-diop.github.io/courses/remote-sensing/03-spectral-indices.html</loc>
+    <lastmod>2026-12-16T00:12:58.148Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sbassirou-diop.github.io/courses/remote-sensing/01-python.html</loc>
+    <lastmod>2026-12-15T19:06:24.414Z</lastmod>
   </url>
   <url>
     <loc>https://sbassirou-diop.github.io/courses.html</loc>
-    <lastmod>2026-12-14T14:32:56.716Z</lastmod>
+    <lastmod>2026-12-15T18:45:01.384Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sbassirou-diop.github.io/courses/remote-sensing/02-landsat-gee.html</loc>
+    <lastmod>2026-12-15T23:11:18.194Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sbassirou-diop.github.io/courses/remote-sensing/04-ml-concepts.html</loc>
+    <lastmod>2026-12-16T00:15:37.870Z</lastmod>
+  </url>
+  <url>
+    <loc>https://sbassirou-diop.github.io/courses/remote-sensing/index.html</loc>
+    <lastmod>2026-12-15T18:45:01.375Z</lastmod>
   </url>
   <url>
     <loc>https://sbassirou-diop.github.io/cv.html</loc>
-    <lastmod>2026-12-14T14:36:24.396Z</lastmod>
+    <lastmod>2026-12-15T18:45:01.384Z</lastmod>
   </url>
   <url>
     <loc>https://sbassirou-diop.github.io/projects.html</loc>
-    <lastmod>2026-12-15T01:39:56.783Z</lastmod>
+    <lastmod>2026-12-15T18:45:01.384Z</lastmod>
   </url>
 </urlset>
