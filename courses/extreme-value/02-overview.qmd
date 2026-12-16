@@ -15,11 +15,8 @@ What extreme value theory says, how extreme events are sampled, and what you wil
 
 ```{r}
 #| include: false
-# tighter margins for the base R plots
-knitr::knit_hooks$set(par = function(before, options) {
-  if (before && options$fig.show != "none") par(mar = c(4, 4, 1, 1))
-})
-knitr::opts_chunk$set(par = TRUE)
+library(ggplot2)
+source("_theme.R")
 ```
 
 ## EVT: Extreme Value Theory {#sec-evt}
@@ -30,7 +27,7 @@ Imagine we have daily observational data for a random variable (e.g., river disc
 #| echo: false
 #| message: false
 #| warning: false
-#| fig-height: 5
+#| fig-height: 3.8
 #| layout-ncol: 3
 #| fig-cap: "Illustration of the Extreme Value Theory (EVT)"
 #| fig-subcap: 
@@ -70,22 +67,20 @@ df_maxima <- data.frame(value = simulated_gumbel, type = "Max")
 # theming
 mytheme = function()
 {
-    theme_minimal(base_size=16) +
-    theme(axis.title=element_text(size=16, face="bold"),
-          axis.text=element_text(size=16, color="black"))
+    theme_course(base_size = 13)
 }
 
 # Panel 1: Normal distribution with overlaid sampling points
 p1 <- ggplot(df1, aes(x)) +
-  geom_density(fill = "lightblue", alpha = 0.5) +
-  geom_point(data = df_means, aes(x = value, y = 0), color = "blue", alpha = 0.5, shape = 17, size = 2) +
-  geom_point(data = df_maxima, aes(x = value, y = 0), color = "red", alpha = 0.5, shape = 17, size = 2) +
+  geom_density(fill = "#c9dce9", alpha = 0.5) +
+  geom_point(data = df_means, aes(x = value, y = 0), color = ev$river, alpha = 0.5, shape = 17, size = 2) +
+  geom_point(data = df_maxima, aes(x = value, y = 0), color = ev$rust, alpha = 0.5, shape = 17, size = 2) +
   labs(x = "x", y = "Density") +
   mytheme()
 
 # Panel 2: Distribution of means
 p2 <- ggplot(df_means, aes(x = value)) +
-  geom_density(fill = "blue", alpha = 0.5) +
+  geom_density(fill = ev$river, alpha = 0.5) +
   labs(x = "Mean", y = "Density") +
   xlim(-1, 1) +
   mytheme()
@@ -93,7 +88,7 @@ p2 <- ggplot(df_means, aes(x = value)) +
 
 # Panel 3: Distribution of maxima
 p3 <- ggplot(df_maxima, aes(x = value)) +
-  geom_density(fill = "red", alpha = 0.5, adjust = 1) +
+  geom_density(fill = ev$rust, alpha = 0.5, adjust = 1) +
   labs(x = "Extreme value (Maxima)", y = "Density") +
   mytheme()
 

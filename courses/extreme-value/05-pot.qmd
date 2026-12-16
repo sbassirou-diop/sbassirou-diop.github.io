@@ -15,11 +15,8 @@ Keep every flood above a high threshold instead of one per year: decluster the p
 
 ```{r}
 #| include: false
-# tighter margins for the base R plots
-knitr::knit_hooks$set(par = function(before, options) {
-  if (before && options$fig.show != "none") par(mar = c(4, 4, 1, 1))
-})
-knitr::opts_chunk$set(par = TRUE)
+library(ggplot2)
+source("_theme.R")
 ```
 
 ## Libraries
@@ -109,10 +106,10 @@ head(Qdata, 6) |> knitr::kable(align=rep("c", 2))
 #| echo: false
 #| eval: true
 #| label: fig-streamflow_ts
-#| fig-height: 4
+#| fig-height: 3.3
 #| fig-cap: Daily streamflow time series.
 
-plot(Qdata$Date, Qdata$Q, type="l", xlab="Time", ylab="Streamflow (Q)", col="dodgerblue")
+plot(Qdata$Date, Qdata$Q, type="l", xlab="Time", ylab="Streamflow (Q)", col=ev$river)
 ```
 
 
@@ -122,7 +119,7 @@ While the optimal threshold is usually determined through diagnostic tools, a re
 
 ```{r}
 #| echo: false
-#| fig-height: 4
+#| fig-height: 3.3
 #| label: fig-allexcedences
 #| fig.cap: "Streamflow time series with all exceedances (red dots) above the initial threshold (the 90th percentile represented by the horizontal blue line)"
 
@@ -132,9 +129,9 @@ q90_exceedances = Qdata |>
                   filter(Q > q90) |>
                   arrange(Date)
 
-plot(Qdata$Date, Qdata$Q, type = "l", col = "grey", main = "", xlab="Time", ylab="Streamflow (Q)")
-points(q90_exceedances$Date, q90_exceedances$Q, col = "red", pch = 19, cex=.5)
-abline(h = q90, col = "blue", lty=1, lwd=2) 
+plot(Qdata$Date, Qdata$Q, type = "l", col = ev$grey, main = "", xlab="Time", ylab="Streamflow (Q)")
+points(q90_exceedances$Date, q90_exceedances$Q, col = ev$rust, pch = 19, cex=.5)
+abline(h = q90, col = ev$river, lty=1, lwd=1.6) 
 ```
 
 The **correlogram** (@fig-acfplot_pot) shows that the extracted peaks are autocorrelated for lag 1, 2 and 3. This reflects dependence between consecutive peaks, and even one or two time step apart, values still influence each other. 
@@ -145,7 +142,7 @@ The **correlogram** (@fig-acfplot_pot) shows that the extracted peaks are autoco
 #| code-summary: "Show the code"
 #| message: true
 #| warning: false
-#| fig-height: 2.5
+#| fig-height: 2.4
 #| label: fig-acfplot_pot
 #| fig-cap: "Autocorrelation (at different lags) of peaks over the selected threshold. The red line represents the 95% confidence interval."
 
@@ -162,12 +159,10 @@ library(ggplot2)
 ggplot(data=bacfdf, mapping=aes(x=lag, y=acf)) +
   geom_hline(aes(yintercept=0)) +
   geom_bar(stat="identity", position="identity", width=.2) +
-  geom_hline(yintercept=conf_limit, linetype="dashed", color="red") +
-  geom_hline(yintercept=-conf_limit, linetype="dashed", color="red") +
+  geom_hline(yintercept=conf_limit, linetype="dashed", color=ev$rust) +
+  geom_hline(yintercept=-conf_limit, linetype="dashed", color=ev$rust) +
   labs(y="ACF", x="Lag") +
-  theme_minimal() +
-  theme(axis.title=element_text(size=10, face="bold", family="Times"),
-        axis.text=element_text(size=10, color="black", family="Times"))
+  theme_course()
 ```
 
 ::: {.margin-note}
@@ -298,15 +293,15 @@ peaks_time_declust = time_sep_declust(data=q90_exceedances, threshold=thres, Are
 
 ```{r}
 #| echo: false
-#| #| fig-height: 4
+#| #| fig-height: 3.3
 #| label: fig-temporaldeclust
 #| fig.cap: "Streamflow time series with all exceedances (red dots) above the threshold (90th percentile - horizontal blue line), along with the declustered peaks (green crosses) using the time-separation rule."
 
 # plot original vs declustered peaks
-plot(Qdata$Date, Qdata$Q, type = "l", col = "grey", main = "", xlab="Time", ylab="Streamflow (Q)")
-points(q90_exceedances$Date, q90_exceedances$Q, col = "red", pch = 19, cex=.5)
-points(peaks_time_declust$Date, peaks_time_declust$Q, col = "green", pch = 3, cex=.7)
-abline(h = thres, col = "blue", lty=1, lwd=2) 
+plot(Qdata$Date, Qdata$Q, type = "l", col = ev$grey, main = "", xlab="Time", ylab="Streamflow (Q)")
+points(q90_exceedances$Date, q90_exceedances$Q, col = ev$rust, pch = 19, cex=.5)
+points(peaks_time_declust$Date, peaks_time_declust$Q, col = ev$green, pch = 3, cex=.7)
+abline(h = thres, col = ev$river, lty=1, lwd=1.6) 
 ```
 
 Now, we apply the **magnitude differential rule** to the temporally declustered peaks. To achieve this, we need to define another function which takes as arguments the **temporally declustered data**, the **original streamflow data**, and the **fraction** to compute magnitude differential, set to **2/3**.
@@ -373,16 +368,16 @@ peaks_final = magnitude_diff_declust(data=peaks_time_declust, original_data=Qdat
 
 ```{r}
 #| echo: false
-#| #| fig-height: 4
+#| #| fig-height: 3.3
 #| label: fig-finaldeclust
 #| fig.cap: "Streamflow time series with all exceedances (red dots) above the threshold (90th percentile - horizontal blue line), along with the declustered peaks (green crosses) using the time-separation rule, and the declustered peaks (blue dots) using the magnitude difference rule."
 
 # plot original vs declustered peaks
-plot(Qdata$Date, Qdata$Q, type = "l", col = "grey", main = "", xlab="Time", ylab="Streamflow (Q)")
-points(q90_exceedances$Date, q90_exceedances$Q, col = "red", pch = 19, cex=.5)
-points(peaks_time_declust$Date, peaks_time_declust$Q, col = "green", pch = 3, cex=.7)
-points(peaks_final$Date, peaks_final$Q, col = "blue", pch = 19, cex=.5)
-abline(h = thres, col = "blue", lty=1, lwd=2) 
+plot(Qdata$Date, Qdata$Q, type = "l", col = ev$grey, main = "", xlab="Time", ylab="Streamflow (Q)")
+points(q90_exceedances$Date, q90_exceedances$Q, col = ev$rust, pch = 19, cex=.5)
+points(peaks_time_declust$Date, peaks_time_declust$Q, col = ev$green, pch = 3, cex=.7)
+points(peaks_final$Date, peaks_final$Q, col = ev$river, pch = 19, cex=.5)
+abline(h = thres, col = ev$river, lty=1, lwd=1.6) 
 ```
 
 The magnitude differential rule discards `r nrow(peaks_time_declust) - nrow(peaks_final)` of the `r nrow(peaks_time_declust)` peaks kept by the time separation rule, so that `r nrow(peaks_final)` independent peaks remain.
@@ -395,7 +390,7 @@ The magnitude differential rule discards `r nrow(peaks_time_declust) - nrow(peak
 #| code-summary: "Show the code"
 #| message: true
 #| warning: false
-#| fig-height: 2.5
+#| fig-height: 2.4
 #| label: fig-acfdeclust
 #| fig-cap: "Autocorrelation (at different lags) of **declustered** peaks value. The red line represents the 95% confidence interval."
 
@@ -412,12 +407,10 @@ library(ggplot2)
 ggplot(data=bacfdf, mapping=aes(x=lag, y=acf)) +
   geom_hline(aes(yintercept=0)) +
   geom_bar(stat="identity", position="identity", width=.2) +
-  geom_hline(yintercept=conf_limit, linetype="dashed", color="red") +
-  geom_hline(yintercept=-conf_limit, linetype="dashed", color="red") +
+  geom_hline(yintercept=conf_limit, linetype="dashed", color=ev$rust) +
+  geom_hline(yintercept=-conf_limit, linetype="dashed", color=ev$rust) +
   labs(y="ACF", x="Lag") +
-  theme_minimal() +
-  theme(axis.title=element_text(size=10, face="bold", family="Times"),
-        axis.text=element_text(size=10, color="black", family="Times"))
+  theme_course()
 ```
 
 To further assess the independence of the declustered peaks, we apply the Wald-Wolfowitz independence test.
@@ -499,19 +492,19 @@ For diagnosing an appropriate choice, the chunk above produces the **MRL** plot 
 
 x = peaks_final$Q
 POT::mrlplot(x)
-abline(v = 10, col = "red", lty = 2, lwd = 2)  # Vertical line at q = 10
+abline(v = 10, col = ev$rust, lty = 2, lwd = 1.6)  # Vertical line at q = 10
 ```
 
 ```{r}
 #| echo: false
 #| eval: true
 #| label: fig-mrlplot
-#| fig-height: 5
+#| fig-height: 3.8
 #| fig-cap: "The threshold selection: the mean residual life (mean excess) plot with dashed green lines indicating the 95% confidence intervals for the mean excesses. The vertical red dashed line indicates the threshold $q = 10$."
 
 x = na.omit(peaks_final$Q)
-POT::mrlplot(x, col=c("green", "black", "green"), lty=c(2, 1, 2), nt=200, main="")
-abline(v = 10, col = "red", lty = 2, lwd = 2) 
+POT::mrlplot(x, col=c(ev$grey, ev$ocean, ev$grey), lty=c(2, 1, 2), nt=200, main="")
+abline(v = 10, col = ev$rust, lty = 2, lwd = 1.6) 
 ```
 
 
@@ -520,7 +513,7 @@ Finally, we can extract the extreme values above the threshold $q = 10$ and use 
 ```{r}
 #| echo: true
 #| label: fig-finalpeak
-#| fig-height: 5
+#| fig-height: 3.8
 #| fig-cap: "Streamflow time series with the final peaks extracted (blue dots) above the threshold $q = 10$, represented by red horizontal line."
 
 # extract final peaks
@@ -528,9 +521,9 @@ thres = 10
 peaks_final = filter(peaks_final, Q > thres)
 
 # plot the final peaks
-plot(Qdata$Date, Qdata$Q, type = "l", col = "grey", main = "", xlab="Time", ylab="Streamflow (Q)")
-points(peaks_final$Date, peaks_final$Q, col = "blue", cex=.5)
-abline(h = 10, col = "red", lwd=2)
+plot(Qdata$Date, Qdata$Q, type = "l", col = ev$grey, main = "", xlab="Time", ylab="Streamflow (Q)")
+points(peaks_final$Date, peaks_final$Q, col = ev$river, cex=.5)
+abline(h = 10, col = ev$rust, lwd=1.6)
 ```
 
 
@@ -688,7 +681,7 @@ The only thing that changes here, compared to the **block maxima models**, is th
 ```{r}
 #| echo: true
 #| cache: false
-#| fig-height: 4
+#| fig-height: 3.3
 #| label: fig-gpfitdiag-stationary
 #| fig-cap: "Diagnostic plots for the General Pareto (GP) distribution fitted to the threshold exceedances series in a stationary context."
 
@@ -886,10 +879,7 @@ rlplot = dataplot |>
          scale_x_date(expand=c(0.01, 0.01)) +
          scale_y_continuous(expand=c(0.01, 0.01)) +
          guides(color=guide_legend(keywidth=3)) +
-         theme_bw() +
-         theme(legend.text=element_text(size=12),
-               axis.title=element_text(size=12),
-               axis.text=element_text(size=12, color="black")) +
+         theme_course() +
          labs(x="Time", y="Return level (Q)", color=NULL)
            
 print(rlplot)
@@ -900,7 +890,7 @@ print(rlplot)
 ```{r}
 #| echo: false
 #| cache: false
-#| fig-height: 4
+#| fig-height: 3.3
 #| label: fig-effective-return-levels
 #| fig-cap: "Effective return levels from the NS-GP model. Each line represents a different return period (i.e., 2-, 5-, 10-, 20-, 50-, and 100-year floods), and the colour coding indicates these return periods. The x-axis shows the date of each peak, and the y-axis indicates the estimated flood quantiles."
 
@@ -1001,7 +991,7 @@ data.frame(
 ```{r}
 #| echo: false
 #| label: fig-compare
-#| fig-height: 4
+#| fig-height: 3.3
 #| fig-cap: "Flood quantiles estimated with the GEV (block maxima) and the GP (POT) distributions. The bars are the 95% confidence intervals."
 
 comparison |>
@@ -1009,9 +999,7 @@ comparison |>
   geom_pointrange(aes(ymin = lower, ymax = upper), position = position_dodge(width = 0.06), linewidth = 0.6) +
   scale_x_log10(breaks = rperiods) +
   scale_color_manual(values = c("GEV (block maxima)" = "#a8431f", "GP (POT)" = "#0a5f93")) +
-  theme_bw() +
-  theme(legend.position = "top", legend.title = element_blank(),
-        axis.title = element_text(size = 12), axis.text = element_text(size = 12, color = "black")) +
+  theme_course() +
   labs(x = "Return period (years)", y = "Return level (Q)")
 ```
 

@@ -1,0 +1,26 @@
+# Shared look of the figures of the remote sensing course (read from this folder by matplotlib)
+figure.dpi: 150
+figure.facecolor: white
+font.size: 10.5
+axes.edgecolor: "#51636f"
+axes.linewidth: 0.8
+axes.labelcolor: "#0f2a43"
+axes.titlecolor: "#0f2a43"
+axes.titleweight: bold
+axes.titlesize: 11.5
+axes.titlepad: 8
+axes.labelsize: 10.5
+axes.spines.top: False
+axes.spines.right: False
+axes.grid: True
+axes.axisbelow: True
+grid.color: "#e1e7ec"
+grid.linewidth: 0.6
+xtick.color: "#51636f"
+ytick.color: "#51636f"
+xtick.direction: out
+ytick.direction: out
+legend.frameon: False
+axes.prop_cycle: cycler('color', ['#0a5f93', '#a8431f', '#2f855a', '#c8963e', '#6b5b95', '#51636f'])
+image.cmap: viridis
+savefig.bbox: tight

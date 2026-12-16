@@ -25,6 +25,8 @@ The data used in this practical are available for download below. We will be wor
 :::
 
 Save the file in a folder named `data`, next to your scripts or Quarto documents, so that `./data/discharge.csv` works as in the chapters.
+
+The figures of the chapters share one small style file. To reproduce them exactly, [download `_theme.R`](_theme.R){download="_theme.R"}, save it next to your script and run `source("_theme.R")` once, after loading {ggplot2}. It defines the colours (`ev$river`, `ev$rust`, …) and the `theme_course()` used in the code. Without it, replace those by your own colours and by `theme_minimal()`.
 :::
 
 ## R (environment) & Rstudio (IDE)

@@ -15,11 +15,8 @@ Extract the annual maximum flood, check independence, test for a trend, fit the 
 
 ```{r}
 #| include: false
-# tighter margins for the base R plots
-knitr::knit_hooks$set(par = function(before, options) {
-  if (before && options$fig.show != "none") par(mar = c(4, 4, 1, 1))
-})
-knitr::opts_chunk$set(par = TRUE)
+library(ggplot2)
+source("_theme.R")
 ```
 
 ## Libraries
@@ -141,19 +138,15 @@ hydro_year_starts <- unique(streamflow$hydro_year_start)
 
 # Plot with enhancements
 ggplot(streamflow, aes(x = date, y = Q)) +
-    geom_line(color = "steelblue", size = 0.3, alpha = 0.8) +
-    geom_point(data = maxima, aes(x = date, y = Q), color = "red", size = .7, shape = 8) +
-    geom_vline(xintercept = hydro_year_starts, linetype = "dashed", color = "gray40", alpha = 0.6) +
-    scale_x_date(date_breaks = "1 years", date_labels = "%Y") +
+    geom_line(color = ev$river, size = 0.3, alpha = 0.8) +
+    geom_point(data = maxima, aes(x = date, y = Q), color = ev$rust, size = .7, shape = 8) +
+    geom_vline(xintercept = hydro_year_starts, linetype = "dashed", color = ev$mute, alpha = 0.6) +
+    scale_x_date(date_breaks = "5 years", date_labels = "%Y") +
     labs(
         x = "Date",
         y = "Streamflow (Q)"
     ) +
-    theme_minimal(base_size = 5) +
-    theme(
-        axis.title = element_text(size = 5, face = "bold"),
-        axis.text = element_text(size = 5, color = "black"),
-    )
+    theme_course()
 
 
 ```
@@ -219,14 +212,10 @@ functions from the `dplyr` and `ggplot2` library to create the plot.
 #| code-summary: "Show the code"
 
 amf.plot <- ggplot() +
-    geom_line(data = Qdata, aes(x = Date, y = Q), color = "steelblue", size = 0.7, alpha = 0.8) +
-    geom_point(data = extractedAMF, aes(x = Date, y = AMAX), color = "red", size = 1.2) +
+    geom_line(data = Qdata, aes(x = Date, y = Q), color = ev$river, size = 0.7, alpha = 0.8) +
+    geom_point(data = extractedAMF, aes(x = Date, y = AMAX), color = ev$rust, size = 1.2) +
     labs(x = "Date", y = "Discharge (Q)") +
-    theme_minimal(base_size = 13) +
-    theme(
-        axis.title = element_text(size = 12, face = "bold"),
-        axis.text = element_text(size = 12, color = "black")
-    )
+    theme_course()
 print(amf.plot)
 ```
 
@@ -234,7 +223,7 @@ print(amf.plot)
 #| echo: false
 #| message: false
 #| warning: false
-#| fig-height: 3
+#| fig-height: 2.8
 #| label: fig-amf_with_dailystreamflow
 #| fig-cap: "Daily streamflow time series (blue) and with Extracted Annual Peak Floods (red) extracted using the Block-Maxima Approach"
 
@@ -291,7 +280,7 @@ The chunk below generates @fig-acfplot, the correlogram of the annual maxima:
 #| code-summary: "Show the code"
 #| message: true
 #| warning: false
-#| fig-height: 2.5
+#| fig-height: 2.4
 #| label: fig-acfplot
 #| fig-cap: "Autocorrelation (at different lags) of Annual Maximum Flood (AMAX). The red line represents the 95% confidence interval."
 
@@ -308,14 +297,10 @@ library(ggplot2)
 ggplot(data = bacfdf, mapping = aes(x = lag, y = acf)) +
     geom_hline(aes(yintercept = 0)) +
     geom_bar(stat = "identity", position = "identity", width = .2) +
-    geom_hline(yintercept = conf_limit, linetype = "dashed", color = "red") +
-    geom_hline(yintercept = -conf_limit, linetype = "dashed", color = "red") +
+    geom_hline(yintercept = conf_limit, linetype = "dashed", color = ev$rust) +
+    geom_hline(yintercept = -conf_limit, linetype = "dashed", color = ev$rust) +
     labs(y = "ACF", x = "Lag") +
-    theme_minimal() +
-    theme(
-        axis.title = element_text(size = 10, face = "bold", family = "Times"),
-        axis.text = element_text(size = 10, color = "black", family = "Times")
-    )
+    theme_course()
 ```
 
 ::: {.margin-note}
@@ -458,13 +443,13 @@ level.
 #| message: false
 #| code-fold: true
 #| code-summary: "Show the code"
-#| fig-height: 3
+#| fig-height: 2.8
 #| label: fig-amfevolution
 #| fig-cap: "Evolution of the annual peak flood over time."
 
 lineplot <- ggplot(extractedAMF, aes(Year, AMAX)) +
-    geom_line(color = "blue", linewidth = 1) +
-    geom_smooth(color = "red", linewidth = 1, method = "lm", se = F)
+    geom_line(color = ev$river, linewidth = 1) +
+    geom_smooth(color = ev$rust, linewidth = 1, method = "lm", se = F)
 print(lineplot)
 ```
 
@@ -812,7 +797,7 @@ confidence bands (top-right).
 ```{r}
 #| echo: true
 #| cache: false
-#| fig-height: 4
+#| fig-height: 3.3
 #| label: fig-gevfitdiag-stationary
 #| fig-cap: "Diagnostic plots for the Generalized Extreme Value (GEV) distribution fitted to the Annual Maximum Flood (AMF) series in a Stationary Context"
 
@@ -857,7 +842,7 @@ Gumbel distribution fitted to the Annual Maximum Floods:
 ```{r}
 #| echo: true
 #| cache: false
-#| fig-height: 4
+#| fig-height: 3.3
 #| label: fig-gumfitdiag-stationary
 #| fig-cap: "Diagnostic plots for the Gumbel distribution fitted to the Annual Maximum Flood (AMF) series in a Stationary Context"
 
@@ -1010,7 +995,7 @@ with 95% confidence bands (top-right).
 ```{r}
 #| echo: true
 #| cache: false
-#| fig-height: 4
+#| fig-height: 3.3
 #| label: fig-gevfitdiag-ns
 #| fig-cap: "Diagnostic plots for the Non-Stationary Generalized Extreme Value (NS-GEV) distribution fitted to the Annual Maximum Flood (AMF) series"
 
@@ -1231,10 +1216,7 @@ rlplot = dataplot %>%
          scale_x_continuous(expand=c(0.01, 0.01)) +
          scale_y_continuous(expand=c(0.01, 0.01), limits = c(20, 150), breaks=seq(25, 200, by=25)) +
          guides(color=guide_legend(keywidth=3)) +
-         theme_bw() +
-         theme(legend.text=element_text(size=12),
-               axis.title=element_text(size=12),
-               axis.text=element_text(size=12, color="black")) +
+         theme_course() +
          labs(x="Time (Year)", y="Return level (Q)", color=NULL)
            
 print(rlplot)
@@ -1246,7 +1228,7 @@ trends in flood quantiles across different time periods.
 ```{r}
 #| echo: false
 #| cache: false
-#| fig-height: 4
+#| fig-height: 3.3
 #| label: fig-effective-return-levels
 #| fig-cap: "Effective return levels from the NS-GEV model. Each line represents a different return period (i.e., 2-, 5-, 10-, 20-, 50-, and 100-year floods), and the colour coding indicates these return periods. The x-axis denotes the time index (year), and the y-axis indicates the estimated flood quantiles."
 

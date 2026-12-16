@@ -134,7 +134,7 @@ main.content dl + p { margin-top: 1.25rem; }
 .hero-split .hero-figure { margin: 0; max-width: none; }
 .hero-authors { margin-top: 1.5rem; color: $mute; font-size: .95rem; max-width: 36rem; }
 .hero-authors p { margin: 0; }
-@media (max-width: 52rem) { .hero-split { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } }
+@media (max-width: 40rem) { .hero-split { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } }
 .hero-figure.compact { margin-top: 1.75rem; max-width: 26rem; }
 .hero-figure.compact figcaption, .hero-figure.compact .figure-caption { font-size: .85rem; margin-top: .4rem; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1.25rem 2rem; margin: 1.5rem 0 0; padding: 1.4rem 0; border-block: 1px solid $line; }
