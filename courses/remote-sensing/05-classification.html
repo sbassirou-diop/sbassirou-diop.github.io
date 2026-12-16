@@ -153,7 +153,7 @@ window.Quarto = {
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="../../courses.html"> 
-<span class="menu-text">Courses</span></a>
+<span class="menu-text">Courses | Guides</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="../../cv.html"> 
@@ -297,7 +297,7 @@ Check the licence of your reference imagery
 </section>
 <section id="build-the-training-table-in-python" class="level2">
 <h2 data-anchor-id="build-the-training-table-in-python">Build the training table in Python</h2>
-<div id="7a8af5f8" class="cell" data-execution_count="2">
+<div id="b717e3bb" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> geopandas <span class="im">as</span> gpd</span>
@@ -312,7 +312,7 @@ Check the licence of your reference imagery
 <section id="load-the-image-and-the-points" class="level3">
 <h3 data-anchor-id="load-the-image-and-the-points">Load the image and the points</h3>
 <p>The points must be in the same coordinate system as the image, or they would be placed at the wrong location. We reproject them to the CRS of the raster whatever their original system.</p>
-<div id="8967df92" class="cell" data-execution_count="3">
+<div id="b0fa668a" class="cell" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>points <span class="op">=</span> gpd.read_file(points_path).dropna(subset<span class="op">=</span>[<span class="st">"class_id"</span>])</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>points[<span class="st">"class_id"</span>] <span class="op">=</span> points[<span class="st">"class_id"</span>].astype(<span class="bu">int</span>)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -340,7 +340,7 @@ Name: count, dtype: int64</code></pre>
 <section id="sample-the-pixel-values" class="level3">
 <h3 data-anchor-id="sample-the-pixel-values">Sample the pixel values</h3>
 <p><code>rasterio</code> can read the value of every band at a list of coordinates. Each row of the resulting table is a point, each column a band, and a last column holds the class to predict.</p>
-<div id="e27504bd" class="cell" data-execution_count="4">
+<div id="74c4286a" class="cell" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>coords <span class="op">=</span> [(g.x, g.y) <span class="cf">for</span> g <span class="kw">in</span> points.geometry]</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> rasterio.<span class="bu">open</span>(image_path) <span class="im">as</span> src:</span>
@@ -442,7 +442,7 @@ Keep the order
 <section id="clean-the-data" class="level3">
 <h3 data-anchor-id="clean-the-data">Clean the data</h3>
 <p>Some points may fall on a pixel without valid data (masked, or just outside the image). These rows hold missing or infinite values and must be removed before training.</p>
-<div id="d4be5bac" class="cell" data-execution_count="5">
+<div id="ce9861f0" class="cell" data-execution_count="5">
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>samples <span class="op">=</span> samples.replace([np.inf, <span class="op">-</span>np.inf], np.nan).dropna().reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Valid points after cleaning: </span><span class="sc">{</span><span class="bu">len</span>(samples)<span class="sc">}</span><span class="ss">"</span>)</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>samples[<span class="st">"class_id"</span>].<span class="bu">map</span>(CLASSES).value_counts()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -462,7 +462,7 @@ Name: count, dtype: int64</code></pre>
 <section id="features-target-and-split" class="level3">
 <h3 data-anchor-id="features-target-and-split">Features, target and split</h3>
 <p>As in chapter 4, <code>X</code> holds the features (the six bands) and <code>y</code> the target. <code>stratify=y</code> keeps the same proportion of classes in the training and test sets, which matters when some classes have fewer points.</p>
-<div id="e34a3d49" class="cell" data-execution_count="6">
+<div id="e1dd525c" class="cell" data-execution_count="6">
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> samples[band_names]</span>
@@ -512,7 +512,7 @@ Figure&nbsp;1: The training points on the 2025 Landsat composite (true colour).
 <section id="train-a-random-forest" class="level2">
 <h2 data-anchor-id="train-a-random-forest">Train a Random Forest</h2>
 <p>We train a <strong>Random Forest</strong>, described in the previous chapter. <code>n_estimators</code> sets the number of trees, and the other hyperparameters are left at their defaults for now.</p>
-<div id="f7599a89" class="cell" data-execution_count="8">
+<div id="62bff8a5" class="cell" data-execution_count="8">
 <div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestClassifier</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>rf <span class="op">=</span> RandomForestClassifier(n_estimators<span class="op">=</span><span class="dv">300</span>, random_state<span class="op">=</span><span class="dv">42</span>, n_jobs<span class="op">=-</span><span class="dv">1</span>)</span>
@@ -524,7 +524,7 @@ Figure&nbsp;1: The training points on the 2025 Landsat composite (true colour).
 <section id="evaluate-on-the-test-set" class="level3">
 <h3 data-anchor-id="evaluate-on-the-test-set">Evaluate on the test set</h3>
 <p>We apply the model to the <strong>test set</strong>, which it has never seen, to get an honest estimate of its performance. We compute the <strong>accuracy</strong>, the <strong>kappa</strong>, and the <strong>precision</strong>, <strong>recall</strong> and <strong>F1-score</strong> of each class.</p>
-<div id="34a26644" class="cell" data-execution_count="9">
+<div id="e30a46f7" class="cell" data-execution_count="9">
 <div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> accuracy_score, cohen_kappa_score, classification_report</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>names <span class="op">=</span> [CLASSES[c] <span class="cf">for</span> c <span class="kw">in</span> <span class="bu">sorted</span>(CLASSES)]</span>
@@ -623,7 +623,7 @@ How to read it
 </tr>
 </tbody>
 </table>
-<div id="974bd18d" class="cell" data-execution_count="11">
+<div id="58504739" class="cell" data-execution_count="11">
 <div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> randint</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> RandomizedSearchCV</span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -650,7 +650,7 @@ Best cross-validated accuracy: 0.909</code></pre>
 </div>
 </div>
 <p>Now compare the tuned model with the default one, both on the test set.</p>
-<div id="07993103" class="cell" data-execution_count="12">
+<div id="3b8cb74a" class="cell" data-execution_count="12">
 <div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> cross_val_score</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>best_rf <span class="op">=</span> search.best_estimator_</span>
@@ -737,7 +737,7 @@ Figure&nbsp;3: Importance of each band in the tuned Random Forest.
 <pre class="text"><code>Stripe of N rows  -&gt;  reshape to (N x columns, bands)  -&gt;  predict
                   -&gt;  reshape to (N, columns)  -&gt;  write to the output raster</code></pre>
 <p>This works for an image of any size, whatever the available memory.</p>
-<div id="23a11ca6" class="cell" data-execution_count="14">
+<div id="064289e4" class="cell" data-execution_count="14">
 <div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.base <span class="im">import</span> clone</span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> rasterio.windows <span class="im">import</span> Window</span>
 <span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -773,7 +773,7 @@ Figure&nbsp;3: Importance of each band in the tuned Random Forest.
 <section id="quick-check" class="level3">
 <h3 data-anchor-id="quick-check">Quick check</h3>
 <p>We reopen the result to check its structure and count the pixels per class.</p>
-<div id="c41d8911" class="cell" data-execution_count="15">
+<div id="798282f2" class="cell" data-execution_count="15">
 <div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> rasterio.<span class="bu">open</span>(output_path) <span class="im">as</span> src:</span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>    classified <span class="op">=</span> src.read(<span class="dv">1</span>)</span>
 <span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    pixel_size <span class="op">=</span> <span class="bu">abs</span>(src.transform.a)</span>
@@ -844,7 +844,7 @@ Figure&nbsp;4: Land cover of the study area in 2025, from a Random Forest classi
 \text{Area}_c = N_c \times (\text{pixel size})^2
 \]</span></p>
 <p>Because the image is in a metric projection (UTM), the pixel size is the true size on the ground. This is why we exported the composites in UTM in chapter 2: counting pixels in Web Mercator would overestimate every area by about 8 % at this latitude.</p>
-<div id="a3685a1d" class="cell" data-execution_count="17">
+<div id="d71350b4" class="cell" data-execution_count="17">
 <div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>pixel_m2 <span class="op">=</span> pixel_size <span class="op">**</span> <span class="dv">2</span></span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>area <span class="op">=</span> pd.DataFrame({</span>
 <span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Code"</span>: codes,</span>
@@ -946,7 +946,7 @@ Figure&nbsp;5: Share of the study area covered by each class.
 <section id="vectorise-the-result-optional" class="level2">
 <h2 data-anchor-id="vectorise-the-result-optional">Vectorise the result (optional)</h2>
 <p>The raster can be converted to <strong>polygons</strong> with <code>rasterio.features.shapes()</code>, to open it in QGIS as a GeoPackage, query its attributes or integrate it into an existing GIS.</p>
-<div id="0c94468d" class="cell" data-execution_count="19">
+<div id="fa52e9a7" class="cell" data-execution_count="19">
 <div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> rasterio.features <span class="im">import</span> shapes</span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shapely.geometry <span class="im">import</span> shape</span>
 <span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1033,7 +1033,7 @@ Figure&nbsp;5: Share of the study area covered by each class.
 <li><strong>Areas</strong> per class, computed in a metric projection, and a vector layer for use in GIS.</li>
 </ol>
 <div class="course-nav">
-<p><a href="../../courses/remote-sensing/04-ml-concepts.html" class="prev"><span class="dir">Previous</span><span class="ttl">Chapter 4: Machine learning concepts</span></a> <a href="../../courses.html" class="next"><span class="dir">Next</span><span class="ttl">Courses</span></a></p>
+<p><a href="../../courses/remote-sensing/04-ml-concepts.html" class="prev"><span class="dir">Previous</span><span class="ttl">Chapter 4: Machine learning concepts</span></a> <a href="../../courses.html" class="next"><span class="dir">Next</span><span class="ttl">Courses | Guides</span></a></p>
 </div>
 
 
