@@ -22,7 +22,7 @@ website:
         href: publications.qmd
       - text: Projects
         href: projects.qmd
-      - text: Courses | Guides
+      - text: Courses & Guides
         href: courses.qmd
       - text: CV
         href: cv.qmd

@@ -519,5 +519,5 @@ In this chapter you went through all the stages of a supervised land cover mappi
 
 ::: {.course-nav}
 [[Previous]{.dir}[Chapter 4: Machine learning concepts]{.ttl}](04-ml-concepts.qmd){.prev}
-[[Next]{.dir}[Courses | Guides]{.ttl}](../../courses.qmd){.next}
+[[Next]{.dir}[Courses & Guides]{.ttl}](../../courses.qmd){.next}
 :::

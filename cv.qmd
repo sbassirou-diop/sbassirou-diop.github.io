@@ -19,5 +19,5 @@ I develop and apply statistical, geostatistical and machine learning methods for
 {{< include _cv-activities.md >}}
 
 ::: {.course-nav}
-[[Previous]{.dir}[Courses | Guides]{.ttl}](courses.qmd){.prev}
+[[Previous]{.dir}[Courses & Guides]{.ttl}](courses.qmd){.prev}
 :::
