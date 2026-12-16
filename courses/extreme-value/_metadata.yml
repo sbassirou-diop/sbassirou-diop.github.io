@@ -1,0 +1,21 @@
+# Settings shared by every page of the extreme value course
+lang: en
+page-layout: full
+title-block-banner: false
+engine: knitr
+bibliography: references.bib
+csl: apa.csl
+execute:
+  echo: true
+  message: false
+  warning: false
+  cache: false
+  freeze: auto
+format:
+  html:
+    fig-align: left
+    fig-width: 7
+    fig-height: 4
+    fig-dpi: 150
+    code-copy: true
+    code-overflow: wrap

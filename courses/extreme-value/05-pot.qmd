@@ -1,0 +1,1029 @@
+---
+pagetitle: "Peaks over threshold | Extreme value course"
+description: "Extract independent flood peaks above a threshold, choose the threshold, fit the Generalized Pareto distribution and compare the quantiles with block maxima."
+---
+
+::: {.course-top}
+[Extreme value course · Chapter 5 of 5]{.kicker}
+
+# Peaks-over-threshold (POT) modelling
+
+::: {.lead-in}
+Keep every flood above a high threshold instead of one per year: decluster the peaks, choose the threshold, fit the Generalized Pareto distribution and compare the quantiles with block maxima.
+:::
+:::
+
+```{r}
+#| include: false
+# tighter margins for the base R plots
+knitr::knit_hooks$set(par = function(before, options) {
+  if (before && options$fig.show != "none") par(mar = c(4, 4, 1, 1))
+})
+knitr::opts_chunk$set(par = TRUE)
+```
+
+## Libraries
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(lubridate)
+library(trend)
+library(extRemes)
+```
+
+
+## The threshold exceedance method
+
+The **threshold exceedance method**, often referred to as the **peaks over threshold (POT)**, is based on the **`Pickands–Balkema–de Haan Theorem`**, sometimes referred to as the **`extreme value theorem (EVT) II`**. **`EVT II`** states that for a wide class of underlying distributions, the distribution of excesses above a sufficiently high threshold converges to the **`Generalized Pareto Distribution (GPD)`**. The **POT** approach remains relatively under-employed, largely due to the practical complexities involved in its implementation.
+
+Unlike the **block maxima approach**, the **POT method** is independent of time and instead relies on selecting a cumulative probability level, where data points falling below this threshold are excluded, while values above it are retained for analysis. As in the **block maxima method**, the data are assumed to be independent, so careful extraction of peaks is essential. 
+
+
+
+::: {.margin-note}
+::: {.callout-note}
+### Note
+For shorter time series, **POT** approach would be preferable since it allows to use a larger portion of the data, leading to lower uncertainty in estimates. Unlike **block maxima method**, which retains only the largest annual flood (not always extreme!), the **POT method** ensures that all significant flood events are included, even if several occur in the same year.
+:::
+:::
+
+## Generalized Pareto (GP) distribution
+
+**GP** is a continuous two parameters probability distribution used to model exceedances over a high threshold, often referred to as **`partial duration series (PDS)`**. The cumulative distribution function (CDF) of the GP distribution is given below, where $x$ is the data, $\alpha > 0$ is the scale parameter, $k$ is the shape parameter, and $q_0$ the threshold.
+
+$$
+F(x) =
+\begin{cases}
+1 - \exp\left( -\dfrac{x - q_0}{\alpha} \right) & \text{if } k = 0 \\[10pt]
+1 - \left( 1 + k \dfrac{(x - q_0)}{\alpha} \right)^{-1/k} & \text{if } k \ne 0
+\end{cases}
+\tag{1}
+$$
+
+
+## Data import 
+
+We will be working with the same data used in the [**block maxima section**](04-block-maxima.qmd#sec-bmdata), from the **`La Drôme à Luc-en-Diois`** station in France. 
+
+::: {.callout-note icon="false"}
+### Download the data used in this section
+
+::: {.btn-cv}
+[Download the data (CSV)](data/discharge.csv){download="discharge.csv"}
+:::
+:::
+
+```{r}
+#| echo: true
+#| eval: true
+
+filename = './data/discharge.csv'
+Qdata = read.csv(filename, col.names = c("Year", "Month", "Day", "Q"))  
+
+# construct time series
+Qdata$Date = paste(Qdata[["Year"]], Qdata[["Month"]], Qdata[["Day"]], sep="-")
+Qdata$Date  = ymd(Qdata$Date)
+
+# final time series
+Qdata = Qdata[, c("Date", "Q")]
+```
+
+
+```{r}
+#| echo: false
+#| eval: true
+#| label: tbl-pot_loaddata
+#| tbl-cap: "First (6) lines of the daily streamflow data for Block-Maxima approach"
+
+head(Qdata, 6) |> knitr::kable(align=rep("c", 2))
+```
+
+```{r}
+#| echo: false
+#| eval: true
+#| label: fig-streamflow_ts
+#| fig-height: 4
+#| fig-cap: Daily streamflow time series.
+
+plot(Qdata$Date, Qdata$Q, type="l", xlab="Time", ylab="Streamflow (Q)", col="dodgerblue")
+```
+
+
+## Choosing an initial threshold
+
+While the optimal threshold is usually determined through diagnostic tools, a reasonable starting point is needed to begin the analysis. Here, we use the **90th percentile** of the discharge data — as an initial threshold. This choice balances the need for sufficient exceedances to ensure statistical stability while focusing on the upper tail of the distribution where extreme behavior occurs. The snippet below extracts all flows above the 90th percentile, and plots the histogram of these values. 
+
+```{r}
+#| echo: false
+#| fig-height: 4
+#| label: fig-allexcedences
+#| fig.cap: "Streamflow time series with all exceedances (red dots) above the initial threshold (the 90th percentile represented by the horizontal blue line)"
+
+# extract all flow values above the threshold and sort by date
+q90 = quantile(Qdata$Q, probs = 0.90, na.rm=TRUE)
+q90_exceedances = Qdata |>
+                  filter(Q > q90) |>
+                  arrange(Date)
+
+plot(Qdata$Date, Qdata$Q, type = "l", col = "grey", main = "", xlab="Time", ylab="Streamflow (Q)")
+points(q90_exceedances$Date, q90_exceedances$Q, col = "red", pch = 19, cex=.5)
+abline(h = q90, col = "blue", lty=1, lwd=2) 
+```
+
+The **correlogram** (@fig-acfplot_pot) shows that the extracted peaks are autocorrelated for lag 1, 2 and 3. This reflects dependence between consecutive peaks, and even one or two time step apart, values still influence each other. 
+
+```{r}
+#| echo: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| message: true
+#| warning: false
+#| fig-height: 2.5
+#| label: fig-acfplot_pot
+#| fig-cap: "Autocorrelation (at different lags) of peaks over the selected threshold. The red line represents the 95% confidence interval."
+
+# compute autocorrelation lag
+bacf = acf(q90_exceedances$Q, plot = FALSE)
+bacfdf = with(bacf, data.frame(lag, acf))
+
+# confidence interval
+n = length(q90_exceedances$Q)
+conf_limit = 1.96 / sqrt(n)
+
+# correlogram
+library(ggplot2)
+ggplot(data=bacfdf, mapping=aes(x=lag, y=acf)) +
+  geom_hline(aes(yintercept=0)) +
+  geom_bar(stat="identity", position="identity", width=.2) +
+  geom_hline(yintercept=conf_limit, linetype="dashed", color="red") +
+  geom_hline(yintercept=-conf_limit, linetype="dashed", color="red") +
+  labs(y="ACF", x="Lag") +
+  theme_minimal() +
+  theme(axis.title=element_text(size=10, face="bold", family="Times"),
+        axis.text=element_text(size=10, color="black", family="Times"))
+```
+
+::: {.margin-note}
+::: {.callout-note}
+This is expected, as peaks are likely to be close to each other — i.e., a peak is often followed by another peak of similar magnitude within the next 1–2 time steps.
+:::
+:::
+
+We can confirm the dependence of the threshold exceedances with the Wald-Wolfowitz independence test [@wald_test_1940] (see [**autocorrelation section**](04-block-maxima.qmd#sec-wwtest)) performed with the chunk below. The test summary indicates that the data are highly autocorrelated, with a **very low p-value (< 2.2e-16)**, supporting the rejection, with high confidence, of the null hypothesis that the data are independent.
+
+```{r}
+x = q90_exceedances$Q
+wwtest = trend::ww.test(x)
+print(wwtest)
+```
+
+## Declustering
+
+The naive selection of events above a specific threshold may lead to dependent (or auto-correlated) events. It’s important that the exceedances over the threshold are independent because **extreme value theory** assumes each event is separate and not part of the same physical phenomenon (like one long flood event). However, floods and other hydrological extremes often occur in clusters due to persistent weather systems. To ensure independence, a process called **`de-clustering`** is often applied after sampling events above the selected threshold. 
+
+::: {.margin-note}
+::: {.callout-note}
+### Note
+**`Declustering`** is essential for satisfying the **independence assumption** required by **extreme value analysis**.
+:::
+:::
+
+**`De-clustering`** is the process of identifying and retaining independent extreme events from a time series by removing clustered values. A two-rules **`de-clustering`** method is commonly applied in the literature to separate dependent events: (i) **`time separation rule`** and (ii) **`magnitude differential rule`** [@lang1999].
+
+![Inter-flood duration criteria (adapted from @lang1999). $θ$ represents a minimum number of days between two consecutive peaks. $(Xs)_1$ and $(Xs)_2$ are respectively the first and second peaks, and $X_{min}$ is the minimum flow value between the two peaks.](images/declust_modern.png){#fig-decluster}
+
+1. **`Time separation rule:`** a minimum number of days between successive peaks. This criterion can be computed with the following equation [@wrc1975]: 
+$$Ts = 5days + log(A)$$
+where $A$ is the catchment area. Let $θ$ represents the minimum number of days between two consecutive peaks: 
+
+    - If $θ < Ts$ → the two peaks belong to the same event: **`REJECT`** the smaller one.
+
+::: {.margin-note}
+::: {.callout-note}
+### Note
+This **time separation rule** assumes that larger watersheds require more time for floods to travel through and fully drain from the system.
+:::
+:::
+
+2. **`Magnitude differential rule:`** flow should drop below a certain fraction of the smaller peak between events. @cunnane1979 propose the following condition, where $X_{min}$ is the minimum flow value between the two peaks, and $(Xs)_1$ and $(Xs)_2$ are the two peaks:
+
+    - If $X_{min} > (2/3)\,\min\big((Xs)_1, (Xs)_2\big)$ → the two peaks belong to the same event: **`REJECT`** the smaller one. 
+
+::: {.margin-note}
+::: {.callout-note}
+### Note
+**Cunnane’s condition** assesses whether the flood "drops sufficiently" after the first peak. If it not, it is considered a continuation of the same flood event.
+:::
+:::
+
+These two rules described above are not alternatives to each other, but **complementary**. That is, both conditions should be satisfied for an event to be considered a separate flood. We will first apply the **time separation rule** to ensure enough time passes for the basin to drain fully between events, and then the **magnitude differential rule** to ensures a significant drop in flow indicating a “new flood wave”.
+
+We will **decluster** our time series using the **initial threshold** (the 90th percentile); the threshold itself is refined afterwards in the [threshold tuning section](#sec-thresholdident). The area of the studied catchment is $194\ km^2$, as described in the [HydroPortail website (here)](https://www.hydro.eaufrance.fr/sitehydro/V4214010/fiche)
+
+```{r}
+thres = q90   # threshold value
+area = 194    # catchment area
+```
+
+
+We first define a function which takes as arguments the **extreme flows above the 90th percentile extracted above**, the **threshold** value, and the **drainage basin area**, and performs the **temporal declustering technique**:
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "Show the code"
+
+#' Select Time-Separated Peaks (De-clustering)
+#'
+#' Identifies independent flood peaks by applying a minimum time separation rule
+#' between exceedances over a given threshold. Exceedances are examined from the
+#' largest to the smallest: a value is kept only if no larger peak has already been
+#' kept less than `Ts` days away. Each flood event is thus represented by its
+#' maximum. This is commonly used to de-cluster peaks in the context of
+#' Peaks Over Threshold (POT) modeling.
+#'
+#' @param data A data frame containing at least `Date` and `Q` columns.
+#' @param threshold Numeric. The flow threshold above which a value is considered an exceedance.
+#' @param Area Numeric. Catchment Area (km²).
+#'
+#' @return A data frame of de-clustered peaks (separated by at least `Ts` days), sorted by date.
+
+time_sep_declust = function(data, threshold, Area) 
+{  
+  # convert Area from km² to miles²
+  A_miles = Area*0.386
+
+  # compute the number of days required (Ts)
+  Ts = ceiling(5 + log(A_miles))
+
+  # exceedances sorted from the largest to the smallest
+  exceedances = data |>
+                filter(Q > threshold) |>
+                arrange(desc(Q))
+  
+  # the largest exceedance is the first independent peak
+  kept_peaks = exceedances[1, , drop=FALSE]
+  
+  # loop through the remaining exceedances to apply the time-separation rule
+  for (i in 2:nrow(exceedances)) 
+  {
+    # days between the current exceedance and every peak already kept
+    gaps = abs(as.numeric(exceedances$Date[i] - kept_peaks$Date))
+    if (all(gaps >= Ts)) {
+      kept_peaks = bind_rows(kept_peaks, exceedances[i, , drop=FALSE])
+    }
+  }
+
+  # return the de-clustered peaks, sorted by date
+  return(arrange(kept_peaks, Date))
+
+}
+```
+
+We can now apply our temporal declustering function to the POT series.
+
+```{r}
+#| echo: true
+
+# time separation
+peaks_time_declust = time_sep_declust(data=q90_exceedances, threshold=thres, Area=area)
+```
+
+```{r}
+#| echo: false
+#| #| fig-height: 4
+#| label: fig-temporaldeclust
+#| fig.cap: "Streamflow time series with all exceedances (red dots) above the threshold (90th percentile - horizontal blue line), along with the declustered peaks (green crosses) using the time-separation rule."
+
+# plot original vs declustered peaks
+plot(Qdata$Date, Qdata$Q, type = "l", col = "grey", main = "", xlab="Time", ylab="Streamflow (Q)")
+points(q90_exceedances$Date, q90_exceedances$Q, col = "red", pch = 19, cex=.5)
+points(peaks_time_declust$Date, peaks_time_declust$Q, col = "green", pch = 3, cex=.7)
+abline(h = thres, col = "blue", lty=1, lwd=2) 
+```
+
+Now, we apply the **magnitude differential rule** to the temporally declustered peaks. To achieve this, we need to define another function which takes as arguments the **temporally declustered data**, the **original streamflow data**, and the **fraction** to compute magnitude differential, set to **2/3**.
+
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "Show the code"
+
+#' Filter peaks based on intervening flow magnitude
+#'
+#' This function removes clustered peaks in a time series based on the magnitude 
+#' difference between consecutive peaks. Two consecutive peaks belong to the same 
+#' flood event if the minimum flow between them is greater than a specified 
+#' fraction (`frac`) of the smaller peak. In that case, only the larger peak is kept.
+#'
+#' @param data A data frame containing temporally declustered peaks, with columns `Date` and `Q`.
+#' @param original_data The full original time series with at least `Date` and `Q` columns.
+#' @param frac A numeric value (default is 2/3).
+#'
+#' @return A filtered data frame of peaks after magnitude-based declustering.
+
+magnitude_diff_declust = function(data, original_data, frac = 2/3) 
+{
+  # minimum flow between two dates in the original series
+  min_between = function(d1, d2) {
+    flows = original_data$Q[original_data$Date > d1 & original_data$Date < d2]
+    flows = flows[!is.na(flows)]
+    if (length(flows) == 0) return(-Inf)   # nothing to compare: keep both peaks
+    min(flows)
+  }
+
+  repeat {
+    n = nrow(data)
+    if (n <= 1) break
+
+    # minimum flow between each pair of consecutive peaks
+    xmin = sapply(2:n, function(i) min_between(data$Date[i - 1], data$Date[i]))
+
+    # the flow must drop below `frac` times the smaller of the two peaks
+    smaller = pmin(data$Q[-n], data$Q[-1])
+    same_event = which(xmin > frac * smaller)
+    if (length(same_event) == 0) break
+
+    # first pair failing the rule: keep only the larger of the two peaks
+    i = same_event[1]
+    data = data[-(if (data$Q[i] < data$Q[i + 1]) i else i + 1), ]
+  }
+
+  return(data)
+}
+
+```
+
+We apply the rule below. @fig-finaldeclust shows its effect: the blue dots are the peaks that remain after both rules.
+
+```{r}
+#| echo: true
+
+# magnitude differential
+peaks_final = magnitude_diff_declust(data=peaks_time_declust, original_data=Qdata)
+```
+
+```{r}
+#| echo: false
+#| #| fig-height: 4
+#| label: fig-finaldeclust
+#| fig.cap: "Streamflow time series with all exceedances (red dots) above the threshold (90th percentile - horizontal blue line), along with the declustered peaks (green crosses) using the time-separation rule, and the declustered peaks (blue dots) using the magnitude difference rule."
+
+# plot original vs declustered peaks
+plot(Qdata$Date, Qdata$Q, type = "l", col = "grey", main = "", xlab="Time", ylab="Streamflow (Q)")
+points(q90_exceedances$Date, q90_exceedances$Q, col = "red", pch = 19, cex=.5)
+points(peaks_time_declust$Date, peaks_time_declust$Q, col = "green", pch = 3, cex=.7)
+points(peaks_final$Date, peaks_final$Q, col = "blue", pch = 19, cex=.5)
+abline(h = thres, col = "blue", lty=1, lwd=2) 
+```
+
+The magnitude differential rule discards `r nrow(peaks_time_declust) - nrow(peaks_final)` of the `r nrow(peaks_time_declust)` peaks kept by the time separation rule, so that `r nrow(peaks_final)` independent peaks remain.
+
+@fig-acfdeclust shows the **correlogram** computed on the declustered peaks. There is no statistically significant autocorrelation beyond lag 0, apart from a couple of isolated lags that barely cross the bounds, as expected by chance with a 95% interval. Thus, the declustered peaks can be considered approximately independent.
+
+```{r}
+#| echo: false
+#| code-fold: true
+#| code-summary: "Show the code"
+#| message: true
+#| warning: false
+#| fig-height: 2.5
+#| label: fig-acfdeclust
+#| fig-cap: "Autocorrelation (at different lags) of **declustered** peaks value. The red line represents the 95% confidence interval."
+
+# compute autocorrelation lag
+bacf = acf(peaks_final$Q, plot = FALSE)
+bacfdf = with(bacf, data.frame(lag, acf))
+
+# confidence interval
+n = length(peaks_final$Q)
+conf_limit = 1.96 / sqrt(n)
+
+# correlogram
+library(ggplot2)
+ggplot(data=bacfdf, mapping=aes(x=lag, y=acf)) +
+  geom_hline(aes(yintercept=0)) +
+  geom_bar(stat="identity", position="identity", width=.2) +
+  geom_hline(yintercept=conf_limit, linetype="dashed", color="red") +
+  geom_hline(yintercept=-conf_limit, linetype="dashed", color="red") +
+  labs(y="ACF", x="Lag") +
+  theme_minimal() +
+  theme(axis.title=element_text(size=10, face="bold", family="Times"),
+        axis.text=element_text(size=10, color="black", family="Times"))
+```
+
+To further assess the independence of the declustered peaks, we apply the Wald-Wolfowitz independence test.
+
+```{r}
+x = peaks_final$Q
+wwtest = trend::ww.test(x)
+print(wwtest)
+```
+
+From the results displayed above, we conclude that **the declustering worked well**, as we now fail to reject the null hypothesis of independence, with a **p-value of `r round(wwtest$p.value, 3)`**.
+
+
+## Refining (tuning) the threshold value {#sec-thresholdident}
+
+Choosing the appropriate threshold involves balancing **`bias`** and **`variance`**: setting it **lower** provides more data but risks introducing bias, whereas setting it **too high** reduces the data available, increasing uncertainty [@gilleland2016extremes]. Like choosing block size in the Block Maxima method, selecting a threshold in the POT approach aims to capture true extremes, while maintaining sufficient data for robust analysis. Even if several methods to select the threshold are available in the literature, it is still a subjective task. The most common practice is to use graphical methods [@coles2001]. 
+
+::: {.margin-note}
+::: {.callout-note}
+Interpreting these plots often requires a certain degree of **subjective judgment**, as clear-cut decisions about threshold suitability are rarely evident.
+:::
+:::
+
+::: {.margin-note}
+::: {.callout-note}
+### Note
+The threshold process can be automated (see @solari2017 for details).
+:::
+:::
+
+One way to perform threshold selection, is a focused analysis within an specific interval. @gilleland2016extremes proposes a procedure, implemented in the **`{extRemes}`** and **`{POT}`** packages, that repeatedly fits the GP distribution to the data across a sequence of threshold values, while also providing measures of variability. The idea, as they stated in their tutorial, is to identify the lowest threshold above which the fitted model remains stable, meaning that increasing the threshold further does not significantly change the results, apart from expected variation within the uncertainty bounds. 
+
+::: {.margin-note}
+::: {.callout-note}
+### Note
+The **`{POT}`** library provides the **`tcplot(...)`** function to draw these plots. The **`{extRemes}`** library has a similar function, **`threshrange.plot(...)`**.
+:::
+:::
+
+```{r}
+#| echo: true
+#| eval: false
+
+x = peaks_final$Q
+POT::tcplot(x, u.range = c(5, 30))
+```
+
+@fig-thrangeplot illustrates how the shape and modified scale parameters of the GP distribution evolve across a range of threshold values. The parameters appear to stabilize around a threshold of **10**, while higher thresholds (from about 20) exhibit increased variability, likely due to the decreasing number of exceedances.
+
+```{r}
+#| echo: false
+#| eval: true
+#| label: fig-thrangeplot
+#| fig-cap: "Threshold range plots showing the variability of GP distribution parameters across different threshold values."
+#| fig-subcap:
+#|    - Variability of the (reparametrized) scale parameter
+#|    - Variability of the shape parameter
+#| layout-ncol: 2
+
+par(cex = 1.7)
+suppressWarnings(POT::tcplot(peaks_final$Q, u.range = c(5, 30)))
+```
+
+Another widely used graphical tool is the **`Mean Residual Life (MRL) plot`**. **MRL** is based on the theoretical mean of the GP [@ribatet2011pot], and helps assess the adequacy of a threshold for GP distribution modeling. The MRL plot displays the average excess over a range of thresholds, defined as the mean of the exceedances above a given threshold $q$. If the exceedances above a certain threshold follow a GP distribution, the **MRL** function should appear approximately linear beyond that point (see @gilleland2016extremes for details). Thus, identifying a linear region in the plot guide the selection of a suitable threshold. Despite its simplicity, the **MRL** plot provides a useful diagnostic to balance threshold stability and GP distribution fit (cf. @coles2001, Section 4.3.1). 
+
+::: {.margin-note}
+::: {.callout-note}
+### Note
+The **`{POT}`** library provides the **`mrlplot(...)`** function to produce the **MRL** plot. The **`{extRemes}`** library has a function with the same name.
+:::
+:::
+
+For diagnosing an appropriate choice, the chunk above produces the **MRL** plot with a **95% confidence intervals (CIs)**. **CIs** are based on the **normal df** for the **mean excesses**. The **MRL** plot is expected to exhibit **approximately linear** behavior above a suitable threshold [@coles2001]. As shown in @fig-mrlplot, the threshold $q = 10$ appears appropriate, since the linearity assumption is reasonably satisfied beyond this point.
+
+
+```{r}
+#| echo: true
+#| eval: false
+
+x = peaks_final$Q
+POT::mrlplot(x)
+abline(v = 10, col = "red", lty = 2, lwd = 2)  # Vertical line at q = 10
+```
+
+```{r}
+#| echo: false
+#| eval: true
+#| label: fig-mrlplot
+#| fig-height: 5
+#| fig-cap: "The threshold selection: the mean residual life (mean excess) plot with dashed green lines indicating the 95% confidence intervals for the mean excesses. The vertical red dashed line indicates the threshold $q = 10$."
+
+x = na.omit(peaks_final$Q)
+POT::mrlplot(x, col=c("green", "black", "green"), lty=c(2, 1, 2), nt=200, main="")
+abline(v = 10, col = "red", lty = 2, lwd = 2) 
+```
+
+
+Finally, we can extract the extreme values above the threshold $q = 10$ and use them in the next sections.
+
+```{r}
+#| echo: true
+#| label: fig-finalpeak
+#| fig-height: 5
+#| fig-cap: "Streamflow time series with the final peaks extracted (blue dots) above the threshold $q = 10$, represented by red horizontal line."
+
+# extract final peaks
+thres = 10
+peaks_final = filter(peaks_final, Q > thres)
+
+# plot the final peaks
+plot(Qdata$Date, Qdata$Q, type = "l", col = "grey", main = "", xlab="Time", ylab="Streamflow (Q)")
+points(peaks_final$Date, peaks_final$Q, col = "blue", cex=.5)
+abline(h = 10, col = "red", lwd=2)
+```
+
+
+## Trend detection
+
+### Non-parametric approach
+
+As for the **block maxima** approach (see [trend detection section](04-block-maxima.qmd#sec-trend)), we can also apply the **non-parametric Mann-Kendall** trend test for monotonic trend detection. See the [Mann-Kendall section](04-block-maxima.qmd#sec-mk) for the complete algorithm of the test. In the chunk below, we use the **`mk.test(...)`** function from the **`{trend}`** library to perform the trend test.
+
+::: {.margin-note}
+::: {.callout-tip}
+### Interpretation
+**`p.value = 0.321:`** there is not enough statistical evidence to conclude that a significant trend exists in the threshold exceedances series.
+
+**`tau = -4.722616e-02:`** indicates a weak or no trend.
+
+**`z = -0.9923:`** suggests a potential decreasing trend, but the trend is not significant.
+:::
+:::
+
+```{r}
+#| echo: true
+
+# perform Mann-Kendall trend test
+mktest = trend::mk.test(x = peaks_final$Q)
+print(mktest)
+```
+
+
+The snippet below computes the absolute and relative **Sen's slope**, to quantify the magnitude of trend in the POT data as both a raw rate of change and a percentage relative to the mean. See the [Sen's slope section](04-block-maxima.qmd#sec-sens) for the complete algorithm and the user-defined function **`sens_slope_percent(...)`** we apply below.
+
+```{r}
+#| echo: false
+#| cache: false
+#| code-fold: true
+#| code-summary: "Show the code"
+
+sens_slope_percent <- function(x, time_step=NULL) 
+{
+  #' Compute Sen's slope as a percentage change over the full time period
+  #' @param x A numeric vector of observations
+  #' @param time_step Optional (e.g., year) used for display purpose only
+  #' @return Relative percent change over the period
+
+  require(trend)
+  
+  N = length(x)
+  result <- sens.slope(x)
+  slope <- result$estimates              # Absolute slope (per time unit)
+  p_val <- result$p.value                # p-value for trend test
+  mean_val <- mean(x, na.rm = TRUE)
+  
+  percent_change <- (N * slope) / mean_val * 100
+  
+  cat("Absolute Sen's slope: ", round(slope, 4), "\n", sep="")
+  cat("P-value: ", format.pval(p_val, digits = 4), "\n", sep="")
+  cat("Relative trend rate: ", round(percent_change, 2), "%", "\n", sep="")
+}
+```
+
+```{r}
+#| echo: true
+
+# compute Sen's slope as a percentage change
+sens_slope_percent(peaks_final$Q)
+```
+
+
+::: {.margin-note}
+::: {.callout-tip}
+### Relative Sen's slope
+The threshold exceedances show a slight decreasing trend with a **slope of -0.0065 m³/s per event**, which is equivalent to an overall decrease of **-6.36% relative to its long-term average**. Yet, this negative trend is not significant given the **p-value of 0.321**.
+:::
+:::
+
+
+### Parametric approach with POT modelling
+
+#### Fit a stationary GP distribution
+
+As we have already seen in the previous section, the **GP** distribution is the most appropriate distribution to model threshold exceedances. As explained by @gilleland2016extremes in their paper, an important additional consideration when using the POT approach is the **`rate of exceedance`** — that is, how often values exceed the chosen threshold. While this rate does not affect the fitting of the GP model itself, it is crucial for calculating return levels, which require scaling the model to real-world time units.
+
+```{r}
+#| echo: false
+
+pretty_fit_summary = function(fitobj, model) {
+  #' Pretty print summary of a  extreme value model fit
+  #'
+  #' @param fitobj Fitted model object from extRemes::fevd()
+  #' @param model Character string describing the model (e.g., "GEV")
+  
+  cat("===", model, " Fit Summary ===\n\n")
+  
+  # Estimated Parameters
+  cat("Estimated Parameters:\n")
+  params = fitobj$results$par
+  print(round(params, 4))
+  
+  # Log-likelihood, AIC, and BIC
+  look = summary(fitobj, silent=TRUE)
+  cat("\nModel Fit Criteria:\n")
+  cat(sprintf("LogLik: %.2f\n", -look$nllh))
+  # cat(sprintf("AIC: %.2f\n", look$AIC))
+  # cat(sprintf("BIC: %.2f\n", look$BIC))
+}
+```
+
+The **exceedance rate** should be passed to the **`time.units`** argument in the **`fevd(...)`** function. Since our goal is to estimate annual return levels, we must specify the average number of threshold exceedances per year (i.e., the average number of flood events per year in our dataset). 
+
+@fig-finalpeak shows that the number of events per year varies — some years experience multiple flood events, while others have none. Therefore, a reasonable approach is to use the empirical average number of exceedances per year over the entire study period as the value for **`time.units`**. The rate is the number of peaks divided by the **length of the whole record**, including the years without any flood event. The snippet below shows how to calculate it.
+
+
+```{r}
+#| echo: true
+
+# length of the record, in years
+n_years <- as.numeric(max(Qdata$Date) - min(Qdata$Date)) / 365.25
+
+# number of independent peaks above the threshold
+n_events <- nrow(peaks_final)
+
+# average number of threshold exceedances per year
+units <- n_events / n_years
+
+# Optional: print it nicely
+cat("Average number of events per year:", round(units, 2), "\n")
+```
+
+Now, we can fit our **GP model** to the POT data. The workflow is same as the block maxima models (GEV and Gumbel), and same tools can be used to estimates the GP parameters. In the chunk below, we use the **` {extRemes}`** library again to fit the GP distribution to our partial duration series in a stationary context. 
+
+```{r}
+#| message: false
+#| echo: true
+#| cache: false
+
+# fit the stationary GP distribution to the PDS
+library(extRemes)
+thres = 10
+x = peaks_final$Q
+sgp_fit = fevd(x, type="GP", method="GMLE", threshold=10, time.units = paste0(units, "/year"))
+
+# show summary of the fit
+pretty_fit_summary(sgp_fit, "GP")
+```
+
+::: {.margin-note}
+::: {.callout-note}
+### Note
+The only thing that changes here, compared to the **block maxima models**, is the additional **threshold value** and **time.units** arguments passed to the **`fevd(...)`** function. The **`pretty_fit_summary(...)`** is defined in the [block maxima section](04-block-maxima.qmd#sec-utils).
+:::
+:::
+
+@fig-gpfitdiag-stationary displays the diagnostics from the GP distribution fitted to the partial duration series: density plot of empirical data and fitted GP df (top-left), and  quantiles from a sample drawn from the fitted GP against the empirical data quantiles with 95% confidence bands (top-right).
+
+```{r}
+#| echo: true
+#| cache: false
+#| fig-height: 4
+#| label: fig-gpfitdiag-stationary
+#| fig-cap: "Diagnostic plots for the General Pareto (GP) distribution fitted to the threshold exceedances series in a stationary context."
+
+# show diagnostic plots of the GP distribution fitting
+par(mfrow=c(1,2))
+plot(sgp_fit, type="density", main="(a) Density plot")
+plot(sgp_fit, type="qq2", main=NULL)
+title(main="(b) Q-Q plot")
+```
+
+#### Fit a non-stationary GP distribution
+
+As for the **block maxima models**, one way to account for non-stationary is to incorporate covariates within the parameters of the distributions in a **`regression-like manner`**. To perform **parametric trend detection** with the **GP distribution**, we model the **`scale parameter (σ)`** as a function of time, transforming the model into a **`non-stationary GP`**. The scale parameter of the non-stationary GP distribution is computed as follow:
+$$
+\sigma (t) = \sigma 0 + \sigma 1·t \tag{2}
+$$
+where $\sigma$ is the time-dependent scale parameter of the GP distribution, $t$ is the time (in years since the first peak), $\sigma 0$ is the intercept, and $\sigma 1$ is the slope. 
+
+The chunk below uses the **` {extRemes} `** library to fit the **`Non-Stationary GP (NS-GP) distribution`**  to our **Partial Duration Serie** extracted earlier. Unfortunately, most of the **`extRemes`** diagnostic plots currently are not available for non-stationary POT models.
+
+
+```{r}
+#| message: false
+#| echo: true
+#| cache: false
+
+# set threshold
+thres = 10
+
+# use time (in years since the first peak) as covariate for non-stationary context fitting
+peaks_final$scale_cov = as.numeric(peaks_final$Date - min(peaks_final$Date)) / 365.25
+
+# fit the GP distribution to the PDS
+PDS = data.frame(peaks_final)
+nsgp_fit = fevd(x=Q, scale.fun=~scale_cov, data=PDS, type="GP", 
+                method="GMLE", threshold=thres, time.units=paste0(units,"/year"))
+
+# show summary of the fit
+pretty_fit_summary(nsgp_fit, "Non-Stationary GP")
+```
+
+::: {.margin-note}
+::: {.callout-tip}
+### NS-GP parameters
+
+**`sigma0 = σ0 = 9.0810:`** is the **intercept** of the time-varying GP scale parameter. It represents the base scale of the distribution (often the start of the time series). 
+
+**`sigma1 = σ1 = -0.0344:`** is the **slope** of the scale parameter with respect to time. This negative value suggests that extreme values are becoming less variable (narrower tail) over time.
+
+**`shape = 0.2197:`** controls the **heaviness** of the tail of the GP distribution. The positive value (ξ > 0) suggests a heavy (Fréchet) tail (i.e., the probability of very large exceedances decays slowly).
+:::
+:::
+
+#### Deviance test
+
+The **non-parametric Mann-Kendall** test indicates a non-significant trend in the POT values. With **parametric methods**, the significance of a temporal trend is based on a **deviance test** between a non-stationary (or more complex) model and a stationary one. The **deviance test**, or **Likelihood Ratio (LR)** test, compares two nested models — a simpler (stationary) model and a more complex (non-stationary) model. 
+
+The null hypothesis of the **deviance test** is that the **simpler model is sufficient — i.e., no trend** (e.g., the GP scale parameter is constant over time). See the [Deviance test Section](04-block-maxima.qmd#sec-deviancetest) for the mathematical details. 
+
+::: {.margin-note}
+::: {.callout-note}
+We try just to answer this question: Does the more **complex non-stationary GP model** provide a significantly better fit to the data than the **simpler stationary GP model**?
+:::
+:::
+
+To perform the **`Deviance test`**, we can use the **`lr.test(...)`** of the **`{extRemes}`**. This function just requires the previous fitted objects of class **`“fevd”`** from the **`fevd(...)`** function: 
+
+* **`sgp_fit`**: model with fewer parameters (stationary GP model)
+* **`nsgp_fit`**: model with more parameters (non-stationary GP model)
+
+```{r}
+#| echo: true
+#| cache: false
+
+# applying the Deviance test
+lr.test(x=sgp_fit, y=nsgp_fit, alpha=0.05, df=1)
+```
+
+
+::: {.margin-note}
+::: {.callout-tip icon="false"}
+### Interpretation
+🚫 We fail to reject the null hypothesis.
+
+* **`D-statistic (0.8152)`** much smaller than the **`critical value (3.8415)`**.
+* **`p-value (0.3666)`** much larger than the **`significance level (0.05)`**.
+:::
+:::
+
+
+## Trend analysis conclusions
+
+🔎 **Trend Detection Methods Used**
+
+* Parametric: **`Non-stationary GP model`** with **time-varying scale parameter**
+* Non-parametric: **`Mann-Kendall test`**
+
+🚫 **No Significant Trend Detected**
+
+* Both methods consistently indicate **no statistically significant trend** in the POT series.
+* The **Likelihood Ratio Test** showed a high p-value (0.3666), and both the **Mann-Kendall test** and the **Sen's slope** similarly returned a non-significant result, with a p-value of 0.321.
+
+✅ **Modeling Implication**
+
+* The results support the use of a stationary GP model.
+* There is **no strong evidence** of temporal change in flood extremes over the study period.
+
+
+## Flood quantiles estimation
+
+
+### Stationary context
+
+To estimate **return levels** for given **return periods**, we can use the **`return.level(...)`** from the **`{extRemes}`** package: 
+
+::: {.margin-note}
+::: {.callout-note}
+The **`return level`** is the value expected to be exceeded on average **once every T years**.
+:::
+:::
+
+```{r}
+#| echo: true
+
+# specific return periods (e.g., 10, 20 years)
+rperiods = c(2, 5, 10, 20, 50, 100)
+# compute return levels (with 95% confidence intervals)
+rlevels = return.level(sgp_fit, return.period=rperiods, do.ci=TRUE) 
+# print results
+print(rlevels)
+```
+
+::: {.margin-note}
+::: {.callout-note}
+The **`sgp_fit object`** is the object returned by the **`fevd(...)`** function when we have fitted the **stationary GP model**.
+:::
+:::
+
+### Non-Stationary context
+
+In non-stationary context, since the **scale parameter is time-dependent**, **return levels** have to be calculated for each time step. We refer to this as **`“effective” return levels`**. The same **`return.level(...)`** from the **`{extRemes}`** package is used to compute **`"effective" return levels`**.
+
+::: {.margin-note}
+::: {.callout-note}
+The **`nsgp_fit object`** is the object returned by the **`fevd(...)`** function when we have fitted the **non-stationary GP model**.
+:::
+:::
+
+```{r}
+#| echo: true
+
+# specific return periods (e.g., 10, 20 years)
+rperiods = c(2, 5, 10, 20, 50, 100)
+# compute return levels (with 95% confidence intervals)
+rlevels = return.level(nsgp_fit, return.period=rperiods)
+```
+
+For easy visualization, we will plot the **`effective return levels`**. Let's convert the output of **`return.level(...)`** into a clean data.frame :
+
+```{r}
+#| echo: true
+#| cache: false
+
+# Convert estimates to data.frame
+df_rlevels <- data.frame(time=peaks_final$Date,
+                         Q2=rlevels[, 1],
+                         Q5=rlevels[, 2],
+                         Q10=rlevels[, 3],
+                         Q20=rlevels[, 4],
+                         Q50=rlevels[, 5],
+                         Q100=rlevels[, 6])
+head(df_rlevels)
+```
+
+Now, we transform the data into a long (tidy) format suitable for plotting multiple lines with **`ggplot`**:
+
+```{r}
+#| echo: true
+
+dataplot = df_rlevels |> 
+           pivot_longer(-1, names_to="RL", values_to="Q") |>
+           # re-index
+           mutate(RL = factor(RL, levels=rev(paste0("Q", c(2, 5,10,20,50,100)))))
+```
+
+Finally, we plot the **`effective return levels`**:
+
+```{r}
+#| echo: true
+#| output: false
+
+rlplot = dataplot |>
+         ggplot(aes(x=time, y=Q, color=RL, group=RL)) +
+         geom_line(linewidth=1) +
+         scale_x_date(expand=c(0.01, 0.01)) +
+         scale_y_continuous(expand=c(0.01, 0.01)) +
+         guides(color=guide_legend(keywidth=3)) +
+         theme_bw() +
+         theme(legend.text=element_text(size=12),
+               axis.title=element_text(size=12),
+               axis.text=element_text(size=12, color="black")) +
+         labs(x="Time", y="Return level (Q)", color=NULL)
+           
+print(rlplot)
+```
+
+@fig-effective-return-levels helps in understanding the variations and trends in flood quantiles across different time periods.
+
+```{r}
+#| echo: false
+#| cache: false
+#| fig-height: 4
+#| label: fig-effective-return-levels
+#| fig-cap: "Effective return levels from the NS-GP model. Each line represents a different return period (i.e., 2-, 5-, 10-, 20-, 50-, and 100-year floods), and the colour coding indicates these return periods. The x-axis shows the date of each peak, and the y-axis indicates the estimated flood quantiles."
+
+print(rlplot)
+```
+
+
+
+## Comparison with the block maxima approach {#sec-compare}
+
+The block maxima and POT approaches estimate the same flood quantiles from two different samples, so their return levels should be close. This section checks it with the stationary models fitted above.
+
+::: {.margin-note}
+::: {.callout-note}
+## Does the GP model only describe the exceedances?
+The GP distribution describes the **excesses** $x - q_0$ above the threshold, but **`return.level(...)`** gives back **flows**: it adds the threshold to the quantile of the excesses,
+$$
+x_T = q_0 + \frac{\alpha}{k}\left[(\lambda T)^k - 1\right]
+$$
+where $\lambda$ is the exceedance rate (the events per year passed to `time.units`) and $T$ the return period in years.
+:::
+:::
+
+### Same floods in both samples
+
+The largest floods must appear in both samples. The table below compares the five largest annual maxima (extracted as in the [block maxima chapter](04-block-maxima.qmd#sec-bmdata)) with the five largest POT peaks.
+
+```{r}
+#| echo: true
+#| label: tbl-top-floods
+#| tbl-cap: "The five largest floods in the annual maxima and in the POT sample."
+
+# annual maximum floods, as in the block maxima chapter
+extractedAMF <- Qdata |>
+  mutate(Year = year(Date)) |>
+  group_by(Year) |>
+  filter(Q == max(Q)) |>
+  slice(1) |>
+  ungroup() |>
+  select(Year, Date, AMAX = Q)
+
+data.frame(Rank = 1:5,
+           Annual_maxima = sort(extractedAMF$AMAX, decreasing = TRUE)[1:5],
+           POT_peaks = sort(peaks_final$Q, decreasing = TRUE)[1:5]) |>
+  knitr::kable(digits = 1, align = rep("c", 3))
+```
+
+::: {.margin-note}
+::: {.callout-warning}
+## A quick check
+If the highest annual maxima are missing from the POT sample, the declustering is wrong. For example, keeping the **first** exceedance of each cluster instead of its **maximum** misses the peak of the flood and biases all the return levels downwards.
+:::
+:::
+
+### Comparable return periods
+
+The return period does not mean exactly the same thing in the two approaches. With block maxima, $T$ is an **annual** return period: a year has a probability $1/T$ of containing a flood larger than the return level. With POT, $T$ is the average time between two **events**, and a year may contain several of them. The two are related by
+
+$$
+T_{annual} = \frac{1}{1 - e^{-1/T_{POT}}}
+$$
+
+For $T \geq 10$ years the difference is negligible, but a 2-year POT event corresponds to a 2.5-year annual maximum. To compare like with like, we convert the annual return periods into POT return periods before computing the GP return levels.
+
+```{r}
+#| echo: true
+
+# annual return periods and the equivalent POT return periods
+rperiods <- c(2, 5, 10, 20, 50, 100)
+rperiods_pot <- -1 / log(1 - 1 / rperiods)
+
+# GEV fitted to the annual maxima, GP fitted to the POT peaks (both stationary)
+gevfit <- fevd(x = extractedAMF$AMAX, type = "GEV", method = "GMLE")
+rl_gev <- return.level(gevfit, return.period = rperiods, do.ci = TRUE)
+rl_gp  <- return.level(sgp_fit, return.period = rperiods_pot, do.ci = TRUE)
+
+# put everything in one data frame
+comparison <- bind_rows(
+  data.frame(Method = "GEV (block maxima)", T = rperiods, lower = rl_gev[, 1], estimate = rl_gev[, 2], upper = rl_gev[, 3]),
+  data.frame(Method = "GP (POT)", T = rperiods, lower = rl_gp[, 1], estimate = rl_gp[, 2], upper = rl_gp[, 3])
+)
+```
+
+```{r}
+#| echo: false
+#| label: tbl-compare
+#| tbl-cap: "Flood quantiles (m³/s) estimated with the GEV and GP distributions, with 95% confidence intervals."
+
+fmt <- function(d) sprintf("%.1f (%.1f – %.1f)", d$estimate, d$lower, d$upper)
+data.frame(
+  `Return period (years)` = rperiods,
+  `GEV, block maxima` = fmt(filter(comparison, Method == "GEV (block maxima)")),
+  `GP, POT` = fmt(filter(comparison, Method == "GP (POT)")),
+  check.names = FALSE
+) |> knitr::kable(align = "ccc")
+```
+
+```{r}
+#| echo: false
+#| label: fig-compare
+#| fig-height: 4
+#| fig-cap: "Flood quantiles estimated with the GEV (block maxima) and the GP (POT) distributions. The bars are the 95% confidence intervals."
+
+comparison |>
+  ggplot(aes(x = T, y = estimate, color = Method)) +
+  geom_pointrange(aes(ymin = lower, ymax = upper), position = position_dodge(width = 0.06), linewidth = 0.6) +
+  scale_x_log10(breaks = rperiods) +
+  scale_color_manual(values = c("GEV (block maxima)" = "#a8431f", "GP (POT)" = "#0a5f93")) +
+  theme_bw() +
+  theme(legend.position = "top", legend.title = element_blank(),
+        axis.title = element_text(size = 12), axis.text = element_text(size = 12, color = "black")) +
+  labs(x = "Return period (years)", y = "Return level (Q)")
+```
+
+The two approaches agree within their confidence intervals. For long return periods the GEV estimates are higher and much more uncertain: they rely on only `r nrow(extractedAMF)` annual maxima, whereas the GP distribution is fitted to `r n_events` peaks. This is the main advantage of the POT approach on a short record, as noted at the beginning of this chapter.
+
+## References
+
+
+::: {#refs}
+:::
+
+::: {.course-nav}
+[[Previous]{.dir}[Chapter 4: Block maxima]{.ttl}](04-block-maxima.qmd){.prev}
+[[Next]{.dir}[Courses & Guides]{.ttl}](../../courses.qmd){.next}
+:::

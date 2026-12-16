@@ -11,3 +11,5 @@
 /courses/remote-sensing/results/
 # confidential: never commit or publish
 /thesis/
+# source copy of the extreme value course (own repository)
+/tp_eva/

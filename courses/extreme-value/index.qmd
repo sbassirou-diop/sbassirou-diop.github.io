@@ -1,0 +1,149 @@
+---
+pagetitle: "Introduction to extreme value analysis | Course"
+description: "A practical tutorial on the statistical modelling of hydrological extremes in R: trend detection, block maxima, peaks over threshold and flood quantiles."
+image: hero.webp
+page-layout: full
+---
+
+::: {.hero-split}
+::: {.course-hero}
+[Open course · Extreme value analysis]{.kicker}
+
+# Introduction to extreme value analysis
+
+::: {.lead-in}
+A practical tutorial on the statistical modelling of hydrological extremes. Starting from 62 years of daily streamflow, you will sample floods, test for trends, fit extreme value distributions in R and estimate the flood that happens once in 100 years.
+:::
+
+::: {.btn-cv}
+[Start with chapter 1](01-introduction.qmd) [Download the data](#data){.alt}
+:::
+
+::: {.hero-authors}
+**Yves Tramblay** ([ORCID](http://orcid.org/0000-0003-0481-5330){.orcid-icon aria-label="ORCID"}), research scientist at IRD\
+**S. Bassirou Diop** ([ORCID](https://orcid.org/0009-0002-8743-3660){.orcid-icon aria-label="ORCID"})
+:::
+:::
+
+::: {.hero-figure .compact}
+![The distribution of annual maxima and its 10-year return level.](hero.webp){fig-alt="A skewed probability density curve of annual maxima with its upper tail shaded and the 10-year return level marked, next to the formula of the generalized extreme value distribution."}
+:::
+:::
+
+::: {.facts}
+::: {}
+**Format**\
+Practical work, 5 chapters
+:::
+::: {}
+**Tools**\
+R, RStudio, extRemes
+:::
+::: {}
+**Data**\
+Daily streamflow, 1958 to 2020
+:::
+::: {}
+**Methods**\
+Block maxima, peaks over threshold
+:::
+:::
+
+## What you will learn
+
+::: {.cards}
+::: {.card}
+### Sample extreme events
+Extract annual maxima, and independent peaks over a threshold with time and magnitude declustering, and check that the sampled events are independent.
+:::
+::: {.card}
+### Detect trends
+Test for a trend with the non-parametric Mann-Kendall test and Sen's slope, and with non-stationary distributions compared by a likelihood-ratio test.
+:::
+::: {.card}
+### Fit distributions
+Fit the GEV and Gumbel distributions to annual maxima and the Generalized Pareto distribution to threshold exceedances, and choose between models with AIC and BIC.
+:::
+::: {.card}
+### Estimate flood quantiles
+Compute return levels with confidence intervals, in a stationary or non-stationary context, and compare the two sampling approaches.
+:::
+:::
+
+## The five chapters
+
+::: {.chapters}
+::: {.chapter}
+[1]{.num}
+
+::: {}
+### [Trend detection in hydrological extremes](01-introduction.qmd)
+What a trend is, and the non-parametric and parametric ways of detecting one.
+
+[Trend · Mann-Kendall · Sen's slope]{.tags}
+:::
+:::
+::: {.chapter}
+[2]{.num}
+
+::: {}
+### [Overview and key concepts](02-overview.qmd)
+Extreme value theory, extreme value analysis in hydrology, the two sampling approaches and the goals of the practical.
+
+[EVT · return period · block maxima · POT]{.tags}
+:::
+:::
+::: {.chapter}
+[3]{.num}
+
+::: {}
+### [Data, software and setup](03-setup.qmd)
+Download the streamflow series, install R and RStudio and the packages used in the chapters.
+
+[R · RStudio · extRemes · trend]{.tags}
+:::
+:::
+::: {.chapter}
+[4]{.num}
+
+::: {}
+### [Block maxima](04-block-maxima.qmd)
+Extract annual maxima, test independence and trend, fit the GEV and Gumbel distributions, and estimate flood quantiles.
+
+[GEV · Gumbel · AIC · deviance test]{.tags}
+:::
+:::
+::: {.chapter}
+[5]{.num}
+
+::: {}
+### [Peaks over threshold](05-pot.qmd)
+Decluster the peaks, choose the threshold, fit the Generalized Pareto distribution and compare the quantiles with block maxima.
+
+[GPD · declustering · threshold · return levels]{.tags}
+:::
+:::
+:::
+
+## The data {#data}
+
+The practical uses the daily streamflow of **La Drôme at Luc-en-Diois**, a 194 km² catchment in France. The series runs from 1 August 1958 to 31 December 2020. The station is described on the [HydroPortail website](https://www.hydro.eaufrance.fr/sitehydro/V4214010/fiche).
+
+::: {.btn-cv}
+[Download the data (CSV)](data/discharge.csv){download="discharge.csv"}
+:::
+
+The file has four columns: the year, the month, the day and the discharge in m³/s. Save it in a folder named `data` next to your scripts.
+
+## Before you start
+
+- A computer with Windows, macOS or Linux.
+- Basic notions of statistics (distributions, hypothesis tests). No R experience is required: chapter 3 explains how to install it.
+- [R](https://www.r-project.org/) and [RStudio](https://posit.co/download/rstudio-desktop/), both free.
+
+Comments and corrections are welcome.
+
+::: {.course-nav}
+[[Previous]{.dir}[Courses & Guides]{.ttl}](../../courses.qmd){.prev}
+[[Next]{.dir}[Chapter 1: Trend detection]{.ttl}](01-introduction.qmd){.next}
+:::

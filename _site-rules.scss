@@ -129,7 +129,15 @@ main.content dl + p { margin-top: 1.25rem; }
 .hero-figure { margin: 2.5rem 0 0; }
 .hero-figure img { width: 100%; height: auto; border-radius: 6px; border: 1px solid $line; display: block; }
 .hero-figure figcaption, .hero-figure .figure-caption { color: $mute; font-size: .92rem; margin-top: .6rem; max-width: 52rem; }
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1.25rem 2rem; margin: 2rem 0 0; padding: 1.4rem 0; border-block: 1px solid $line; }
+.hero-split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 2.5rem; align-items: center; }
+.hero-split .course-hero { max-width: none; }
+.hero-split .hero-figure { margin: 0; max-width: none; }
+.hero-authors { margin-top: 1.5rem; color: $mute; font-size: .95rem; max-width: 36rem; }
+.hero-authors p { margin: 0; }
+@media (max-width: 52rem) { .hero-split { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } }
+.hero-figure.compact { margin-top: 1.75rem; max-width: 26rem; }
+.hero-figure.compact figcaption, .hero-figure.compact .figure-caption { font-size: .85rem; margin-top: .4rem; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1.25rem 2rem; margin: 1.5rem 0 0; padding: 1.4rem 0; border-block: 1px solid $line; }
 .facts p { margin: 0; line-height: 1.45; }
 .facts strong { color: $mute; font-weight: 500; font-size: .9rem; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1.25rem; }
@@ -264,3 +272,15 @@ dialog.req::backdrop { background: rgba(0, 0, 0, .45); }
 /* Course discussion */
 .discussion { max-width: 50rem; margin: 3rem 0 2rem; padding-top: 1.5rem; border-top: 1px solid $line; }
 .discussion h2 { margin-top: 0; border: 0; }
+
+/* Margin notes (extreme value course): small asides floated in the right margin */
+.margin-note { float: right; clear: right; width: 15.5rem; margin: .25rem 0 1rem 1.75rem; font-size: .85rem; line-height: 1.45; }
+.margin-note .callout { margin: 0; }
+.margin-note p { margin-bottom: .4rem; }
+main.content div.sourceCode, main.content figure, main.content .quarto-float, main.content .cell-output-display { display: flow-root; }
+main.content table { clear: right; }
+@media (max-width: 62rem) { .margin-note { float: none; width: auto; margin: 1rem 0; font-size: inherit; } }
+
+/* ORCID icon only (author lines) */
+a.orcid-icon { display: inline-flex; align-items: center; vertical-align: -.28em; font-size: 0; line-height: 1; text-decoration: none; }
+a.orcid-icon::before { content: ""; width: 1.05rem; height: 1.05rem; background: #A6CE39; -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; }

@@ -1,0 +1,52 @@
+---
+pagetitle: "Trend detection in hydrological extremes | Extreme value course"
+description: "Why trends matter for hydrological extremes, and the non-parametric and parametric ways of detecting them."
+---
+
+::: {.course-top}
+[Extreme value course · Chapter 1 of 5]{.kicker}
+
+# Trend detection in hydrological extremes
+
+::: {.lead-in}
+Before fitting any distribution, ask a simple question: are the floods getting bigger, smaller, or staying the same? This chapter introduces the two families of methods used in the course.
+:::
+:::
+
+## Trend: the long-term direction
+
+- The **trend** represents the long-term direction or movement in the data over time.
+- It can be **increasing**, **decreasing**, or **constant**, reflecting the overall evolution of the variable.
+- It captures **persistent changes** driven by factors such as climate change, population growth, or technological development.
+
+![The components of a time series: trend, seasonality and noise. *(Source: Ayushi, 2020)*](images/timeserie-components.webp){#fig-components fig-alt="A time series split into its trend, seasonal and residual components."}
+
+A trend is only one part of a time series. Two other components are easily confused with it:
+
+- **Seasonality:** short-term, regular fluctuations (for example, the annual rainfall pattern).
+- **Cyclicity:** longer-term oscillations without a fixed period (for example, ENSO cycles).
+
+## Detecting a trend
+
+Two families of methods are used to detect a trend in a time series. This course applies both to the same flood data and compares their conclusions.
+
+### Non-parametric methods
+
+- They make **no assumption on the statistical distribution** of the data, which makes them suitable for hydrological extremes, whose distributions are rarely normal.
+- The **Mann-Kendall test** is one of the most common non-parametric approaches. It tests whether a monotonic trend exists.
+- **Sen's slope estimator** is often used alongside Mann-Kendall to quantify the magnitude of the trend.
+
+### Parametric methods
+
+- They **assume a specific statistical distribution** for the data.
+- They **can provide magnitude estimates** but require careful distribution fitting.
+- Each sampling method has its own distribution: the **Generalized Extreme Value (GEV)** distribution for annual maxima (block maxima) and the **Generalized Pareto (GP)** distribution for peaks over a threshold (POT). The trend is introduced by letting a parameter of the distribution change with time, and tested with a likelihood-ratio test.
+
+## What comes next
+
+The next chapter gives the key concepts of extreme value analysis, chapter 3 sets up R and the data, and chapters 4 and 5 apply the block maxima and peaks-over-threshold approaches to a real streamflow series.
+
+::: {.course-nav}
+[[Previous]{.dir}[Introduction to Extreme Value Analysis]{.ttl}](index.qmd){.prev}
+[[Next]{.dir}[Chapter 2: Overview and key concepts]{.ttl}](02-overview.qmd){.next}
+:::

@@ -3,6 +3,8 @@ project:
   output-dir: _site
   render:
     - "*.qmd"
+    - "!tp_eva/"
+    - "!thesis/"
   resources:
     - assets/fonts/*.woff2
     - courses/remote-sensing/rs-course-data.zip

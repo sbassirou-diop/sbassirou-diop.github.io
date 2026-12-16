@@ -4,6 +4,7 @@ description: "A hands-on course from your first lines of Python to a land cover 
 image: hero.webp
 ---
 
+::: {.hero-split}
 ::: {.course-hero}
 [Open course · Remote sensing]{.kicker}
 
@@ -16,10 +17,15 @@ Five hands-on chapters, from your first lines of Python to a land cover map of S
 ::: {.btn-cv}
 [Start with chapter 1](01-python.qmd) [Download the data](#data){.alt}
 :::
+
+::: {.hero-authors}
+**S. Bassirou Diop** ([ORCID](https://orcid.org/0009-0002-8743-3660){.orcid-icon aria-label="ORCID"})
+:::
 :::
 
-::: {.hero-figure}
-![Left: the Landsat 8 composite of 2025 in true colour. Right: the land cover map you will produce in chapter 5, with water in blue, vegetation in green, built-up areas in red and bare soil in beige.](hero.webp){fig-alt="Two satellite-derived images of the Saint-Louis area side by side: a natural-colour Landsat image and its land cover classification."}
+::: {.hero-figure .compact}
+![Left: Landsat 8 composite of 2025. Right: the land cover map you will produce in chapter 5.](hero.webp){fig-alt="Two satellite-derived images of the Saint-Louis area side by side: a natural-colour Landsat image and its land cover classification."}
+:::
 :::
 
 ::: {.facts}
@@ -144,7 +150,7 @@ Landsat Collection 2 Level-2 surface reflectance, courtesy of the U.S. Geologica
 - [QGIS](https://qgis.org/download/) for chapter 5.
 - A free [Google Earth Engine](https://earthengine.google.com/) account for chapter 2, which is optional because the results are provided.
 
-Course material by S. Bassirou Diop. Comments and corrections are welcome.
+Comments and corrections are welcome.
 
 ::: {.course-nav}
 [[Previous]{.dir}[Courses & Guides]{.ttl}](../../courses.qmd){.prev}

@@ -34,12 +34,12 @@ A five-chapter practical course that goes from the first lines of Python to a la
 ::: {.body}
 ## Introduction to Extreme Value Analysis
 
-[With Y. Tramblay, 2025]{.when}
+[With Y. Tramblay, 2026]{.when}
 
 A practical tutorial introducing the statistical foundations and modelling of hydrological extremes and tail phenomena.
 
 ::: {.go}
-[Open the course](https://sbdiop.quarto.pub/introduction-to-extreme-value-analysis/)
+[Open the course](courses/extreme-value/index.qmd)
 :::
 :::
 :::
