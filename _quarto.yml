@@ -41,5 +41,5 @@ format:
     respect-user-color-scheme: true
     anchor-sections: false
     email-obfuscation: references
-    link-external-newwindow: false
+    link-external-newwindow: true
     include-after-body: assets/side-nav.html
