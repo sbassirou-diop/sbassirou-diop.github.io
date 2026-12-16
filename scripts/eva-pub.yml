@@ -1,0 +1,4 @@
+- source: project
+  quarto-pub:
+    - id: 8dabdf29-6dfc-4c1a-bb04-233db9b62e9e
+      url: 'https://sbdiop.quarto.pub/introduction-to-extreme-value-analysis'
