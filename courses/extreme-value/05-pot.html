@@ -1,0 +1,2173 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.4.552">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Extract independent flood peaks above a threshold, choose the threshold, fit the Generalized Pareto distribution and compare the quantiles with block maxima.">
+
+<title>Peaks over threshold | Extreme value course</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark.min.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<meta property="og:title" content="Peaks over threshold | Extreme value course">
+<meta property="og:description" content="Extract independent flood peaks above a threshold, choose the threshold, fit the Generalized Pareto distribution and compare the quantiles with block maxima.">
+<meta property="og:site_name" content="S. Bassirou Diop">
+</head>
+
+<body class="nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-md " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">S. Bassirou Diop</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../courses.html"> 
+<span class="menu-text">Courses &amp; Guides</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+          <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content column-page" id="quarto-document-content">
+
+
+
+
+<div class="course-top">
+<p><span class="kicker">Extreme value course · Chapter 5 of 5</span></p>
+<section id="peaks-over-threshold-pot-modelling" class="level1">
+<h1>Peaks-over-threshold (POT) modelling</h1>
+<div class="lead-in">
+<p>Keep every flood above a high threshold instead of one per year: decluster the peaks, choose the threshold, fit the Generalized Pareto distribution and compare the quantiles with block maxima.</p>
+</div>
+</section>
+</div>
+<section id="libraries" class="level2">
+<h2 data-anchor-id="libraries">Libraries</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyr)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lubridate)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(trend)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(extRemes)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="the-threshold-exceedance-method" class="level2">
+<h2 data-anchor-id="the-threshold-exceedance-method">The threshold exceedance method</h2>
+<p>The <strong>threshold exceedance method</strong>, often referred to as the <strong>peaks over threshold (POT)</strong>, is based on the <strong><code>Pickands–Balkema–de Haan Theorem</code></strong>, sometimes referred to as the <strong><code>extreme value theorem (EVT) II</code></strong>. <strong><code>EVT II</code></strong> states that for a wide class of underlying distributions, the distribution of excesses above a sufficiently high threshold converges to the <strong><code>Generalized Pareto Distribution (GPD)</code></strong>. The <strong>POT</strong> approach remains relatively under-employed, largely due to the practical complexities involved in its implementation.</p>
+<p>Unlike the <strong>block maxima approach</strong>, the <strong>POT method</strong> is independent of time and instead relies on selecting a cumulative probability level, where data points falling below this threshold are excluded, while values above it are retained for analysis. As in the <strong>block maxima method</strong>, the data are assumed to be independent, so careful extraction of peaks is essential.</p>
+<div class="margin-note">
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For shorter time series, <strong>POT</strong> approach would be preferable since it allows to use a larger portion of the data, leading to lower uncertainty in estimates. Unlike <strong>block maxima method</strong>, which retains only the largest annual flood (not always extreme!), the <strong>POT method</strong> ensures that all significant flood events are included, even if several occur in the same year.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="generalized-pareto-gp-distribution" class="level2">
+<h2 data-anchor-id="generalized-pareto-gp-distribution">Generalized Pareto (GP) distribution</h2>
+<p><strong>GP</strong> is a continuous two parameters probability distribution used to model exceedances over a high threshold, often referred to as <strong><code>partial duration series (PDS)</code></strong>. The cumulative distribution function (CDF) of the GP distribution is given below, where <span class="math inline">\(x\)</span> is the data, <span class="math inline">\(\alpha &gt; 0\)</span> is the scale parameter, <span class="math inline">\(k\)</span> is the shape parameter, and <span class="math inline">\(q_0\)</span> the threshold.</p>
+<p><span class="math display">\[
+F(x) =
+\begin{cases}
+1 - \exp\left( -\dfrac{x - q_0}{\alpha} \right) &amp; \text{if } k = 0 \\[10pt]
+1 - \left( 1 + k \dfrac{(x - q_0)}{\alpha} \right)^{-1/k} &amp; \text{if } k \ne 0
+\end{cases}
+\tag{1}
+\]</span></p>
+</section>
+<section id="data-import" class="level2">
+<h2 data-anchor-id="data-import">Data import</h2>
+<p>We will be working with the same data used in the <a href="../../courses/extreme-value/04-block-maxima.html#sec-bmdata"><strong>block maxima section</strong></a>, from the <strong><code>La Drôme à Luc-en-Diois</code></strong> station in France.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Download the data used in this section
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="btn-cv">
+<p><a href="data/discharge.csv" download="discharge.csv">Download the data (CSV)</a></p>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>filename <span class="ot">=</span> <span class="st">'./data/discharge.csv'</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>Qdata <span class="ot">=</span> <span class="fu">read.csv</span>(filename, <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Year"</span>, <span class="st">"Month"</span>, <span class="st">"Day"</span>, <span class="st">"Q"</span>))  </span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># construct time series</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>Qdata<span class="sc">$</span>Date <span class="ot">=</span> <span class="fu">paste</span>(Qdata[[<span class="st">"Year"</span>]], Qdata[[<span class="st">"Month"</span>]], Qdata[[<span class="st">"Day"</span>]], <span class="at">sep=</span><span class="st">"-"</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>Qdata<span class="sc">$</span>Date  <span class="ot">=</span> <span class="fu">ymd</span>(Qdata<span class="sc">$</span>Date)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># final time series</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>Qdata <span class="ot">=</span> Qdata[, <span class="fu">c</span>(<span class="st">"Date"</span>, <span class="st">"Q"</span>)]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell">
+<div id="tbl-pot_loaddata" class="cell quarto-float">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-pot_loaddata-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: First (6) lines of the daily streamflow data for Block-Maxima approach
+</figcaption>
+<div aria-describedby="tbl-pot_loaddata-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: center;">Date</th>
+<th style="text-align: center;">Q</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1958-08-01</td>
+<td style="text-align: center;">0.2357639</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1958-08-02</td>
+<td style="text-align: center;">0.1841204</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">1958-08-03</td>
+<td style="text-align: center;">0.1437037</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1958-08-04</td>
+<td style="text-align: center;">0.1437037</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">1958-08-05</td>
+<td style="text-align: center;">0.1437037</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">1958-08-06</td>
+<td style="text-align: center;">0.1437037</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-streamflow_ts" class="quarto-figure quarto-figure-left quarto-float">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-streamflow_ts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-pot_files/figure-html/fig-streamflow_ts-1.png" class="img-fluid figure-img" width="1050">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-streamflow_ts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Daily streamflow time series.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="choosing-an-initial-threshold" class="level2">
+<h2 data-anchor-id="choosing-an-initial-threshold">Choosing an initial threshold</h2>
+<p>While the optimal threshold is usually determined through diagnostic tools, a reasonable starting point is needed to begin the analysis. Here, we use the <strong>90th percentile</strong> of the discharge data — as an initial threshold. This choice balances the need for sufficient exceedances to ensure statistical stability while focusing on the upper tail of the distribution where extreme behavior occurs. The snippet below extracts all flows above the 90th percentile, and plots the histogram of these values.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-allexcedences" class="quarto-figure quarto-figure-left quarto-float">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-allexcedences-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-pot_files/figure-html/fig-allexcedences-1.png" class="img-fluid figure-img" width="1050">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-allexcedences-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Streamflow time series with all exceedances (red dots) above the initial threshold (the 90th percentile represented by the horizontal blue line)
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The <strong>correlogram</strong> (<a href="#fig-acfplot_pot" class="quarto-xref">Figure&nbsp;3</a>) shows that the extracted peaks are autocorrelated for lag 1, 2 and 3. This reflects dependence between consecutive peaks, and even one or two time step apart, values still influence each other.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-acfplot_pot" class="quarto-figure quarto-figure-left quarto-float">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-acfplot_pot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-pot_files/figure-html/fig-acfplot_pot-1.png" class="img-fluid figure-img" width="1050">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-acfplot_pot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Autocorrelation (at different lags) of peaks over the selected threshold. The red line represents the 95% confidence interval.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="margin-note">
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This is expected, as peaks are likely to be close to each other — i.e., a peak is often followed by another peak of similar magnitude within the next 1–2 time steps.</p>
+</div>
+</div>
+</div>
+<p>We can confirm the dependence of the threshold exceedances with the Wald-Wolfowitz independence test <span class="citation" data-cites="wald_test_1940">(<a href="#ref-wald_test_1940" role="doc-biblioref">Wald &amp; Wolfowitz, 1940</a>)</span> (see <a href="../../courses/extreme-value/04-block-maxima.html#sec-wwtest"><strong>autocorrelation section</strong></a>) performed with the chunk below. The test summary indicates that the data are highly autocorrelated, with a <strong>very low p-value (&lt; 2.2e-16)</strong>, supporting the rejection, with high confidence, of the null hypothesis that the data are independent.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">=</span> q90_exceedances<span class="sc">$</span>Q</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>wwtest <span class="ot">=</span> trend<span class="sc">::</span><span class="fu">ww.test</span>(x)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(wwtest)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Wald-Wolfowitz test for independence and stationarity
+
+data:  x
+z = 28.504, n = 2261, p-value &lt; 2.2e-16
+alternative hypothesis: The series is significantly different from 
+ independence and stationarity</code></pre>
+</div>
+</div>
+</section>
+<section id="declustering" class="level2">
+<h2 data-anchor-id="declustering">Declustering</h2>
+<p>The naive selection of events above a specific threshold may lead to dependent (or auto-correlated) events. It’s important that the exceedances over the threshold are independent because <strong>extreme value theory</strong> assumes each event is separate and not part of the same physical phenomenon (like one long flood event). However, floods and other hydrological extremes often occur in clusters due to persistent weather systems. To ensure independence, a process called <strong><code>de-clustering</code></strong> is often applied after sampling events above the selected threshold.</p>
+<div class="margin-note">
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong><code>Declustering</code></strong> is essential for satisfying the <strong>independence assumption</strong> required by <strong>extreme value analysis</strong>.</p>
+</div>
+</div>
+</div>
+<p><strong><code>De-clustering</code></strong> is the process of identifying and retaining independent extreme events from a time series by removing clustered values. A two-rules <strong><code>de-clustering</code></strong> method is commonly applied in the literature to separate dependent events: (i) <strong><code>time separation rule</code></strong> and (ii) <strong><code>magnitude differential rule</code></strong> <span class="citation" data-cites="lang1999">(<a href="#ref-lang1999" role="doc-biblioref">Lang et al., 1999</a>)</span>.</p>
+<div id="fig-decluster" class="quarto-figure quarto-figure-left quarto-float">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-decluster-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/declust_modern.png" class="img-fluid figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-decluster-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Inter-flood duration criteria (adapted from <span class="citation" data-cites="lang1999">Lang et al. (<a href="#ref-lang1999" role="doc-biblioref">1999</a>)</span>). <span class="math inline">\(θ\)</span> represents a minimum number of days between two consecutive peaks. <span class="math inline">\((Xs)_1\)</span> and <span class="math inline">\((Xs)_2\)</span> are respectively the first and second peaks, and <span class="math inline">\(X_{min}\)</span> is the minimum flow value between the two peaks.
+</figcaption>
+</figure>
+</div>
+<ol type="1">
+<li><p><strong><code>Time separation rule:</code></strong> a minimum number of days between successive peaks. This criterion can be computed with the following equation <span class="citation" data-cites="wrc1975">(<a href="#ref-wrc1975" role="doc-biblioref">USWRC, 1975</a>)</span>: <span class="math display">\[Ts = 5days + log(A)\]</span> where <span class="math inline">\(A\)</span> is the catchment area. Let <span class="math inline">\(θ\)</span> represents the minimum number of days between two consecutive peaks:</p>
+<ul>
+<li>If <span class="math inline">\(θ &lt; Ts\)</span> → the two peaks belong to the same event: <strong><code>REJECT</code></strong> the smaller one.</li>
+</ul></li>
+</ol>
+<div class="margin-note">
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This <strong>time separation rule</strong> assumes that larger watersheds require more time for floods to travel through and fully drain from the system.</p>
+</div>
+</div>
+</div>
+<ol start="2" type="1">
+<li><p><strong><code>Magnitude differential rule:</code></strong> flow should drop below a certain fraction of the smaller peak between events. <span class="citation" data-cites="cunnane1979">Cunnane (<a href="#ref-cunnane1979" role="doc-biblioref">1979</a>)</span> propose the following condition, where <span class="math inline">\(X_{min}\)</span> is the minimum flow value between the two peaks, and <span class="math inline">\((Xs)_1\)</span> and <span class="math inline">\((Xs)_2\)</span> are the two peaks:</p>
+<ul>
+<li>If <span class="math inline">\(X_{min} &gt; (2/3)\,\min\big((Xs)_1, (Xs)_2\big)\)</span> → the two peaks belong to the same event: <strong><code>REJECT</code></strong> the smaller one.</li>
+</ul></li>
+</ol>
+<div class="margin-note">
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>Cunnane’s condition</strong> assesses whether the flood “drops sufficiently” after the first peak. If it not, it is considered a continuation of the same flood event.</p>
+</div>
+</div>
+</div>
+<p>These two rules described above are not alternatives to each other, but <strong>complementary</strong>. That is, both conditions should be satisfied for an event to be considered a separate flood. We will first apply the <strong>time separation rule</strong> to ensure enough time passes for the basin to drain fully between events, and then the <strong>magnitude differential rule</strong> to ensures a significant drop in flow indicating a “new flood wave”.</p>
+<p>We will <strong>decluster</strong> our time series using the <strong>initial threshold</strong> (the 90th percentile); the threshold itself is refined afterwards in the <a href="#sec-thresholdident">threshold tuning section</a>. The area of the studied catchment is <span class="math inline">\(194\ km^2\)</span>, as described in the <a href="https://www.hydro.eaufrance.fr/sitehydro/V4214010/fiche">HydroPortail website (here)</a></p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>thres <span class="ot">=</span> q90   <span class="co"># threshold value</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>area <span class="ot">=</span> <span class="dv">194</span>    <span class="co"># catchment area</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>We first define a function which takes as arguments the <strong>extreme flows above the 90th percentile extracted above</strong>, the <strong>threshold</strong> value, and the <strong>drainage basin area</strong>, and performs the <strong>temporal declustering technique</strong>:</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">#' Select Time-Separated Peaks (De-clustering)</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co">#'</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co">#' Identifies independent flood peaks by applying a minimum time separation rule</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="co">#' between exceedances over a given threshold. Exceedances are examined from the</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="co">#' largest to the smallest: a value is kept only if no larger peak has already been</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="co">#' kept less than `Ts` days away. Each flood event is thus represented by its</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="co">#' maximum. This is commonly used to de-cluster peaks in the context of</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co">#' Peaks Over Threshold (POT) modeling.</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="co">#'</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="co">#' @param data A data frame containing at least `Date` and `Q` columns.</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="co">#' @param threshold Numeric. The flow threshold above which a value is considered an exceedance.</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="co">#' @param Area Numeric. Catchment Area (km²).</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="co">#'</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="co">#' @return A data frame of de-clustered peaks (separated by at least `Ts` days), sorted by date.</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>time_sep_declust <span class="ot">=</span> <span class="cf">function</span>(data, threshold, Area) </span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>{  </span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>  <span class="co"># convert Area from km² to miles²</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>  A_miles <span class="ot">=</span> Area<span class="sc">*</span><span class="fl">0.386</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>  <span class="co"># compute the number of days required (Ts)</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>  Ts <span class="ot">=</span> <span class="fu">ceiling</span>(<span class="dv">5</span> <span class="sc">+</span> <span class="fu">log</span>(A_miles))</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>  <span class="co"># exceedances sorted from the largest to the smallest</span></span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>  exceedances <span class="ot">=</span> data <span class="sc">|&gt;</span></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>                <span class="fu">filter</span>(Q <span class="sc">&gt;</span> threshold) <span class="sc">|&gt;</span></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>                <span class="fu">arrange</span>(<span class="fu">desc</span>(Q))</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>  <span class="co"># the largest exceedance is the first independent peak</span></span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>  kept_peaks <span class="ot">=</span> exceedances[<span class="dv">1</span>, , drop<span class="ot">=</span><span class="cn">FALSE</span>]</span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>  <span class="co"># loop through the remaining exceedances to apply the time-separation rule</span></span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span><span class="fu">nrow</span>(exceedances)) </span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>  {</span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>    <span class="co"># days between the current exceedance and every peak already kept</span></span>
+<span id="cb6-36"><a href="#cb6-36" aria-hidden="true" tabindex="-1"></a>    gaps <span class="ot">=</span> <span class="fu">abs</span>(<span class="fu">as.numeric</span>(exceedances<span class="sc">$</span>Date[i] <span class="sc">-</span> kept_peaks<span class="sc">$</span>Date))</span>
+<span id="cb6-37"><a href="#cb6-37" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">all</span>(gaps <span class="sc">&gt;=</span> Ts)) {</span>
+<span id="cb6-38"><a href="#cb6-38" aria-hidden="true" tabindex="-1"></a>      kept_peaks <span class="ot">=</span> <span class="fu">bind_rows</span>(kept_peaks, exceedances[i, , <span class="at">drop=</span><span class="cn">FALSE</span>])</span>
+<span id="cb6-39"><a href="#cb6-39" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb6-40"><a href="#cb6-40" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb6-41"><a href="#cb6-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-42"><a href="#cb6-42" aria-hidden="true" tabindex="-1"></a>  <span class="co"># return the de-clustered peaks, sorted by date</span></span>
+<span id="cb6-43"><a href="#cb6-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(<span class="fu">arrange</span>(kept_peaks, Date))</span>
+<span id="cb6-44"><a href="#cb6-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-45"><a href="#cb6-45" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>We can now apply our temporal declustering function to the POT series.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># time separation</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>peaks_time_declust <span class="ot">=</span> <span class="fu">time_sep_declust</span>(<span class="at">data=</span>q90_exceedances, <span class="at">threshold=</span>thres, <span class="at">Area=</span>area)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-temporaldeclust" class="quarto-figure quarto-figure-left quarto-float">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-temporaldeclust-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-pot_files/figure-html/fig-temporaldeclust-1.png" class="img-fluid figure-img" width="1050">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-temporaldeclust-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: Streamflow time series with all exceedances (red dots) above the threshold (90th percentile - horizontal blue line), along with the declustered peaks (green crosses) using the time-separation rule.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Now, we apply the <strong>magnitude differential rule</strong> to the temporally declustered peaks. To achieve this, we need to define another function which takes as arguments the <strong>temporally declustered data</strong>, the <strong>original streamflow data</strong>, and the <strong>fraction</strong> to compute magnitude differential, set to <strong>2/3</strong>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">#' Filter peaks based on intervening flow magnitude</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">#'</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co">#' This function removes clustered peaks in a time series based on the magnitude </span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co">#' difference between consecutive peaks. Two consecutive peaks belong to the same </span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co">#' flood event if the minimum flow between them is greater than a specified </span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="co">#' fraction (`frac`) of the smaller peak. In that case, only the larger peak is kept.</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co">#'</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="co">#' @param data A data frame containing temporally declustered peaks, with columns `Date` and `Q`.</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="co">#' @param original_data The full original time series with at least `Date` and `Q` columns.</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="co">#' @param frac A numeric value (default is 2/3).</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="co">#'</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="co">#' @return A filtered data frame of peaks after magnitude-based declustering.</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>magnitude_diff_declust <span class="ot">=</span> <span class="cf">function</span>(data, original_data, <span class="at">frac =</span> <span class="dv">2</span><span class="sc">/</span><span class="dv">3</span>) </span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>  <span class="co"># minimum flow between two dates in the original series</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>  min_between <span class="ot">=</span> <span class="cf">function</span>(d1, d2) {</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    flows <span class="ot">=</span> original_data<span class="sc">$</span>Q[original_data<span class="sc">$</span>Date <span class="sc">&gt;</span> d1 <span class="sc">&amp;</span> original_data<span class="sc">$</span>Date <span class="sc">&lt;</span> d2]</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>    flows <span class="ot">=</span> flows[<span class="sc">!</span><span class="fu">is.na</span>(flows)]</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">length</span>(flows) <span class="sc">==</span> <span class="dv">0</span>) <span class="fu">return</span>(<span class="sc">-</span><span class="cn">Inf</span>)   <span class="co"># nothing to compare: keep both peaks</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">min</span>(flows)</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>  <span class="cf">repeat</span> {</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>    n <span class="ot">=</span> <span class="fu">nrow</span>(data)</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (n <span class="sc">&lt;=</span> <span class="dv">1</span>) <span class="cf">break</span></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>    <span class="co"># minimum flow between each pair of consecutive peaks</span></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>    xmin <span class="ot">=</span> <span class="fu">sapply</span>(<span class="dv">2</span><span class="sc">:</span>n, <span class="cf">function</span>(i) <span class="fu">min_between</span>(data<span class="sc">$</span>Date[i <span class="sc">-</span> <span class="dv">1</span>], data<span class="sc">$</span>Date[i]))</span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a>    <span class="co"># the flow must drop below `frac` times the smaller of the two peaks</span></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a>    smaller <span class="ot">=</span> <span class="fu">pmin</span>(data<span class="sc">$</span>Q[<span class="sc">-</span>n], data<span class="sc">$</span>Q[<span class="sc">-</span><span class="dv">1</span>])</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>    same_event <span class="ot">=</span> <span class="fu">which</span>(xmin <span class="sc">&gt;</span> frac <span class="sc">*</span> smaller)</span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">length</span>(same_event) <span class="sc">==</span> <span class="dv">0</span>) <span class="cf">break</span></span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>    <span class="co"># first pair failing the rule: keep only the larger of the two peaks</span></span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>    i <span class="ot">=</span> same_event[<span class="dv">1</span>]</span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>    data <span class="ot">=</span> data[<span class="sc">-</span>(<span class="cf">if</span> (data<span class="sc">$</span>Q[i] <span class="sc">&lt;</span> data<span class="sc">$</span>Q[i <span class="sc">+</span> <span class="dv">1</span>]) i <span class="cf">else</span> i <span class="sc">+</span> <span class="dv">1</span>), ]</span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(data)</span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>We apply the rule below. <a href="#fig-finaldeclust" class="quarto-xref">Figure&nbsp;6</a> shows its effect: the blue dots are the peaks that remain after both rules.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># magnitude differential</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>peaks_final <span class="ot">=</span> <span class="fu">magnitude_diff_declust</span>(<span class="at">data=</span>peaks_time_declust, <span class="at">original_data=</span>Qdata)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-finaldeclust" class="quarto-figure quarto-figure-left quarto-float">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-finaldeclust-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-pot_files/figure-html/fig-finaldeclust-1.png" class="img-fluid figure-img" width="1050">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-finaldeclust-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: Streamflow time series with all exceedances (red dots) above the threshold (90th percentile - horizontal blue line), along with the declustered peaks (green crosses) using the time-separation rule, and the declustered peaks (blue dots) using the magnitude difference rule.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The magnitude differential rule discards 28 of the 370 peaks kept by the time separation rule, so that 342 independent peaks remain.</p>
+<p><a href="#fig-acfdeclust" class="quarto-xref">Figure&nbsp;7</a> shows the <strong>correlogram</strong> computed on the declustered peaks. There is no statistically significant autocorrelation beyond lag 0, apart from a couple of isolated lags that barely cross the bounds, as expected by chance with a 95% interval. Thus, the declustered peaks can be considered approximately independent.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-acfdeclust" class="quarto-figure quarto-figure-left quarto-float">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-acfdeclust-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-pot_files/figure-html/fig-acfdeclust-1.png" class="img-fluid figure-img" width="1050">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-acfdeclust-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7: Autocorrelation (at different lags) of <strong>declustered</strong> peaks value. The red line represents the 95% confidence interval.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>To further assess the independence of the declustered peaks, we apply the Wald-Wolfowitz independence test.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">=</span> peaks_final<span class="sc">$</span>Q</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>wwtest <span class="ot">=</span> trend<span class="sc">::</span><span class="fu">ww.test</span>(x)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(wwtest)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Wald-Wolfowitz test for independence and stationarity
+
+data:  x
+z = -1.0469, n = 342, p-value = 0.2951
+alternative hypothesis: The series is significantly different from 
+ independence and stationarity</code></pre>
+</div>
+</div>
+<p>From the results displayed above, we conclude that <strong>the declustering worked well</strong>, as we now fail to reject the null hypothesis of independence, with a <strong>p-value of 0.295</strong>.</p>
+</section>
+<section id="sec-thresholdident" class="level2">
+<h2 data-anchor-id="sec-thresholdident">Refining (tuning) the threshold value</h2>
+<p>Choosing the appropriate threshold involves balancing <strong><code>bias</code></strong> and <strong><code>variance</code></strong>: setting it <strong>lower</strong> provides more data but risks introducing bias, whereas setting it <strong>too high</strong> reduces the data available, increasing uncertainty <span class="citation" data-cites="gilleland2016extremes">(<a href="#ref-gilleland2016extremes" role="doc-biblioref">Gilleland &amp; Katz, 2016</a>)</span>. Like choosing block size in the Block Maxima method, selecting a threshold in the POT approach aims to capture true extremes, while maintaining sufficient data for robust analysis. Even if several methods to select the threshold are available in the literature, it is still a subjective task. The most common practice is to use graphical methods <span class="citation" data-cites="coles2001">(<a href="#ref-coles2001" role="doc-biblioref">Coles, 2001</a>)</span>.</p>
+<div class="margin-note">
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Interpreting these plots often requires a certain degree of <strong>subjective judgment</strong>, as clear-cut decisions about threshold suitability are rarely evident.</p>
+</div>
+</div>
+</div>
+<div class="margin-note">
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The threshold process can be automated (see <span class="citation" data-cites="solari2017">Solari et al. (<a href="#ref-solari2017" role="doc-biblioref">2017</a>)</span> for details).</p>
+</div>
+</div>
+</div>
+<p>One way to perform threshold selection, is a focused analysis within an specific interval. <span class="citation" data-cites="gilleland2016extremes">Gilleland &amp; Katz (<a href="#ref-gilleland2016extremes" role="doc-biblioref">2016</a>)</span> proposes a procedure, implemented in the <strong><code>{extRemes}</code></strong> and <strong><code>{POT}</code></strong> packages, that repeatedly fits the GP distribution to the data across a sequence of threshold values, while also providing measures of variability. The idea, as they stated in their tutorial, is to identify the lowest threshold above which the fitted model remains stable, meaning that increasing the threshold further does not significantly change the results, apart from expected variation within the uncertainty bounds.</p>
+<div class="margin-note">
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The <strong><code>{POT}</code></strong> library provides the <strong><code>tcplot(...)</code></strong> function to draw these plots. The <strong><code>{extRemes}</code></strong> library has a similar function, <strong><code>threshrange.plot(...)</code></strong>.</p>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">=</span> peaks_final<span class="sc">$</span>Q</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>POT<span class="sc">::</span><span class="fu">tcplot</span>(x, <span class="at">u.range =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">30</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><a href="#fig-thrangeplot" class="quarto-xref">Figure&nbsp;8</a> illustrates how the shape and modified scale parameters of the GP distribution evolve across a range of threshold values. The parameters appear to stabilize around a threshold of <strong>10</strong>, while higher thresholds (from about 20) exhibit increased variability, likely due to the decreasing number of exceedances.</p>
+<div id="fig-thrangeplot" class="quarto-layout-panel">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-thrangeplot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="quarto-layout-row">
+<div class="cell-output-display quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-thrangeplot" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-thrangeplot-1" class="quarto-figure quarto-figure-left quarto-float">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-thrangeplot-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-pot_files/figure-html/fig-thrangeplot-1.png" class="img-fluid figure-img" data-ref-parent="fig-thrangeplot" width="1050">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-thrangeplot-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(a) Variability of the (reparametrized) scale parameter
+</figcaption>
+</figure>
+</div>
+</div>
+<div class="cell-output-display quarto-layout-cell-subref quarto-layout-cell" data-ref-parent="fig-thrangeplot" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div id="fig-thrangeplot-2" class="quarto-figure quarto-figure-left quarto-float">
+<figure class="quarto-float quarto-subfloat-fig figure">
+<div aria-describedby="fig-thrangeplot-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-pot_files/figure-html/fig-thrangeplot-2.png" class="img-fluid figure-img" data-ref-parent="fig-thrangeplot" width="1050">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-thrangeplot-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+(b) Variability of the shape parameter
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-thrangeplot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8: Threshold range plots showing the variability of GP distribution parameters across different threshold values.
+</figcaption>
+</figure>
+</div>
+<p>Another widely used graphical tool is the <strong><code>Mean Residual Life (MRL) plot</code></strong>. <strong>MRL</strong> is based on the theoretical mean of the GP <span class="citation" data-cites="ribatet2011pot">(<a href="#ref-ribatet2011pot" role="doc-biblioref">Ribatet, 2011</a>)</span>, and helps assess the adequacy of a threshold for GP distribution modeling. The MRL plot displays the average excess over a range of thresholds, defined as the mean of the exceedances above a given threshold <span class="math inline">\(q\)</span>. If the exceedances above a certain threshold follow a GP distribution, the <strong>MRL</strong> function should appear approximately linear beyond that point (see <span class="citation" data-cites="gilleland2016extremes">Gilleland &amp; Katz (<a href="#ref-gilleland2016extremes" role="doc-biblioref">2016</a>)</span> for details). Thus, identifying a linear region in the plot guide the selection of a suitable threshold. Despite its simplicity, the <strong>MRL</strong> plot provides a useful diagnostic to balance threshold stability and GP distribution fit (cf. <span class="citation" data-cites="coles2001">Coles (<a href="#ref-coles2001" role="doc-biblioref">2001</a>)</span>, Section 4.3.1).</p>
+<div class="margin-note">
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The <strong><code>{POT}</code></strong> library provides the <strong><code>mrlplot(...)</code></strong> function to produce the <strong>MRL</strong> plot. The <strong><code>{extRemes}</code></strong> library has a function with the same name.</p>
+</div>
+</div>
+</div>
+<p>For diagnosing an appropriate choice, the chunk above produces the <strong>MRL</strong> plot with a <strong>95% confidence intervals (CIs)</strong>. <strong>CIs</strong> are based on the <strong>normal df</strong> for the <strong>mean excesses</strong>. The <strong>MRL</strong> plot is expected to exhibit <strong>approximately linear</strong> behavior above a suitable threshold <span class="citation" data-cites="coles2001">(<a href="#ref-coles2001" role="doc-biblioref">Coles, 2001</a>)</span>. As shown in <a href="#fig-mrlplot" class="quarto-xref">Figure&nbsp;9</a>, the threshold <span class="math inline">\(q = 10\)</span> appears appropriate, since the linearity assumption is reasonably satisfied beyond this point.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">=</span> peaks_final<span class="sc">$</span>Q</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>POT<span class="sc">::</span><span class="fu">mrlplot</span>(x)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> <span class="dv">10</span>, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">lwd =</span> <span class="dv">2</span>)  <span class="co"># Vertical line at q = 10</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-mrlplot" class="quarto-figure quarto-figure-left quarto-float">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-mrlplot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-pot_files/figure-html/fig-mrlplot-1.png" class="img-fluid figure-img" width="1050">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-mrlplot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9: The threshold selection: the mean residual life (mean excess) plot with dashed green lines indicating the 95% confidence intervals for the mean excesses. The vertical red dashed line indicates the threshold <span class="math inline">\(q = 10\)</span>.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Finally, we can extract the extreme values above the threshold <span class="math inline">\(q = 10\)</span> and use them in the next sections.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># extract final peaks</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>thres <span class="ot">=</span> <span class="dv">10</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>peaks_final <span class="ot">=</span> <span class="fu">filter</span>(peaks_final, Q <span class="sc">&gt;</span> thres)</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="co"># plot the final peaks</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(Qdata<span class="sc">$</span>Date, Qdata<span class="sc">$</span>Q, <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">col =</span> <span class="st">"grey"</span>, <span class="at">main =</span> <span class="st">""</span>, <span class="at">xlab=</span><span class="st">"Time"</span>, <span class="at">ylab=</span><span class="st">"Streamflow (Q)"</span>)</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="fu">points</span>(peaks_final<span class="sc">$</span>Date, peaks_final<span class="sc">$</span>Q, <span class="at">col =</span> <span class="st">"blue"</span>, <span class="at">cex=</span>.<span class="dv">5</span>)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">10</span>, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div id="fig-finalpeak" class="quarto-figure quarto-figure-left quarto-float">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-finalpeak-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-pot_files/figure-html/fig-finalpeak-1.png" class="img-fluid figure-img" width="1050">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-finalpeak-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10: Streamflow time series with the final peaks extracted (blue dots) above the threshold <span class="math inline">\(q = 10\)</span>, represented by red horizontal line.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="trend-detection" class="level2">
+<h2 data-anchor-id="trend-detection">Trend detection</h2>
+<section id="non-parametric-approach" class="level3">
+<h3 data-anchor-id="non-parametric-approach">Non-parametric approach</h3>
+<p>As for the <strong>block maxima</strong> approach (see <a href="../../courses/extreme-value/04-block-maxima.html#sec-trend">trend detection section</a>), we can also apply the <strong>non-parametric Mann-Kendall</strong> trend test for monotonic trend detection. See the <a href="../../courses/extreme-value/04-block-maxima.html#sec-mk">Mann-Kendall section</a> for the complete algorithm of the test. In the chunk below, we use the <strong><code>mk.test(...)</code></strong> function from the <strong><code>{trend}</code></strong> library to perform the trend test.</p>
+<div class="margin-note">
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Interpretation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong><code>p.value = 0.321:</code></strong> there is not enough statistical evidence to conclude that a significant trend exists in the threshold exceedances series.</p>
+<p><strong><code>tau = -4.722616e-02:</code></strong> indicates a weak or no trend.</p>
+<p><strong><code>z = -0.9923:</code></strong> suggests a potential decreasing trend, but the trend is not significant.</p>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># perform Mann-Kendall trend test</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>mktest <span class="ot">=</span> trend<span class="sc">::</span><span class="fu">mk.test</span>(<span class="at">x =</span> peaks_final<span class="sc">$</span>Q)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(mktest)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Mann-Kendall trend test
+
+data:  peaks_final$Q
+z = -0.9923, n = 201, p-value = 0.321
+alternative hypothesis: true S is not equal to 0
+sample estimates:
+            S          varS           tau 
+-9.470000e+02  9.088510e+05 -4.722616e-02 </code></pre>
+</div>
+</div>
+<p>The snippet below computes the absolute and relative <strong>Sen’s slope</strong>, to quantify the magnitude of trend in the POT data as both a raw rate of change and a percentage relative to the mean. See the <a href="../../courses/extreme-value/04-block-maxima.html#sec-sens">Sen’s slope section</a> for the complete algorithm and the user-defined function <strong><code>sens_slope_percent(...)</code></strong> we apply below.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># compute Sen's slope as a percentage change</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sens_slope_percent</span>(peaks_final<span class="sc">$</span>Q)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Absolute Sen's slope: -0.0065
+P-value: 0.321
+Relative trend rate: -6.36%</code></pre>
+</div>
+</div>
+<div class="margin-note">
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Relative Sen’s slope
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The threshold exceedances show a slight decreasing trend with a <strong>slope of -0.0065 m³/s per event</strong>, which is equivalent to an overall decrease of <strong>-6.36% relative to its long-term average</strong>. Yet, this negative trend is not significant given the <strong>p-value of 0.321</strong>.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="parametric-approach-with-pot-modelling" class="level3">
+<h3 data-anchor-id="parametric-approach-with-pot-modelling">Parametric approach with POT modelling</h3>
+<section id="fit-a-stationary-gp-distribution" class="level4">
+<h4 data-anchor-id="fit-a-stationary-gp-distribution">Fit a stationary GP distribution</h4>
+<p>As we have already seen in the previous section, the <strong>GP</strong> distribution is the most appropriate distribution to model threshold exceedances. As explained by <span class="citation" data-cites="gilleland2016extremes">Gilleland &amp; Katz (<a href="#ref-gilleland2016extremes" role="doc-biblioref">2016</a>)</span> in their paper, an important additional consideration when using the POT approach is the <strong><code>rate of exceedance</code></strong> — that is, how often values exceed the chosen threshold. While this rate does not affect the fitting of the GP model itself, it is crucial for calculating return levels, which require scaling the model to real-world time units.</p>
+<p>The <strong>exceedance rate</strong> should be passed to the <strong><code>time.units</code></strong> argument in the <strong><code>fevd(...)</code></strong> function. Since our goal is to estimate annual return levels, we must specify the average number of threshold exceedances per year (i.e., the average number of flood events per year in our dataset).</p>
+<p><a href="#fig-finalpeak" class="quarto-xref">Figure&nbsp;10</a> shows that the number of events per year varies — some years experience multiple flood events, while others have none. Therefore, a reasonable approach is to use the empirical average number of exceedances per year over the entire study period as the value for <strong><code>time.units</code></strong>. The rate is the number of peaks divided by the <strong>length of the whole record</strong>, including the years without any flood event. The snippet below shows how to calculate it.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># length of the record, in years</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>n_years <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">max</span>(Qdata<span class="sc">$</span>Date) <span class="sc">-</span> <span class="fu">min</span>(Qdata<span class="sc">$</span>Date)) <span class="sc">/</span> <span class="fl">365.25</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="co"># number of independent peaks above the threshold</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>n_events <span class="ot">&lt;-</span> <span class="fu">nrow</span>(peaks_final)</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="co"># average number of threshold exceedances per year</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>units <span class="ot">&lt;-</span> n_events <span class="sc">/</span> n_years</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Optional: print it nicely</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Average number of events per year:"</span>, <span class="fu">round</span>(units, <span class="dv">2</span>), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Average number of events per year: 3.22 </code></pre>
+</div>
+</div>
+<p>Now, we can fit our <strong>GP model</strong> to the POT data. The workflow is same as the block maxima models (GEV and Gumbel), and same tools can be used to estimates the GP parameters. In the chunk below, we use the <strong><code>{extRemes}</code></strong> library again to fit the GP distribution to our partial duration series in a stationary context.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="co"># fit the stationary GP distribution to the PDS</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(extRemes)</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>thres <span class="ot">=</span> <span class="dv">10</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>x <span class="ot">=</span> peaks_final<span class="sc">$</span>Q</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>sgp_fit <span class="ot">=</span> <span class="fu">fevd</span>(x, <span class="at">type=</span><span class="st">"GP"</span>, <span class="at">method=</span><span class="st">"GMLE"</span>, <span class="at">threshold=</span><span class="dv">10</span>, <span class="at">time.units =</span> <span class="fu">paste0</span>(units, <span class="st">"/year"</span>))</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="co"># show summary of the fit</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a><span class="fu">pretty_fit_summary</span>(sgp_fit, <span class="st">"GP"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>=== GP  Fit Summary ===
+
+Estimated Parameters:
+ scale  shape 
+8.1269 0.2159 
+
+Model Fit Criteria:
+LogLik: -666.17</code></pre>
+</div>
+</div>
+<div class="margin-note">
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The only thing that changes here, compared to the <strong>block maxima models</strong>, is the additional <strong>threshold value</strong> and <strong>time.units</strong> arguments passed to the <strong><code>fevd(...)</code></strong> function. The <strong><code>pretty_fit_summary(...)</code></strong> is defined in the <a href="../../courses/extreme-value/04-block-maxima.html#sec-utils">block maxima section</a>.</p>
+</div>
+</div>
+</div>
+<p><a href="#fig-gpfitdiag-stationary" class="quarto-xref">Figure&nbsp;11</a> displays the diagnostics from the GP distribution fitted to the partial duration series: density plot of empirical data and fitted GP df (top-left), and quantiles from a sample drawn from the fitted GP against the empirical data quantiles with 95% confidence bands (top-right).</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co"># show diagnostic plots of the GP distribution fitting</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>))</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(sgp_fit, <span class="at">type=</span><span class="st">"density"</span>, <span class="at">main=</span><span class="st">"(a) Density plot"</span>)</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(sgp_fit, <span class="at">type=</span><span class="st">"qq2"</span>, <span class="at">main=</span><span class="cn">NULL</span>)</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="fu">title</span>(<span class="at">main=</span><span class="st">"(b) Q-Q plot"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div id="fig-gpfitdiag-stationary" class="quarto-figure quarto-figure-left quarto-float">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-gpfitdiag-stationary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-pot_files/figure-html/fig-gpfitdiag-stationary-1.png" class="img-fluid figure-img" width="1050">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gpfitdiag-stationary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;11: Diagnostic plots for the General Pareto (GP) distribution fitted to the threshold exceedances series in a stationary context.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="fit-a-non-stationary-gp-distribution" class="level4">
+<h4 data-anchor-id="fit-a-non-stationary-gp-distribution">Fit a non-stationary GP distribution</h4>
+<p>As for the <strong>block maxima models</strong>, one way to account for non-stationary is to incorporate covariates within the parameters of the distributions in a <strong><code>regression-like manner</code></strong>. To perform <strong>parametric trend detection</strong> with the <strong>GP distribution</strong>, we model the <strong><code>scale parameter (σ)</code></strong> as a function of time, transforming the model into a <strong><code>non-stationary GP</code></strong>. The scale parameter of the non-stationary GP distribution is computed as follow: <span class="math display">\[
+\sigma (t) = \sigma 0 + \sigma 1·t \tag{2}
+\]</span> where <span class="math inline">\(\sigma\)</span> is the time-dependent scale parameter of the GP distribution, <span class="math inline">\(t\)</span> is the time (in years since the first peak), <span class="math inline">\(\sigma 0\)</span> is the intercept, and <span class="math inline">\(\sigma 1\)</span> is the slope.</p>
+<p>The chunk below uses the <strong><code>{extRemes}</code></strong> library to fit the <strong><code>Non-Stationary GP (NS-GP) distribution</code></strong> to our <strong>Partial Duration Serie</strong> extracted earlier. Unfortunately, most of the <strong><code>extRemes</code></strong> diagnostic plots currently are not available for non-stationary POT models.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># set threshold</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>thres <span class="ot">=</span> <span class="dv">10</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="co"># use time (in years since the first peak) as covariate for non-stationary context fitting</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>peaks_final<span class="sc">$</span>scale_cov <span class="ot">=</span> <span class="fu">as.numeric</span>(peaks_final<span class="sc">$</span>Date <span class="sc">-</span> <span class="fu">min</span>(peaks_final<span class="sc">$</span>Date)) <span class="sc">/</span> <span class="fl">365.25</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a><span class="co"># fit the GP distribution to the PDS</span></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>PDS <span class="ot">=</span> <span class="fu">data.frame</span>(peaks_final)</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>nsgp_fit <span class="ot">=</span> <span class="fu">fevd</span>(<span class="at">x=</span>Q, <span class="at">scale.fun=</span><span class="sc">~</span>scale_cov, <span class="at">data=</span>PDS, <span class="at">type=</span><span class="st">"GP"</span>, </span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>                <span class="at">method=</span><span class="st">"GMLE"</span>, <span class="at">threshold=</span>thres, <span class="at">time.units=</span><span class="fu">paste0</span>(units,<span class="st">"/year"</span>))</span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a><span class="co"># show summary of the fit</span></span>
+<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a><span class="fu">pretty_fit_summary</span>(nsgp_fit, <span class="st">"Non-Stationary GP"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>=== Non-Stationary GP  Fit Summary ===
+
+Estimated Parameters:
+ sigma0  sigma1   shape 
+ 9.0810 -0.0344  0.2197 
+
+Model Fit Criteria:
+LogLik: -665.77</code></pre>
+</div>
+</div>
+<div class="margin-note">
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+NS-GP parameters
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong><code>sigma0 = σ0 = 9.0810:</code></strong> is the <strong>intercept</strong> of the time-varying GP scale parameter. It represents the base scale of the distribution (often the start of the time series).</p>
+<p><strong><code>sigma1 = σ1 = -0.0344:</code></strong> is the <strong>slope</strong> of the scale parameter with respect to time. This negative value suggests that extreme values are becoming less variable (narrower tail) over time.</p>
+<p><strong><code>shape = 0.2197:</code></strong> controls the <strong>heaviness</strong> of the tail of the GP distribution. The positive value (ξ &gt; 0) suggests a heavy (Fréchet) tail (i.e., the probability of very large exceedances decays slowly).</p>
+</div>
+</div>
+</div>
+</section>
+<section id="deviance-test" class="level4">
+<h4 data-anchor-id="deviance-test">Deviance test</h4>
+<p>The <strong>non-parametric Mann-Kendall</strong> test indicates a non-significant trend in the POT values. With <strong>parametric methods</strong>, the significance of a temporal trend is based on a <strong>deviance test</strong> between a non-stationary (or more complex) model and a stationary one. The <strong>deviance test</strong>, or <strong>Likelihood Ratio (LR)</strong> test, compares two nested models — a simpler (stationary) model and a more complex (non-stationary) model.</p>
+<p>The null hypothesis of the <strong>deviance test</strong> is that the <strong>simpler model is sufficient — i.e., no trend</strong> (e.g., the GP scale parameter is constant over time). See the <a href="../../courses/extreme-value/04-block-maxima.html#sec-deviancetest">Deviance test Section</a> for the mathematical details.</p>
+<div class="margin-note">
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>We try just to answer this question: Does the more <strong>complex non-stationary GP model</strong> provide a significantly better fit to the data than the <strong>simpler stationary GP model</strong>?</p>
+</div>
+</div>
+</div>
+<p>To perform the <strong><code>Deviance test</code></strong>, we can use the <strong><code>lr.test(...)</code></strong> of the <strong><code>{extRemes}</code></strong>. This function just requires the previous fitted objects of class <strong><code>“fevd”</code></strong> from the <strong><code>fevd(...)</code></strong> function:</p>
+<ul>
+<li><strong><code>sgp_fit</code></strong>: model with fewer parameters (stationary GP model)</li>
+<li><strong><code>nsgp_fit</code></strong>: model with more parameters (non-stationary GP model)</li>
+</ul>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="co"># applying the Deviance test</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">lr.test</span>(<span class="at">x=</span>sgp_fit, <span class="at">y=</span>nsgp_fit, <span class="at">alpha=</span><span class="fl">0.05</span>, <span class="at">df=</span><span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Likelihood-ratio Test
+
+data:  xQ
+Likelihood-ratio = 0.81521, chi-square critical value = 3.8415, alpha =
+0.0500, Degrees of Freedom = 1.0000, p-value = 0.3666
+alternative hypothesis: greater</code></pre>
+</div>
+</div>
+<div class="margin-note">
+<div class="callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Interpretation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>🚫 We fail to reject the null hypothesis.</p>
+<ul>
+<li><strong><code>D-statistic (0.8152)</code></strong> much smaller than the <strong><code>critical value (3.8415)</code></strong>.</li>
+<li><strong><code>p-value (0.3666)</code></strong> much larger than the <strong><code>significance level (0.05)</code></strong>.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+</section>
+</section>
+<section id="trend-analysis-conclusions" class="level2">
+<h2 data-anchor-id="trend-analysis-conclusions">Trend analysis conclusions</h2>
+<p>🔎 <strong>Trend Detection Methods Used</strong></p>
+<ul>
+<li>Parametric: <strong><code>Non-stationary GP model</code></strong> with <strong>time-varying scale parameter</strong></li>
+<li>Non-parametric: <strong><code>Mann-Kendall test</code></strong></li>
+</ul>
+<p>🚫 <strong>No Significant Trend Detected</strong></p>
+<ul>
+<li>Both methods consistently indicate <strong>no statistically significant trend</strong> in the POT series.</li>
+<li>The <strong>Likelihood Ratio Test</strong> showed a high p-value (0.3666), and both the <strong>Mann-Kendall test</strong> and the <strong>Sen’s slope</strong> similarly returned a non-significant result, with a p-value of 0.321.</li>
+</ul>
+<p>✅ <strong>Modeling Implication</strong></p>
+<ul>
+<li>The results support the use of a stationary GP model.</li>
+<li>There is <strong>no strong evidence</strong> of temporal change in flood extremes over the study period.</li>
+</ul>
+</section>
+<section id="flood-quantiles-estimation" class="level2">
+<h2 data-anchor-id="flood-quantiles-estimation">Flood quantiles estimation</h2>
+<section id="stationary-context" class="level3">
+<h3 data-anchor-id="stationary-context">Stationary context</h3>
+<p>To estimate <strong>return levels</strong> for given <strong>return periods</strong>, we can use the <strong><code>return.level(...)</code></strong> from the <strong><code>{extRemes}</code></strong> package:</p>
+<div class="margin-note">
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The <strong><code>return level</code></strong> is the value expected to be exceeded on average <strong>once every T years</strong>.</p>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="co"># specific return periods (e.g., 10, 20 years)</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>rperiods <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">50</span>, <span class="dv">100</span>)</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="co"># compute return levels (with 95% confidence intervals)</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>rlevels <span class="ot">=</span> <span class="fu">return.level</span>(sgp_fit, <span class="at">return.period=</span>rperiods, <span class="at">do.ci=</span><span class="cn">TRUE</span>) </span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a><span class="co"># print results</span></span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(rlevels)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>fevd(x = x, threshold = 10, type = "GP", method = "GMLE", time.units = paste0(units, 
+    "/year"))
+
+[1] "Normal Approx."
+
+                      95% lower CI  Estimate 95% upper CI
+2-year return level       25.51169  28.63255     31.75341
+5-year return level       34.75626  40.94161     47.12697
+10-year return level      41.67698  52.01174     62.34650
+20-year return level      48.20205  64.86850     81.53496
+50-year return level      55.69141  85.10245    114.51348
+100-year return level     59.98844 103.29980    146.61117</code></pre>
+</div>
+</div>
+<div class="margin-note">
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The <strong><code>sgp_fit object</code></strong> is the object returned by the <strong><code>fevd(...)</code></strong> function when we have fitted the <strong>stationary GP model</strong>.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="non-stationary-context" class="level3">
+<h3 data-anchor-id="non-stationary-context">Non-Stationary context</h3>
+<p>In non-stationary context, since the <strong>scale parameter is time-dependent</strong>, <strong>return levels</strong> have to be calculated for each time step. We refer to this as <strong><code>“effective” return levels</code></strong>. The same <strong><code>return.level(...)</code></strong> from the <strong><code>{extRemes}</code></strong> package is used to compute <strong><code>"effective" return levels</code></strong>.</p>
+<div class="margin-note">
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The <strong><code>nsgp_fit object</code></strong> is the object returned by the <strong><code>fevd(...)</code></strong> function when we have fitted the <strong>non-stationary GP model</strong>.</p>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="co"># specific return periods (e.g., 10, 20 years)</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>rperiods <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">50</span>, <span class="dv">100</span>)</span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="co"># compute return levels (with 95% confidence intervals)</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>rlevels <span class="ot">=</span> <span class="fu">return.level</span>(nsgp_fit, <span class="at">return.period=</span>rperiods)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>For easy visualization, we will plot the <strong><code>effective return levels</code></strong>. Let’s convert the output of <strong><code>return.level(...)</code></strong> into a clean data.frame :</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert estimates to data.frame</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>df_rlevels <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">time=</span>peaks_final<span class="sc">$</span>Date,</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>                         <span class="at">Q2=</span>rlevels[, <span class="dv">1</span>],</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>                         <span class="at">Q5=</span>rlevels[, <span class="dv">2</span>],</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>                         <span class="at">Q10=</span>rlevels[, <span class="dv">3</span>],</span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>                         <span class="at">Q20=</span>rlevels[, <span class="dv">4</span>],</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>                         <span class="at">Q50=</span>rlevels[, <span class="dv">5</span>],</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>                         <span class="at">Q100=</span>rlevels[, <span class="dv">6</span>])</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(df_rlevels)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        time       Q2       Q5      Q10      Q20      Q50     Q100
+1 1958-12-20 30.89879 44.77547 57.29331 71.86973 94.88081 115.6386
+2 1959-03-07 30.88209 44.74769 57.25552 71.82030 94.81299 115.5542
+3 1959-04-30 30.87038 44.72820 57.22902 71.78563 94.76543 115.4950
+4 1959-10-20 30.83287 44.66578 57.14413 71.67457 94.61307 115.3054
+5 1959-12-11 30.82159 44.64701 57.11861 71.64119 94.56727 115.2484
+6 1959-12-30 30.81747 44.64016 57.10929 71.62899 94.55053 115.2275</code></pre>
+</div>
+</div>
+<p>Now, we transform the data into a long (tidy) format suitable for plotting multiple lines with <strong><code>ggplot</code></strong>:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>dataplot <span class="ot">=</span> df_rlevels <span class="sc">|&gt;</span> </span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>           <span class="fu">pivot_longer</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="at">names_to=</span><span class="st">"RL"</span>, <span class="at">values_to=</span><span class="st">"Q"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>           <span class="co"># re-index</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>           <span class="fu">mutate</span>(<span class="at">RL =</span> <span class="fu">factor</span>(RL, <span class="at">levels=</span><span class="fu">rev</span>(<span class="fu">paste0</span>(<span class="st">"Q"</span>, <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">5</span>,<span class="dv">10</span>,<span class="dv">20</span>,<span class="dv">50</span>,<span class="dv">100</span>)))))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Finally, we plot the <strong><code>effective return levels</code></strong>:</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>rlplot <span class="ot">=</span> dataplot <span class="sc">|&gt;</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>         <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x=</span>time, <span class="at">y=</span>Q, <span class="at">color=</span>RL, <span class="at">group=</span>RL)) <span class="sc">+</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>         <span class="fu">geom_line</span>(<span class="at">linewidth=</span><span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>         <span class="fu">scale_x_date</span>(<span class="at">expand=</span><span class="fu">c</span>(<span class="fl">0.01</span>, <span class="fl">0.01</span>)) <span class="sc">+</span></span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>         <span class="fu">scale_y_continuous</span>(<span class="at">expand=</span><span class="fu">c</span>(<span class="fl">0.01</span>, <span class="fl">0.01</span>)) <span class="sc">+</span></span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>         <span class="fu">guides</span>(<span class="at">color=</span><span class="fu">guide_legend</span>(<span class="at">keywidth=</span><span class="dv">3</span>)) <span class="sc">+</span></span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>         <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>         <span class="fu">theme</span>(<span class="at">legend.text=</span><span class="fu">element_text</span>(<span class="at">size=</span><span class="dv">12</span>),</span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>               <span class="at">axis.title=</span><span class="fu">element_text</span>(<span class="at">size=</span><span class="dv">12</span>),</span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>               <span class="at">axis.text=</span><span class="fu">element_text</span>(<span class="at">size=</span><span class="dv">12</span>, <span class="at">color=</span><span class="st">"black"</span>)) <span class="sc">+</span></span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a>         <span class="fu">labs</span>(<span class="at">x=</span><span class="st">"Time"</span>, <span class="at">y=</span><span class="st">"Return level (Q)"</span>, <span class="at">color=</span><span class="cn">NULL</span>)</span>
+<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a>           </span>
+<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(rlplot)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p><a href="#fig-effective-return-levels" class="quarto-xref">Figure&nbsp;12</a> helps in understanding the variations and trends in flood quantiles across different time periods.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-effective-return-levels" class="quarto-figure quarto-figure-left quarto-float">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-effective-return-levels-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-pot_files/figure-html/fig-effective-return-levels-1.png" class="img-fluid figure-img" width="1050">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-effective-return-levels-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;12: Effective return levels from the NS-GP model. Each line represents a different return period (i.e., 2-, 5-, 10-, 20-, 50-, and 100-year floods), and the colour coding indicates these return periods. The x-axis shows the date of each peak, and the y-axis indicates the estimated flood quantiles.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="sec-compare" class="level2">
+<h2 data-anchor-id="sec-compare">Comparison with the block maxima approach</h2>
+<p>The block maxima and POT approaches estimate the same flood quantiles from two different samples, so their return levels should be close. This section checks it with the stationary models fitted above.</p>
+<div class="margin-note">
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Does the GP model only describe the exceedances?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The GP distribution describes the <strong>excesses</strong> <span class="math inline">\(x - q_0\)</span> above the threshold, but <strong><code>return.level(...)</code></strong> gives back <strong>flows</strong>: it adds the threshold to the quantile of the excesses, <span class="math display">\[
+x_T = q_0 + \frac{\alpha}{k}\left[(\lambda T)^k - 1\right]
+\]</span> where <span class="math inline">\(\lambda\)</span> is the exceedance rate (the events per year passed to <code>time.units</code>) and <span class="math inline">\(T\)</span> the return period in years.</p>
+</div>
+</div>
+</div>
+<section id="same-floods-in-both-samples" class="level3">
+<h3 data-anchor-id="same-floods-in-both-samples">Same floods in both samples</h3>
+<p>The largest floods must appear in both samples. The table below compares the five largest annual maxima (extracted as in the <a href="../../courses/extreme-value/04-block-maxima.html#sec-bmdata">block maxima chapter</a>) with the five largest POT peaks.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co"># annual maximum floods, as in the block maxima chapter</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>extractedAMF <span class="ot">&lt;-</span> Qdata <span class="sc">|&gt;</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Year =</span> <span class="fu">year</span>(Date)) <span class="sc">|&gt;</span></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Year) <span class="sc">|&gt;</span></span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(Q <span class="sc">==</span> <span class="fu">max</span>(Q)) <span class="sc">|&gt;</span></span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Year, Date, <span class="at">AMAX =</span> Q)</span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a><span class="fu">data.frame</span>(<span class="at">Rank =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>,</span>
+<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a>           <span class="at">Annual_maxima =</span> <span class="fu">sort</span>(extractedAMF<span class="sc">$</span>AMAX, <span class="at">decreasing =</span> <span class="cn">TRUE</span>)[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>],</span>
+<span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a>           <span class="at">POT_peaks =</span> <span class="fu">sort</span>(peaks_final<span class="sc">$</span>Q, <span class="at">decreasing =</span> <span class="cn">TRUE</span>)[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>]) <span class="sc">|&gt;</span></span>
+<span id="cb35-13"><a href="#cb35-13" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">1</span>, <span class="at">align =</span> <span class="fu">rep</span>(<span class="st">"c"</span>, <span class="dv">3</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="tbl-top-floods" class="cell quarto-float">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-top-floods-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: The five largest floods in the annual maxima and in the POT sample.
+</figcaption>
+<div aria-describedby="tbl-top-floods-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: center;">Rank</th>
+<th style="text-align: center;">Annual_maxima</th>
+<th style="text-align: center;">POT_peaks</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">110.7</td>
+<td style="text-align: center;">110.7</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">89.0</td>
+<td style="text-align: center;">89.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">65.9</td>
+<td style="text-align: center;">65.9</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">58.4</td>
+<td style="text-align: center;">58.4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">56.9</td>
+<td style="text-align: center;">56.9</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="margin-note">
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+A quick check
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>If the highest annual maxima are missing from the POT sample, the declustering is wrong. For example, keeping the <strong>first</strong> exceedance of each cluster instead of its <strong>maximum</strong> misses the peak of the flood and biases all the return levels downwards.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="comparable-return-periods" class="level3">
+<h3 data-anchor-id="comparable-return-periods">Comparable return periods</h3>
+<p>The return period does not mean exactly the same thing in the two approaches. With block maxima, <span class="math inline">\(T\)</span> is an <strong>annual</strong> return period: a year has a probability <span class="math inline">\(1/T\)</span> of containing a flood larger than the return level. With POT, <span class="math inline">\(T\)</span> is the average time between two <strong>events</strong>, and a year may contain several of them. The two are related by</p>
+<p><span class="math display">\[
+T_{annual} = \frac{1}{1 - e^{-1/T_{POT}}}
+\]</span></p>
+<p>For <span class="math inline">\(T \geq 10\)</span> years the difference is negligible, but a 2-year POT event corresponds to a 2.5-year annual maximum. To compare like with like, we convert the annual return periods into POT return periods before computing the GP return levels.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="co"># annual return periods and the equivalent POT return periods</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>rperiods <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">50</span>, <span class="dv">100</span>)</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>rperiods_pot <span class="ot">&lt;-</span> <span class="sc">-</span><span class="dv">1</span> <span class="sc">/</span> <span class="fu">log</span>(<span class="dv">1</span> <span class="sc">-</span> <span class="dv">1</span> <span class="sc">/</span> rperiods)</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a><span class="co"># GEV fitted to the annual maxima, GP fitted to the POT peaks (both stationary)</span></span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>gevfit <span class="ot">&lt;-</span> <span class="fu">fevd</span>(<span class="at">x =</span> extractedAMF<span class="sc">$</span>AMAX, <span class="at">type =</span> <span class="st">"GEV"</span>, <span class="at">method =</span> <span class="st">"GMLE"</span>)</span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>rl_gev <span class="ot">&lt;-</span> <span class="fu">return.level</span>(gevfit, <span class="at">return.period =</span> rperiods, <span class="at">do.ci =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>rl_gp  <span class="ot">&lt;-</span> <span class="fu">return.level</span>(sgp_fit, <span class="at">return.period =</span> rperiods_pot, <span class="at">do.ci =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a><span class="co"># put everything in one data frame</span></span>
+<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a>comparison <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb36-12"><a href="#cb36-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">Method =</span> <span class="st">"GEV (block maxima)"</span>, <span class="at">T =</span> rperiods, <span class="at">lower =</span> rl_gev[, <span class="dv">1</span>], <span class="at">estimate =</span> rl_gev[, <span class="dv">2</span>], <span class="at">upper =</span> rl_gev[, <span class="dv">3</span>]),</span>
+<span id="cb36-13"><a href="#cb36-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">Method =</span> <span class="st">"GP (POT)"</span>, <span class="at">T =</span> rperiods, <span class="at">lower =</span> rl_gp[, <span class="dv">1</span>], <span class="at">estimate =</span> rl_gp[, <span class="dv">2</span>], <span class="at">upper =</span> rl_gp[, <span class="dv">3</span>])</span>
+<span id="cb36-14"><a href="#cb36-14" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell">
+<div id="tbl-compare" class="cell quarto-float">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-compare-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;3: Flood quantiles (m³/s) estimated with the GEV and GP distributions, with 95% confidence intervals.
+</figcaption>
+<div aria-describedby="tbl-compare-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: center;">Return period (years)</th>
+<th style="text-align: center;">GEV, block maxima</th>
+<th style="text-align: center;">GP, POT</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">23.4 (19.6 – 27.1)</td>
+<td style="text-align: center;">24.8 (22.3 – 27.3)</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">39.4 (31.3 – 47.5)</td>
+<td style="text-align: center;">39.3 (33.6 – 45.0)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">10</td>
+<td style="text-align: center;">54.5 (38.7 – 70.3)</td>
+<td style="text-align: center;">51.1 (41.2 – 61.1)</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">20</td>
+<td style="text-align: center;">73.7 (43.8 – 103.7)</td>
+<td style="text-align: center;">64.4 (48.0 – 80.7)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">50</td>
+<td style="text-align: center;">107.9 (43.9 – 171.9)</td>
+<td style="text-align: center;">84.9 (55.6 – 114.1)</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">100</td>
+<td style="text-align: center;">142.8 (35.6 – 249.9)</td>
+<td style="text-align: center;">103.2 (60.0 – 146.4)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-compare" class="quarto-figure quarto-figure-left quarto-float">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-compare-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-pot_files/figure-html/fig-compare-1.png" class="img-fluid figure-img" width="1050">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-compare-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;13: Flood quantiles estimated with the GEV (block maxima) and the GP (POT) distributions. The bars are the 95% confidence intervals.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The two approaches agree within their confidence intervals. For long return periods the GEV estimates are higher and much more uncertain: they rely on only 60 annual maxima, whereas the GP distribution is fitted to 201 peaks. This is the main advantage of the POT approach on a short record, as noted at the beginning of this chapter.</p>
+</section>
+</section>
+<section id="references" class="level2">
+<h2 data-anchor-id="references">References</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-coles2001" class="csl-entry" role="listitem">
+Coles, S. (2001). <em>An introduction to statistical modeling of extreme values</em> (p. 208). Springer.
+</div>
+<div id="ref-cunnane1979" class="csl-entry" role="listitem">
+Cunnane, C. (1979). A note on the poisson assumption in partial duration series models. <em>Water Resources Research</em>, <em>15</em>(2), 489–494.
+</div>
+<div id="ref-gilleland2016extremes" class="csl-entry" role="listitem">
+Gilleland, E., &amp; Katz, R. W. (2016). extRemes 2.0: An extreme value analysis package in <span>R</span>. <em>Journal of Statistical Software</em>, <em>72</em>(8), 1–39. <a href="https://doi.org/10.18637/jss.v072.i08">https://doi.org/10.18637/jss.v072.i08</a>
+</div>
+<div id="ref-lang1999" class="csl-entry" role="listitem">
+Lang, M., Ouarda, T. B. M. J., &amp; Bobée, B. (1999). Towards operational guidelines for over-threshold modeling. <em>Journal of Hydrology</em>, <em>225</em>(3-4), 103–117. <a href="https://doi.org/10.1016/S0022-1694(99)00167-5">https://doi.org/10.1016/S0022-1694(99)00167-5</a>
+</div>
+<div id="ref-ribatet2011pot" class="csl-entry" role="listitem">
+Ribatet, M. A. (2011). <em>A user guide to the POT package (version 1.4)</em>. <a href="https://cran.r-project.org/package=POT">https://cran.r-project.org/package=POT</a>
+</div>
+<div id="ref-solari2017" class="csl-entry" role="listitem">
+Solari, S., Egüen, M., Polo, M. J., &amp; Losada, M. A. (2017). Peaks over threshold (POT): A methodology for automatic threshold estimation using goodness of fit p-value. <em>Water Resour. Res.</em>, <em>53</em>, 2833–2849. <a href="https://doi.org/10.1002/2016WR019426">https://doi.org/10.1002/2016WR019426</a>
+</div>
+<div id="ref-wrc1975" class="csl-entry" role="listitem">
+USWRC. (1975). <em>Guidelines for determining flood flow frequency</em> (17). US Water Resources Council, Hydrology Committee.
+</div>
+<div id="ref-wald_test_1940" class="csl-entry" role="listitem">
+Wald, A., &amp; Wolfowitz, J. (1940). On a test whether two samples are from the same population. <em>The Annals of Mathematical Statistics</em>, <em>11</em>(2), 147–162. <a href="https://doi.org/10.1214/aoms/1177731909">https://doi.org/10.1214/aoms/1177731909</a>
+</div>
+</div>
+<div class="course-nav">
+<p><a href="../../courses/extreme-value/04-block-maxima.html" class="prev"><span class="dir">Previous</span><span class="ttl">Chapter 4: Block maxima</span></a> <a href="../../courses.html" class="next"><span class="dir">Next</span><span class="ttl">Courses &amp; Guides</span></a></p>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+(function () {
+  var main = document.querySelector("main.content"), wrap = document.getElementById("quarto-content");
+  if (!main || !wrap || main.querySelector(".intro")) return;
+  var heads = Array.prototype.slice.call(main.querySelectorAll("h2")).filter(function (h) {
+    var s = h.closest("section"); return (h.id || (s && s.id));
+  });
+  if (heads.length < 2) return;
+
+  var KEY = "side-nav-collapsed";
+  var nav = document.createElement("nav");
+  nav.id = "side-nav"; nav.setAttribute("aria-label", "On this page");
+  nav.innerHTML = '<button type="button" class="side-toggle" aria-controls="side-list" aria-expanded="true">' +
+    '<span class="side-chevron" aria-hidden="true"></span><span class="side-title">On this page</span></button>' +
+    '<ul id="side-list"></ul>';
+  var list = nav.querySelector("ul"), links = {};
+  heads.forEach(function (h) {
+    var id = h.id || h.closest("section").id, li = document.createElement("li"), a = document.createElement("a");
+    a.href = "#" + id; a.textContent = h.textContent.replace(/^\s*[\d.]+\s+/, "");
+    li.appendChild(a); list.appendChild(li); links[id] = a; h.dataset.sideId = id;
+  });
+  wrap.insertBefore(nav, main);
+  document.body.classList.add("has-side-nav");
+
+  var btn = nav.querySelector("button");
+  function set(collapsed) {
+    document.body.classList.toggle("side-collapsed", collapsed);
+    btn.setAttribute("aria-expanded", String(!collapsed));
+    btn.title = collapsed ? "Show sections" : "Hide sections";
+    try { localStorage.setItem(KEY, collapsed ? "1" : "0"); } catch (e) {}
+  }
+  var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+  set(saved === "1");
+  btn.addEventListener("click", function () { set(!document.body.classList.contains("side-collapsed")); });
+
+  var current = null;
+  function mark() {
+    var y = window.scrollY + 120, active = heads[0];
+    heads.forEach(function (h) { if (h.getBoundingClientRect().top + window.scrollY <= y) active = h; });
+    if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) active = heads[heads.length - 1];
+    var id = active.dataset.sideId;
+    if (id === current) return;
+    current = id;
+    Object.keys(links).forEach(function (k) {
+      if (k === id) links[k].setAttribute("aria-current", "true"); else links[k].removeAttribute("aria-current");
+    });
+  }
+  window.addEventListener("scroll", mark, { passive: true }); window.addEventListener("resize", mark); mark();
+})();
+</script>
+<script>
+// Open every link that leaves the site in a new tab.
+document.querySelectorAll("a[href]").forEach(function (a) {
+  if (/^(https?:)?\/\//.test(a.getAttribute("href")) && a.hostname !== location.hostname) {
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+  }
+});
+</script>
+<script>
+// "Request a copy" buttons on items marked with an empty []{.req-here} span, and the form they open.
+// The form is sent through Web3Forms; paste the public access key below.
+// While the key is empty, the form falls back to the visitor's mail client.
+(function () {
+  var ACCESS_KEY = "59d1888f-85e0-48f4-aeb3-9bd40a5980d0";
+  var FALLBACK_TO = "09.bachir.diop.10@gmail.com";
+  var items = Array.prototype.filter.call(document.querySelectorAll(".pubs p"), function (p) { return p.querySelector(".req-here") && !p.closest("details"); });
+  if (!items.length) return;
+
+  var dlg = document.createElement("dialog");
+  dlg.className = "req";
+  dlg.innerHTML =
+    '<form method="dialog" class="req-form" novalidate>' +
+    '<h3 class="req-title">Request a copy</h3>' +
+    '<p class="req-ref"></p>' +
+    '<label>Name<input name="name" required autocomplete="name"></label>' +
+    '<label>Email<input name="email" type="email" required autocomplete="email"></label>' +
+    '<label>Institution <span>(optional)</span><input name="institution" autocomplete="organization"></label>' +
+    '<label>Message <span>(optional)</span><textarea name="message" rows="3" placeholder="What would you like to use it for?"></textarea></label>' +
+    '<input type="checkbox" name="botcheck" class="req-trap" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+    '<p class="req-status" role="status"></p>' +
+    '<div class="req-actions"><button type="button" class="req-cancel">Close</button><button type="submit" class="req-send">Send request</button></div>' +
+    '</form>';
+  document.body.appendChild(dlg);
+
+  var form = dlg.querySelector("form"), ref = dlg.querySelector(".req-ref"),
+      status = dlg.querySelector(".req-status"), title = dlg.querySelector(".req-title"), send = dlg.querySelector(".req-send"), current = "", kindNow = "Request a copy";
+  function kind0() { return kindNow; }
+
+  function open(text, kind) {
+    kindNow = kind || "Request a copy"; current = text; title.textContent = kind === "Request presentation" ? "Request the presentation" : "Request a copy"; ref.textContent = text; status.textContent = ""; status.className = "req-status";
+    send.disabled = false; send.textContent = "Send request";
+    dlg.showModal();
+  }
+  dlg.querySelector(".req-cancel").addEventListener("click", function () { dlg.close(); });
+  dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = form.elements;
+    if (!f.name.value.trim() || !/^\S+@\S+\.\S+$/.test(f.email.value.trim())) {
+      status.className = "req-status err"; status.textContent = "Please enter your name and a valid email address."; return;
+    }
+    var body = kind0() + " for: " + current + "\n\nName: " + f.name.value.trim() +
+      "\nEmail: " + f.email.value.trim() + "\nInstitution: " + f.institution.value.trim() +
+      "\n\n" + f.message.value.trim();
+    if (!ACCESS_KEY) {
+      location.href = "mailto:" + FALLBACK_TO + "?subject=" + encodeURIComponent(kind0() + ": " + current.slice(0, 90)) + "&body=" + encodeURIComponent(body);
+      return;
+    }
+    send.disabled = true; send.textContent = "Sending...";
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        access_key: ACCESS_KEY, subject: kind0() + ": " + current.slice(0, 90),
+        from_name: f.name.value.trim(), email: f.email.value.trim(),
+        message: body, botcheck: f.botcheck.checked
+      })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.success) throw new Error();
+      status.className = "req-status ok"; status.textContent = "Thank you. Your request has been sent.";
+      send.textContent = "Sent"; form.reset();
+      setTimeout(function () { dlg.close(); }, 1500);
+    }).catch(function () {
+      send.disabled = false; send.textContent = "Send request";
+      status.className = "req-status err"; status.textContent = "Sending failed. Please try again later.";
+    });
+  });
+
+  items.forEach(function (p) {
+    var t = p.textContent.replace(/\s+/g, " ").trim();
+    if (/\[Supplementary material\]/.test(t)) return;
+    var b = document.createElement("button");
+    var label = p.querySelector(".req-here").getAttribute("data-label") || "Request a copy";
+    b.type = "button"; b.className = "req-btn"; b.textContent = label;
+    b.addEventListener("click", function () { open(t, label); });
+    p.appendChild(document.createTextNode(" ")); p.appendChild(b);
+  });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = false;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button', {
+    text: function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+  });
+  clipboard.on('success', function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  });
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/sbassirou-diop\.github\.io");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+          // target, if specified
+          link.setAttribute("target", "_blank");
+          if (link.getAttribute("rel") === null) {
+            link.setAttribute("rel", "noopener");
+          }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 S. Bassirou Diop</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p><a href="mailto:09.bachir.diop.10@gmail.com" class="email">Email</a> <a href="https://scholar.google.com/citations?user=NmzPtpwAAAAJ">Google Scholar</a> <a href="https://orcid.org/0009-0002-8743-3660">ORCID</a> <a href="https://www.researchgate.net/profile/Serigne-Bassirou-Diop">ResearchGate</a> <a href="https://www.linkedin.com/in/s-bassirou-diop-b78961259/">LinkedIn</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
