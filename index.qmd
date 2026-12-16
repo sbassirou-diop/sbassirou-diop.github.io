@@ -37,7 +37,7 @@ Research and Education Centre for Environment and Risks (CREER), IMT Mines Alès
 ::: {.pubs}
 **Diop, S. B.**, Kate, F., Souassi, I., Bodian, A., Dieppois, B., Guerin, J., Hostache, R., Johannet, A., Kratzert, F., Oudin, L., Sivelle, V., Traore, K., & Tramblay, Y. (2026). [Large-scale streamflow regionalization in ungauged West African catchments: How do classical and deep learning approaches compare?](https://doi.org/10.5194/egusphere-2026-7029) *EGUsphere* [Preprint].
 
-**Diop, S. B.**, Tramblay, Y., Bodian, A., Dieppois, B., & Ouarda, T. B. M. J. (2026). [Intercomparison of regional flood frequency estimation procedures in West Africa](https://doi.org/10.1007/s00477-026-03258-3). *Stochastic Environmental Research and Risk Assessment, 40*(6), 124.
+[]{.req-here}**Diop, S. B.**, Tramblay, Y., Bodian, A., Dieppois, B., & Ouarda, T. B. M. J. (2026). [Intercomparison of regional flood frequency estimation procedures in West Africa](https://doi.org/10.1007/s00477-026-03258-3). *Stochastic Environmental Research and Risk Assessment, 40*(6), 124.
 
 **Diop, S. B.**, Ekolu, J., Tramblay, Y., Dieppois, B., Grimaldi, S., Bodian, A., Blanchet, J., Rameshwaran, P., Salamon, P., & Sultan, B. (2025). [Climate change impacts on floods in West Africa: New insight from two large-scale hydrological models](https://doi.org/10.5194/nhess-25-3161-2025). *Natural Hazards and Earth System Sciences, 25*(9), 3161–3184.
 :::

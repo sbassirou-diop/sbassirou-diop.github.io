@@ -9,3 +9,5 @@
 /td-l3geo-online/
 /courses/remote-sensing/data/
 /courses/remote-sensing/results/
+# confidential: never commit or publish
+/thesis/

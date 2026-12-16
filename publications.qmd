@@ -7,7 +7,29 @@ page-layout: full
 # Publications
 
 ::: {.lead-in}
-Citation metrics are on [Google Scholar](https://scholar.google.com/citations?user=NmzPtpwAAAAJ) and [ORCID](https://orcid.org/0009-0002-8743-3660).
+Citation metrics are on [Google Scholar](https://scholar.google.com/citations?user=NmzPtpwAAAAJ) and [ORCID](https://orcid.org/0009-0002-8743-3660). Where an item is not open access, use "Request a copy" to ask me for the full text.
+:::
+
+## Theses
+
+::: {.pubs}
+
+[]{.req-here}**Diop, S. B.** (2026). *Flood regionalization in West Africa in a context of climate change* [PhD thesis, in French]. Gaston Berger University, Saint-Louis, Senegal. Supervised by A. Bodian and Y. Tramblay.
+
+<details><summary>Abstract</summary>
+
+Floods are a recurrent and destructive hazard in West Africa, and the lack of reliable streamflow data has long limited regional flood frequency analysis. Using a new hydrological database, annual maximum flows from 246 basins (1975–2018) were analysed with extreme value distributions. The generalized extreme value (GEV) distribution fitted by generalized maximum likelihood gave the most reliable quantiles and allowed the first regional flood envelope curves for West Africa. For ungauged basins, index-flood methods combined with regression and machine learning outperformed direct regression, with canonical correlation analysis and support vector regression giving the lowest errors. An LSTM neural network also outperformed the conceptual GR4J model at predicting streamflow and flood regimes. Future floods were assessed with two large-scale hydrological models (LISFLOOD-OS and HMF-WA) driven by five bias-corrected CMIP6 climate models under SSP2-4.5 and SSP5-8.5. Both show a marked intensification of flood frequency and magnitude at nearly all stations, with increases above 45% at some, and a climate change signal already visible since the 1980s in several basins.
+
+</details>
+
+[]{.req-here}**Diop, S. B.** (2021). *Evaluation, calibration and trend analysis of reference evapotranspiration in the Casamance and Gambia river basins* [Master's thesis, in French]. Gaston Berger University, Saint-Louis, Senegal. Supervised by A. Bodian.
+
+<details><summary>Abstract</summary>
+
+Reference evapotranspiration (ET0) is essential for hydrological modelling and irrigation planning. The FAO56 Penman-Monteith method is the standard, but it needs climate data that are often unavailable. This work evaluated twenty alternative ET0 methods that need fewer variables, calibrated the best ones for the Casamance and Gambia basins, and analysed annual and seasonal ET0 trends (1984–2019) and their sensitivity to climate variables, using NASA reanalysis data. The Valiantzas 2, Droogers and Allen, and Oudin methods performed best in the Gambia basin, and Hargreaves, Valiantzas 3 and Trajkovic in the Casamance basin. ET0 increased significantly over 33% of the Casamance basin and 4% of the Gambia basin on an annual basis, mostly because of warming and solar radiation, but decreased over 68% and 18% of them, which points to an "evaporation paradox". ET0 is most sensitive to solar radiation, relative humidity and maximum temperature.
+
+</details>
+
 :::
 
 ::: {.pubs}

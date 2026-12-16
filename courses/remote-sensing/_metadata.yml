@@ -13,3 +13,4 @@ format:
     fig-align: left
     fig-dpi: 150
     df-print: paged
+    include-after-body: ../../assets/discussion.html

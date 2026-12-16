@@ -42,4 +42,6 @@ format:
     anchor-sections: false
     email-obfuscation: references
     link-external-newwindow: true
-    include-after-body: assets/side-nav.html
+    include-after-body:
+      - assets/side-nav.html
+      - assets/request.html

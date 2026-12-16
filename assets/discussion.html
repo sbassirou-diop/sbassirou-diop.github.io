@@ -1,0 +1,38 @@
+<script>
+// Discussion thread (giscus) at the bottom of each course page.
+// Stored in the GitHub Discussions of the site repository.
+// Nothing is shown until CATEGORY_ID is filled in (see giscus.app).
+(function () {
+  var REPO = "sbassirou-diop/sbassirou-diop.github.io";
+  var REPO_ID = "R_kgDOWTOTAw";
+  var CATEGORY = "Course questions";
+  var CATEGORY_ID = "DIC_kwDOWTOTA84DNogR";
+  if (!CATEGORY_ID) return;
+  var nav = document.querySelector(".course-nav");
+  if (!nav) return;
+
+  var sec = document.createElement("section");
+  sec.className = "discussion";
+  sec.innerHTML = "<h2>Questions and discussion</h2>" +
+    "<p>Ask a question or share a remark about this page. You need a free GitHub account to post; everyone can read.</p>";
+  nav.parentNode.insertBefore(sec, nav);
+
+  function theme() { return document.body.classList.contains("quarto-dark") ? "dark" : "light"; }
+  var s = document.createElement("script");
+  s.src = "https://giscus.app/client.js";
+  s.async = true; s.crossOrigin = "anonymous";
+  var attrs = {
+    "data-repo": REPO, "data-repo-id": REPO_ID, "data-category": CATEGORY, "data-category-id": CATEGORY_ID,
+    "data-mapping": "pathname", "data-strict": "0", "data-reactions-enabled": "1", "data-emit-metadata": "0",
+    "data-input-position": "top", "data-theme": theme(), "data-lang": "en", "data-loading": "lazy"
+  };
+  Object.keys(attrs).forEach(function (k) { s.setAttribute(k, attrs[k]); });
+  sec.appendChild(s);
+
+  // Follow the light/dark toggle of the site.
+  new MutationObserver(function () {
+    var f = document.querySelector("iframe.giscus-frame");
+    if (f) f.contentWindow.postMessage({ giscus: { setConfig: { theme: theme() } } }, "https://giscus.app");
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+})();
+</script>
