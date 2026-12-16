@@ -410,14 +410,7 @@
     "href": "courses.html",
     "title": "Courses & Guides",
     "section": "",
-    "text": "Open, hands-on tutorials for students and researchers.\n\n\n\n\n\n\n\nBachelor level, 2026\nA five-chapter practical course that goes from the first lines of Python to a land cover map. It covers Landsat imagery and cloud-free composites from Google Earth Engine, spectral indices, the principles of machine learning, and a supervised Random Forest classification of the Saint-Louis area in Senegal, with training data digitised in QGIS and the area of each class measured in a suitable projection.\n\nOpen the course\n\n\n\n\n\n\n\n\n\nWith Y. Tramblay, 2026\nA practical tutorial introducing the statistical foundations and modelling of hydrological extremes and tail phenomena.\n\nOpen the course\n\n\n\n\n\n\n\n\n\nWith Y. Tramblay, 2026\nA step-by-step guide through a complete hydro-climatic modelling chain for extreme flood analysis under climate change. It covers software setup, hydrometeorological database preparation, rainfall–runoff model calibration and validation, statistical bias correction of climate projections, and future flood simulation.\n\nOpen the course\n\n\n\n\n\n\n\n\n\nMaster OA2C, UFR SAT, Gaston Berger University, Saint-Louis, Senegal\nDesigned for students in the Master’s in Ocean, Atmosphere, Climate, and Water Chemistry. Using real streamflow series in R and Quarto, it investigates how the choice of extreme value distribution and parameter estimation method carries through to the final design flood quantile.\nStudents clean time series, evaluate models with goodness-of-fit tests and diagnostic plots, publish reproducible reports, and learn to justify model selection for water engineering decisions.\n\nOpen the course\n\n\n\n\nPreviousProjects NextCV"
-  },
-  {
-    "objectID": "courses.html#remote-sensing-and-land-cover-mapping-with-python",
-    "href": "courses.html#remote-sensing-and-land-cover-mapping-with-python",
-    "title": "Courses & Guides",
-    "section": "",
-    "text": "Bachelor level, 2026\nA five-chapter practical course that goes from the first lines of Python to a land cover map. It covers Landsat imagery and cloud-free composites from Google Earth Engine, spectral indices, the principles of machine learning, and a supervised Random Forest classification of the Saint-Louis area in Senegal, with training data digitised in QGIS and the area of each class measured in a suitable projection.\n\nOpen the course"
+    "text": "Open, hands-on tutorials for students and researchers.\n\n\n\n\n\n\n\nWith Y. Tramblay, 2026\nA practical tutorial introducing the statistical foundations and modelling of hydrological extremes and tail phenomena.\n\nOpen the course\n\n\n\n\n\n\n\n\n\nBachelor level, 2026\nA five-chapter practical course that goes from the first lines of Python to a land cover map. It covers Landsat imagery and cloud-free composites from Google Earth Engine, spectral indices, the principles of machine learning, and a supervised Random Forest classification of the Saint-Louis area in Senegal, with training data digitised in QGIS and the area of each class measured in a suitable projection.\n\nOpen the course\n\n\n\n\n\n\n\n\n\nWith Y. Tramblay, 2026\nA step-by-step guide through a complete hydro-climatic modelling chain for extreme flood analysis under climate change. It covers software setup, hydrometeorological database preparation, rainfall–runoff model calibration and validation, statistical bias correction of climate projections, and future flood simulation.\n\nOpen the course\n\n\n\n\n\n\n\n\n\nMaster OA2C, UFR SAT, Gaston Berger University, Saint-Louis, Senegal\nDesigned for students in the Master’s in Ocean, Atmosphere, Climate, and Water Chemistry. Using real streamflow series in R and Quarto, it investigates how the choice of extreme value distribution and parameter estimation method carries through to the final design flood quantile.\nStudents clean time series, evaluate models with goodness-of-fit tests and diagnostic plots, publish reproducible reports, and learn to justify model selection for water engineering decisions.\n\nOpen the course\n\n\n\n\nPreviousProjects NextCV"
   },
   {
     "objectID": "courses.html#introduction-to-extreme-value-analysis",
@@ -425,6 +418,13 @@
     "title": "Courses & Guides",
     "section": "",
     "text": "With Y. Tramblay, 2026\nA practical tutorial introducing the statistical foundations and modelling of hydrological extremes and tail phenomena.\n\nOpen the course"
+  },
+  {
+    "objectID": "courses.html#remote-sensing-and-land-cover-mapping-with-python",
+    "href": "courses.html#remote-sensing-and-land-cover-mapping-with-python",
+    "title": "Courses & Guides",
+    "section": "",
+    "text": "Bachelor level, 2026\nA five-chapter practical course that goes from the first lines of Python to a land cover map. It covers Landsat imagery and cloud-free composites from Google Earth Engine, spectral indices, the principles of machine learning, and a supervised Random Forest classification of the Saint-Louis area in Senegal, with training data digitised in QGIS and the area of each class measured in a suitable projection.\n\nOpen the course"
   },
   {
     "objectID": "courses.html#hydro-climatic-modelling-workflow-a-practical-guide",
