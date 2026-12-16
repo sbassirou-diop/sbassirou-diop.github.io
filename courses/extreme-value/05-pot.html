@@ -153,6 +153,7 @@ window.Quarto = {
 };
 </script>
 
+<link rel="stylesheet" href="ev.css">
 <meta property="og:title" content="Peaks over threshold | Extreme value course">
 <meta property="og:description" content="Extract independent flood peaks above a threshold, choose the threshold, fit the Generalized Pareto distribution and compare the quantiles with block maxima.">
 <meta property="og:site_name" content="S. Bassirou Diop">
@@ -347,7 +348,7 @@ Table&nbsp;1: First (6) lines of the daily streamflow data for Block-Maxima appr
 <div id="fig-streamflow_ts" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-streamflow_ts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="05-pot_files/figure-html/fig-streamflow_ts-1.png" class="img-fluid figure-img" width="1050">
+<img src="05-pot_files/figure-html/fig-streamflow_ts-1.png" class="img-fluid figure-img" width="1200">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-streamflow_ts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;1: Daily streamflow time series.
@@ -365,7 +366,7 @@ Figure&nbsp;1: Daily streamflow time series.
 <div id="fig-allexcedences" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-allexcedences-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="05-pot_files/figure-html/fig-allexcedences-1.png" class="img-fluid figure-img" width="1050">
+<img src="05-pot_files/figure-html/fig-allexcedences-1.png" class="img-fluid figure-img" width="1200">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-allexcedences-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;2: Streamflow time series with all exceedances (red dots) above the initial threshold (the 90th percentile represented by the horizontal blue line)
@@ -380,7 +381,7 @@ Figure&nbsp;2: Streamflow time series with all exceedances (red dots) above the 
 <div id="fig-acfplot_pot" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-acfplot_pot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="05-pot_files/figure-html/fig-acfplot_pot-1.png" class="img-fluid figure-img" width="1050">
+<img src="05-pot_files/figure-html/fig-acfplot_pot-1.png" class="img-fluid figure-img" width="1200">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-acfplot_pot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;3: Autocorrelation (at different lags) of peaks over the selected threshold. The red line represents the 95% confidence interval.
@@ -558,7 +559,7 @@ Note
 <div id="fig-temporaldeclust" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-temporaldeclust-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="05-pot_files/figure-html/fig-temporaldeclust-1.png" class="img-fluid figure-img" width="1050">
+<img src="05-pot_files/figure-html/fig-temporaldeclust-1.png" class="img-fluid figure-img" width="1200">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-temporaldeclust-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;5: Streamflow time series with all exceedances (red dots) above the threshold (90th percentile - horizontal blue line), along with the declustered peaks (green crosses) using the time-separation rule.
@@ -625,7 +626,7 @@ Figure&nbsp;5: Streamflow time series with all exceedances (red dots) above the 
 <div id="fig-finaldeclust" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-finaldeclust-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="05-pot_files/figure-html/fig-finaldeclust-1.png" class="img-fluid figure-img" width="1050">
+<img src="05-pot_files/figure-html/fig-finaldeclust-1.png" class="img-fluid figure-img" width="1200">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-finaldeclust-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;6: Streamflow time series with all exceedances (red dots) above the threshold (90th percentile - horizontal blue line), along with the declustered peaks (green crosses) using the time-separation rule, and the declustered peaks (blue dots) using the magnitude difference rule.
@@ -641,7 +642,7 @@ Figure&nbsp;6: Streamflow time series with all exceedances (red dots) above the 
 <div id="fig-acfdeclust" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-acfdeclust-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="05-pot_files/figure-html/fig-acfdeclust-1.png" class="img-fluid figure-img" width="1050">
+<img src="05-pot_files/figure-html/fig-acfdeclust-1.png" class="img-fluid figure-img" width="1200">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-acfdeclust-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;7: Autocorrelation (at different lags) of <strong>declustered</strong> peaks value. The red line represents the 95% confidence interval.
@@ -729,7 +730,7 @@ Note
 <div id="fig-thrangeplot-1" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-subfloat-fig figure">
 <div aria-describedby="fig-thrangeplot-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="05-pot_files/figure-html/fig-thrangeplot-1.png" class="img-fluid figure-img" data-ref-parent="fig-thrangeplot" width="1050">
+<img src="05-pot_files/figure-html/fig-thrangeplot-1.png" class="img-fluid figure-img" data-ref-parent="fig-thrangeplot" width="1200">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-thrangeplot-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 (a) Variability of the (reparametrized) scale parameter
@@ -741,7 +742,7 @@ Note
 <div id="fig-thrangeplot-2" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-subfloat-fig figure">
 <div aria-describedby="fig-thrangeplot-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="05-pot_files/figure-html/fig-thrangeplot-2.png" class="img-fluid figure-img" data-ref-parent="fig-thrangeplot" width="1050">
+<img src="05-pot_files/figure-html/fig-thrangeplot-2.png" class="img-fluid figure-img" data-ref-parent="fig-thrangeplot" width="1200">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-thrangeplot-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 (b) Variability of the shape parameter
@@ -776,14 +777,14 @@ Note
 <div class="cell">
 <div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>x <span class="ot">=</span> peaks_final<span class="sc">$</span>Q</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>POT<span class="sc">::</span><span class="fu">mrlplot</span>(x)</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> <span class="dv">10</span>, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">lwd =</span> <span class="dv">2</span>)  <span class="co"># Vertical line at q = 10</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> <span class="dv">10</span>, <span class="at">col =</span> ev<span class="sc">$</span>rust, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">lwd =</span> <span class="fl">1.6</span>)  <span class="co"># Vertical line at q = 10</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <div class="cell">
 <div class="cell-output-display">
 <div id="fig-mrlplot" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-mrlplot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="05-pot_files/figure-html/fig-mrlplot-1.png" class="img-fluid figure-img" width="1050">
+<img src="05-pot_files/figure-html/fig-mrlplot-1.png" class="img-fluid figure-img" width="1200">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-mrlplot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;9: The threshold selection: the mean residual life (mean excess) plot with dashed green lines indicating the 95% confidence intervals for the mean excesses. The vertical red dashed line indicates the threshold <span class="math inline">\(q = 10\)</span>.
@@ -799,14 +800,14 @@ Figure&nbsp;9: The threshold selection: the mean residual life (mean excess) plo
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>peaks_final <span class="ot">=</span> <span class="fu">filter</span>(peaks_final, Q <span class="sc">&gt;</span> thres)</span>
 <span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="co"># plot the final peaks</span></span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(Qdata<span class="sc">$</span>Date, Qdata<span class="sc">$</span>Q, <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">col =</span> <span class="st">"grey"</span>, <span class="at">main =</span> <span class="st">""</span>, <span class="at">xlab=</span><span class="st">"Time"</span>, <span class="at">ylab=</span><span class="st">"Streamflow (Q)"</span>)</span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="fu">points</span>(peaks_final<span class="sc">$</span>Date, peaks_final<span class="sc">$</span>Q, <span class="at">col =</span> <span class="st">"blue"</span>, <span class="at">cex=</span>.<span class="dv">5</span>)</span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">10</span>, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd=</span><span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(Qdata<span class="sc">$</span>Date, Qdata<span class="sc">$</span>Q, <span class="at">type =</span> <span class="st">"l"</span>, <span class="at">col =</span> ev<span class="sc">$</span>grey, <span class="at">main =</span> <span class="st">""</span>, <span class="at">xlab=</span><span class="st">"Time"</span>, <span class="at">ylab=</span><span class="st">"Streamflow (Q)"</span>)</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="fu">points</span>(peaks_final<span class="sc">$</span>Date, peaks_final<span class="sc">$</span>Q, <span class="at">col =</span> ev<span class="sc">$</span>river, <span class="at">cex=</span>.<span class="dv">5</span>)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">10</span>, <span class="at">col =</span> ev<span class="sc">$</span>rust, <span class="at">lwd=</span><span class="fl">1.6</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output-display">
 <div id="fig-finalpeak" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-finalpeak-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="05-pot_files/figure-html/fig-finalpeak-1.png" class="img-fluid figure-img" width="1050">
+<img src="05-pot_files/figure-html/fig-finalpeak-1.png" class="img-fluid figure-img" width="1200">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-finalpeak-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;10: Streamflow time series with the final peaks extracted (blue dots) above the threshold <span class="math inline">\(q = 10\)</span>, represented by red horizontal line.
@@ -950,7 +951,7 @@ Note
 <div id="fig-gpfitdiag-stationary" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-gpfitdiag-stationary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="05-pot_files/figure-html/fig-gpfitdiag-stationary-1.png" class="img-fluid figure-img" width="1050">
+<img src="05-pot_files/figure-html/fig-gpfitdiag-stationary-1.png" class="img-fluid figure-img" width="1200">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gpfitdiag-stationary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;11: Diagnostic plots for the General Pareto (GP) distribution fitted to the threshold exceedances series in a stationary context.
@@ -1204,13 +1205,10 @@ Note
 <span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>         <span class="fu">scale_x_date</span>(<span class="at">expand=</span><span class="fu">c</span>(<span class="fl">0.01</span>, <span class="fl">0.01</span>)) <span class="sc">+</span></span>
 <span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>         <span class="fu">scale_y_continuous</span>(<span class="at">expand=</span><span class="fu">c</span>(<span class="fl">0.01</span>, <span class="fl">0.01</span>)) <span class="sc">+</span></span>
 <span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>         <span class="fu">guides</span>(<span class="at">color=</span><span class="fu">guide_legend</span>(<span class="at">keywidth=</span><span class="dv">3</span>)) <span class="sc">+</span></span>
-<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>         <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
-<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>         <span class="fu">theme</span>(<span class="at">legend.text=</span><span class="fu">element_text</span>(<span class="at">size=</span><span class="dv">12</span>),</span>
-<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>               <span class="at">axis.title=</span><span class="fu">element_text</span>(<span class="at">size=</span><span class="dv">12</span>),</span>
-<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>               <span class="at">axis.text=</span><span class="fu">element_text</span>(<span class="at">size=</span><span class="dv">12</span>, <span class="at">color=</span><span class="st">"black"</span>)) <span class="sc">+</span></span>
-<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a>         <span class="fu">labs</span>(<span class="at">x=</span><span class="st">"Time"</span>, <span class="at">y=</span><span class="st">"Return level (Q)"</span>, <span class="at">color=</span><span class="cn">NULL</span>)</span>
-<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a>           </span>
-<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(rlplot)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>         <span class="fu">theme_course</span>() <span class="sc">+</span></span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>         <span class="fu">labs</span>(<span class="at">x=</span><span class="st">"Time"</span>, <span class="at">y=</span><span class="st">"Return level (Q)"</span>, <span class="at">color=</span><span class="cn">NULL</span>)</span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>           </span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(rlplot)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p><a href="#fig-effective-return-levels" class="quarto-xref">Figure&nbsp;12</a> helps in understanding the variations and trends in flood quantiles across different time periods.</p>
 <div class="cell">
@@ -1218,7 +1216,7 @@ Note
 <div id="fig-effective-return-levels" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-effective-return-levels-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="05-pot_files/figure-html/fig-effective-return-levels-1.png" class="img-fluid figure-img" width="1050">
+<img src="05-pot_files/figure-html/fig-effective-return-levels-1.png" class="img-fluid figure-img" width="1200">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-effective-return-levels-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;12: Effective return levels from the NS-GP model. Each line represents a different return period (i.e., 2-, 5-, 10-, 20-, 50-, and 100-year floods), and the colour coding indicates these return periods. The x-axis shows the date of each peak, and the y-axis indicates the estimated flood quantiles.
@@ -1412,7 +1410,7 @@ Table&nbsp;3: Flood quantiles (m³/s) estimated with the GEV and GP distribution
 <div id="fig-compare" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-compare-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="05-pot_files/figure-html/fig-compare-1.png" class="img-fluid figure-img" width="1050">
+<img src="05-pot_files/figure-html/fig-compare-1.png" class="img-fluid figure-img" width="1200">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-compare-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;13: Flood quantiles estimated with the GEV (block maxima) and the GP (POT) distributions. The bars are the 95% confidence intervals.

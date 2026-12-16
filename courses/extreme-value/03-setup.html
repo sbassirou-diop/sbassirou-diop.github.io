@@ -104,6 +104,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }</script>
 
 
+<link rel="stylesheet" href="ev.css">
 <meta property="og:title" content="Data, software and setup | Extreme value course">
 <meta property="og:description" content="Download the streamflow data, install R and RStudio, and the packages used in the practical.">
 <meta property="og:site_name" content="S. Bassirou Diop">
@@ -191,6 +192,7 @@ Download the data
 <p><a href="data/discharge.csv" download="discharge.csv">Download the data (CSV)</a></p>
 </div>
 <p>Save the file in a folder named <code>data</code>, next to your scripts or Quarto documents, so that <code>./data/discharge.csv</code> works as in the chapters.</p>
+<p>The figures of the chapters share one small style file. To reproduce them exactly, <a href="_theme.R" download="_theme.R">download <code>_theme.R</code></a>, save it next to your script and run <code>source("_theme.R")</code> once, after loading {ggplot2}. It defines the colours (<code>ev$river</code>, <code>ev$rust</code>, …) and the <code>theme_course()</code> used in the code. Without it, replace those by your own colours and by <code>theme_minimal()</code>.</p>
 </div>
 </div>
 </section>

@@ -244,7 +244,7 @@ window.Quarto = {
 </table>
 <p>Typical algorithms include logistic regression, decision trees, Random Forest, support vector machines (SVM) and neural networks. They work well when the labelled data are reliable and representative.</p>
 <p>Here is what a <strong>training table</strong> looks like. Each row is a point whose class we know, and the columns are the reflectances and two spectral indices computed at that point. These values come from the course data, and the table shows one typical point per class:</p>
-<div id="f2400bd8" class="cell" data-execution_count="2">
+<div id="6de4ac44" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>da <span class="op">=</span> rxr.open_rasterio(<span class="st">"data/images_landsat/L08_2025.tif"</span>, masked<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>da <span class="op">=</span> da.assign_coords(band<span class="op">=</span><span class="bu">list</span>(da.attrs[<span class="st">"long_name"</span>])).clip(<span class="bu">min</span><span class="op">=</span><span class="dv">0</span>, <span class="bu">max</span><span class="op">=</span><span class="dv">1</span>)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -389,7 +389,7 @@ Figure&nbsp;1: Supervised classification (left) uses known labels. Unsupervised 
 <li>the <strong>target</strong> (or label): what we want to predict. In classification it is a category.</li>
 </ul>
 <p>The model learns the relation between features and target so that it can predict the target of new data.</p>
-<div id="98e3ab96" class="cell" data-execution_count="4">
+<div id="d1fd2d7d" class="cell" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> table[[<span class="st">"Blue"</span>, <span class="st">"Green"</span>, <span class="st">"Red"</span>, <span class="st">"NIR"</span>, <span class="st">"SWIR1"</span>, <span class="st">"SWIR2"</span>]]   <span class="co"># features</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> table[<span class="st">"Class"</span>]                                              <span class="co"># target</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Features:"</span>, X.shape, <span class="st">"| target:"</span>, y.shape)</span>
@@ -620,7 +620,7 @@ F1 = 2 \times \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \t
 \]</span></p>
 <p><strong>Cohen’s kappa</strong> compares the observed accuracy with the one expected by chance. It is 1 for a perfect classification and about 0 for a classification no better than chance, and it is widely reported in remote sensing.</p>
 <p>The accuracy trap is easy to reproduce. Here a fake map is 95 % vegetation, and a “model” always answers vegetation:</p>
-<div id="4950dc9e" class="cell" data-execution_count="8">
+<div id="ea2d01f6" class="cell" data-execution_count="8">
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> accuracy_score, f1_score, cohen_kappa_score</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>observed <span class="op">=</span> np.array([<span class="st">"vegetation"</span>] <span class="op">*</span> <span class="dv">95</span> <span class="op">+</span> [<span class="st">"water"</span>] <span class="op">*</span> <span class="dv">5</span>)</span>
@@ -821,7 +821,7 @@ Figure&nbsp;8: A decision tree of depth 2. At each node the data are split by a 
 <section id="a-first-comparison" class="level3">
 <h3 data-anchor-id="a-first-comparison">A first comparison</h3>
 <p>All these models are used the same way, so we can compare them on our data with 5-fold cross-validation. KNN and SVM get standardised variables. We use scikit-learn’s own gradient boosting, which works like XGBoost.</p>
-<div id="165f562e" class="cell" data-execution_count="13">
+<div id="a9aefd96" class="cell" data-execution_count="13">
 <div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.neighbors <span class="im">import</span> KNeighborsClassifier</span>

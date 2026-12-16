@@ -269,7 +269,7 @@ Figure&nbsp;1: The six reflectance bands of Landsat 8 over the part of the spect
 <li><strong>Built-up surfaces</strong> (concrete, roofs) reflect more in the SWIR than in the NIR, the opposite of vegetation.</li>
 </ul>
 <p>To see this on real data, we read the 2025 composite and, at each of the 236 training points used in chapter 5, extract the six reflectances. The points are labelled water, vegetation, built-up or bare soil.</p>
-<div id="3122baa0" class="cell" data-execution_count="2">
+<div id="3797f6aa" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> rioxarray <span class="im">as</span> rxr</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> geopandas <span class="im">as</span> gpd</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
@@ -616,7 +616,7 @@ NDBI confuses built-up areas and bare soil
 <section id="spyndex" class="level3">
 <h3 data-anchor-id="spyndex">Spyndex</h3>
 <p><strong>Spyndex</strong> is a Python library that computes spectral indices. It provides the whole <a href="https://github.com/awesome-spectral-indices/awesome-spectral-indices">Awesome Spectral Indices</a> catalogue, a standardised list of indices with their formulas, bands and references, so that you do not have to code each formula by hand.</p>
-<div id="c9d8d056" class="cell" data-execution_count="5">
+<div id="38f897bd" class="cell" data-execution_count="5">
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> spyndex</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Indices available:"</span>, <span class="bu">len</span>(spyndex.indices))</span>
@@ -632,7 +632,7 @@ Reference: https://ntrs.nasa.gov/citations/19740022614</code></pre>
 </div>
 </div>
 <p>Some indices need constants. The default values are in <code>spyndex.constants</code>, and the standard band names in <code>spyndex.bands</code>:</p>
-<div id="5e26e65e" class="cell" data-execution_count="6">
+<div id="a50d4bd3" class="cell" data-execution_count="6">
 <div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(spyndex.constants[<span class="st">"L"</span>])</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(spyndex.bands[<span class="st">"B"</span>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -647,7 +647,7 @@ B: Blue
 <section id="compute-several-indices-at-once" class="level3">
 <h3 data-anchor-id="compute-several-indices-at-once">Compute several indices at once</h3>
 <p><code>spyndex.computeIndex()</code> takes the index to compute (one or several) and a dictionary of parameters that links the <strong>symbolic band names</strong> used in the formulas to your data. Here <code>N</code> is the NIR, <code>R</code> the red, <code>G</code> the green, <code>B</code> the blue, <code>S1</code> and <code>S2</code> the two SWIR bands.</p>
-<div id="1ea0a6c7" class="cell" data-execution_count="7">
+<div id="d84750a1" class="cell" data-execution_count="7">
 <div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>bands <span class="op">=</span> {</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"N"</span>: da.sel(band<span class="op">=</span><span class="st">"NIR"</span>), <span class="st">"R"</span>: da.sel(band<span class="op">=</span><span class="st">"Red"</span>), <span class="st">"G"</span>: da.sel(band<span class="op">=</span><span class="st">"Green"</span>),</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"B"</span>: da.sel(band<span class="op">=</span><span class="st">"Blue"</span>), <span class="st">"S1"</span>: da.sel(band<span class="op">=</span><span class="st">"SWIR1"</span>), <span class="st">"S2"</span>: da.sel(band<span class="op">=</span><span class="st">"SWIR2"</span>),</span>
@@ -781,7 +781,7 @@ Figure&nbsp;5: Distribution of the NDVI and MNDWI values, with the thresholds us
 </div>
 </div>
 </div>
-<div id="d65d3a81" class="cell" data-execution_count="10">
+<div id="993bd21c" class="cell" data-execution_count="10">
 <div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, arr <span class="kw">in</span> [(<span class="st">"NDVI"</span>, NDVI), (<span class="st">"MNDWI"</span>, MNDWI)]:</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">: min </span><span class="sc">{</span>np<span class="sc">.</span>nanmin(arr)<span class="sc">:.2f}</span><span class="ss">  max </span><span class="sc">{</span>np<span class="sc">.</span>nanmax(arr)<span class="sc">:.2f}</span><span class="ss">  "</span></span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"mean </span><span class="sc">{</span>np<span class="sc">.</span>nanmean(arr)<span class="sc">:.2f}</span><span class="ss">  median </span><span class="sc">{</span>np<span class="sc">.</span>nanmedian(arr)<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -821,7 +821,7 @@ MNDWI: min -0.62  max 0.85  mean -0.15  median -0.35</code></pre>
 </tbody>
 </table>
 <p>Areas follow from the number of pixels and the pixel size. Because the image is in a metric projection (UTM), a pixel covers exactly 30 m × 30 m = 900 m².</p>
-<div id="c0ebe901" class="cell" data-execution_count="11">
+<div id="7df7836f" class="cell" data-execution_count="11">
 <div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>T_SPARSE, T_MODERATE, T_DENSE <span class="op">=</span> <span class="fl">0.1</span>, <span class="fl">0.2</span>, <span class="fl">0.3</span>        <span class="co"># adapt to your area</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>valid <span class="op">=</span> <span class="op">~</span>np.isnan(NDVI)</span>
@@ -898,7 +898,7 @@ MNDWI: min -0.62  max 0.85  mean -0.15  median -0.35</code></pre>
 <p>The MNDWI is better than the NDWI in built-up or vegetated areas, because the SWIR1 attenuates the reflectance of buildings. The rule is:</p>
 <pre class="text"><code>water = (MNDWI &gt; 0)  AND  (NDVI &lt; 0.1)</code></pre>
 <p>The second condition excludes vegetated wetlands, which can have a positive MNDWI without being open water.</p>
-<div id="69d526b9" class="cell" data-execution_count="12">
+<div id="a0bbbaa1" class="cell" data-execution_count="12">
 <div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>T_WATER <span class="op">=</span> <span class="fl">0.0</span></span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>water <span class="op">=</span> (MNDWI <span class="op">&gt;</span> T_WATER) <span class="op">&amp;</span> (NDVI <span class="op">&lt;</span> T_SPARSE)</span>
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -950,7 +950,7 @@ Figure&nbsp;6: Vegetation classes from NDVI thresholds (left) and open water fro
 <section id="save-the-results" class="level3">
 <h3 data-anchor-id="save-the-results">Save the results</h3>
 <p>To use the results in QGIS or in later analyses, save them as georeferenced GeoTIFFs. The indices carry the same grid as the image, so we only need to write the coordinate system.</p>
-<div id="67c06cca" class="cell" data-execution_count="14">
+<div id="fd4ebccc" class="cell" data-execution_count="14">
 <div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>out_dir <span class="op">=</span> Path(<span class="st">"results/indices_2025"</span>)</span>
@@ -1007,7 +1007,7 @@ Solutions
 <div id="callout-4" class="callout-4-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>A function that loads an image and returns the indices avoids repeating code.</p>
-<div id="3844feca" class="cell" data-execution_count="15">
+<div id="05516e97" class="cell" data-execution_count="15">
 <div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> load(year_file):</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    image <span class="op">=</span> rxr.open_rasterio(<span class="ss">f"data/images_landsat/</span><span class="sc">{</span>year_file<span class="sc">}</span><span class="ss">.tif"</span>, masked<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    image <span class="op">=</span> image.assign_coords(band<span class="op">=</span><span class="bu">list</span>(image.attrs[<span class="st">"long_name"</span>])).clip(<span class="bu">min</span><span class="op">=</span><span class="dv">0</span>, <span class="bu">max</span><span class="op">=</span><span class="dv">1</span>)</span>
@@ -1018,7 +1018,7 @@ Solutions
 <span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>idx85, idx25 <span class="op">=</span> load(<span class="st">"L05_1985"</span>), load(<span class="st">"L08_2025"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p><strong>Exercise 1</strong></p>
-<div id="0f511d0d" class="cell" data-fig-height="3.4" data-fig-width="9" data-execution_count="16">
+<div id="a28b72bc" class="cell" data-fig-height="3.4" data-fig-width="9" data-execution_count="16">
 <div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>ndvi85 <span class="op">=</span> idx85[<span class="st">"NDVI"</span>]</span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Mean NDVI in 1985: </span><span class="sc">{</span><span class="bu">float</span>(ndvi85.mean())<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
 <span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1039,7 +1039,7 @@ Solutions
 </div>
 </div>
 <p><strong>Exercise 2</strong></p>
-<div id="2b018efb" class="cell" data-execution_count="17">
+<div id="714653c7" class="cell" data-execution_count="17">
 <div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> water_km2(idx):</span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>    mask <span class="op">=</span> (idx[<span class="st">"MNDWI"</span>] <span class="op">&gt;</span> <span class="dv">0</span>) <span class="op">&amp;</span> (idx[<span class="st">"NDVI"</span>] <span class="op">&lt;</span> <span class="fl">0.1</span>)</span>
 <span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(mask.<span class="bu">sum</span>()) <span class="op">*</span> <span class="dv">900</span> <span class="op">/</span> <span class="fl">1e6</span>        <span class="co"># 30 m x 30 m = 900 m² per pixel</span></span>
@@ -1053,7 +1053,7 @@ Open water 2025: 19.0 km²</code></pre>
 </div>
 <p>The two figures are close, which is expected for a study area dominated by the ocean, the river and its estuary. Differences of a few km² also reflect the tide and the season of the images, not only real change: a composite built from different dates mixes situations. Keep this limitation in mind before interpreting small changes.</p>
 <p><strong>Exercise 3</strong></p>
-<div id="74761e71" class="cell" data-execution_count="18">
+<div id="a1593c53" class="cell" data-execution_count="18">
 <div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>built <span class="op">=</span> (idx25[<span class="st">"NDBI"</span>] <span class="op">&gt;</span> <span class="dv">0</span>) <span class="op">&amp;</span> (idx25[<span class="st">"NDVI"</span>] <span class="op">&lt;</span> <span class="fl">0.2</span>)</span>
 <span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>share <span class="op">=</span> <span class="dv">100</span> <span class="op">*</span> <span class="bu">float</span>(built.<span class="bu">sum</span>()) <span class="op">/</span> <span class="bu">float</span>(idx25[<span class="st">"NDVI"</span>].notnull().<span class="bu">sum</span>())</span>
 <span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Share of the area flagged as built-up: </span><span class="sc">{</span>share<span class="sc">:.1f}</span><span class="ss"> %"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -1061,7 +1061,7 @@ Open water 2025: 19.0 km²</code></pre>
 <pre><code>Share of the area flagged as built-up: 49.6 %</code></pre>
 </div>
 </div>
-<div id="b043690d" class="cell" data-fig-height="3" data-fig-width="5.5" data-execution_count="19">
+<div id="291aef2e" class="cell" data-fig-height="3" data-fig-width="5.5" data-execution_count="19">
 <div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="fl">5.5</span>, <span class="dv">3</span>))</span>
 <span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>plt.imshow(built.values, cmap<span class="op">=</span>mcolors.ListedColormap([<span class="st">"#f0f0eb"</span>, <span class="st">"#d06b66"</span>]))</span>
 <span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">"NDBI &gt; 0 and NDVI &lt; 0.2"</span>, loc<span class="op">=</span><span class="st">"left"</span>, fontsize<span class="op">=</span><span class="dv">11</span>)<span class="op">;</span> plt.axis(<span class="st">"off"</span>)<span class="op">;</span> plt.show()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>

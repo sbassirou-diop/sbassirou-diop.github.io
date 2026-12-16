@@ -153,6 +153,7 @@ window.Quarto = {
 };
 </script>
 
+<link rel="stylesheet" href="ev.css">
 <meta property="og:title" content="Block maxima | Extreme value course">
 <meta property="og:description" content="Sample annual maxima from daily streamflow, test for independence and trend, fit the GEV and Gumbel distributions and estimate flood quantiles.">
 <meta property="og:site_name" content="S. Bassirou Diop">
@@ -347,7 +348,7 @@ Note
 <div id="fig-bm_illust" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-bm_illust-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="04-block-maxima_files/figure-html/fig-bm_illust-1.png" class="img-fluid figure-img" width="1050">
+<img src="04-block-maxima_files/figure-html/fig-bm_illust-1.png" class="img-fluid figure-img" width="1200">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bm_illust-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;1: Illustration of the Block-Maxima Approach: Daily Streamflow with Yearly Maxima
@@ -438,15 +439,11 @@ Table&nbsp;2: First (6) rows of the AMF extracted using the Block-Maxima approac
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>amf.plot <span class="ot">&lt;-</span> <span class="fu">ggplot</span>() <span class="sc">+</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_line</span>(<span class="at">data =</span> Qdata, <span class="fu">aes</span>(<span class="at">x =</span> Date, <span class="at">y =</span> Q), <span class="at">color =</span> <span class="st">"steelblue"</span>, <span class="at">size =</span> <span class="fl">0.7</span>, <span class="at">alpha =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(<span class="at">data =</span> extractedAMF, <span class="fu">aes</span>(<span class="at">x =</span> Date, <span class="at">y =</span> AMAX), <span class="at">color =</span> <span class="st">"red"</span>, <span class="at">size =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_line</span>(<span class="at">data =</span> Qdata, <span class="fu">aes</span>(<span class="at">x =</span> Date, <span class="at">y =</span> Q), <span class="at">color =</span> ev<span class="sc">$</span>river, <span class="at">size =</span> <span class="fl">0.7</span>, <span class="at">alpha =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(<span class="at">data =</span> extractedAMF, <span class="fu">aes</span>(<span class="at">x =</span> Date, <span class="at">y =</span> AMAX), <span class="at">color =</span> ev<span class="sc">$</span>rust, <span class="at">size =</span> <span class="fl">1.2</span>) <span class="sc">+</span></span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Date"</span>, <span class="at">y =</span> <span class="st">"Discharge (Q)"</span>) <span class="sc">+</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">13</span>) <span class="sc">+</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">axis.title =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">12</span>, <span class="at">face =</span> <span class="st">"bold"</span>),</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>        <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">12</span>, <span class="at">color =</span> <span class="st">"black"</span>)</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(amf.plot)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_course</span>()</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(amf.plot)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
 <div class="cell">
@@ -454,7 +451,7 @@ Table&nbsp;2: First (6) rows of the AMF extracted using the Block-Maxima approac
 <div id="fig-amf_with_dailystreamflow" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-amf_with_dailystreamflow-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="04-block-maxima_files/figure-html/fig-amf_with_dailystreamflow-1.png" class="img-fluid figure-img" width="1050">
+<img src="04-block-maxima_files/figure-html/fig-amf_with_dailystreamflow-1.png" class="img-fluid figure-img" width="1200">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-amf_with_dailystreamflow-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;2: Daily streamflow time series (blue) and with Extracted Annual Peak Floods (red) extracted using the Block-Maxima Approach
@@ -528,20 +525,16 @@ To assess autocorrelation, two methods will be used in this lab
 <span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> bacfdf, <span class="at">mapping =</span> <span class="fu">aes</span>(<span class="at">x =</span> lag, <span class="at">y =</span> acf)) <span class="sc">+</span></span>
 <span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_hline</span>(<span class="fu">aes</span>(<span class="at">yintercept =</span> <span class="dv">0</span>)) <span class="sc">+</span></span>
 <span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_bar</span>(<span class="at">stat =</span> <span class="st">"identity"</span>, <span class="at">position =</span> <span class="st">"identity"</span>, <span class="at">width =</span> .<span class="dv">2</span>) <span class="sc">+</span></span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> conf_limit, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="sc">-</span>conf_limit, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> <span class="st">"red"</span>) <span class="sc">+</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> conf_limit, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> ev<span class="sc">$</span>rust) <span class="sc">+</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="sc">-</span>conf_limit, <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> ev<span class="sc">$</span>rust) <span class="sc">+</span></span>
 <span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">y =</span> <span class="st">"ACF"</span>, <span class="at">x =</span> <span class="st">"Lag"</span>) <span class="sc">+</span></span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
-<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(</span>
-<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>        <span class="at">axis.title =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">10</span>, <span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">family =</span> <span class="st">"Times"</span>),</span>
-<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>        <span class="at">axis.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">10</span>, <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">family =</span> <span class="st">"Times"</span>)</span>
-<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>    )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme_course</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-acfplot" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-acfplot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="04-block-maxima_files/figure-html/fig-acfplot-1.png" class="img-fluid figure-img" width="1050">
+<img src="04-block-maxima_files/figure-html/fig-acfplot-1.png" class="img-fluid figure-img" width="1200">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-acfplot-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;3: Autocorrelation (at different lags) of Annual Maximum Flood (AMAX). The red line represents the 95% confidence interval.
@@ -691,15 +684,15 @@ Interpretation
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>lineplot <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(extractedAMF, <span class="fu">aes</span>(Year, AMAX)) <span class="sc">+</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_line</span>(<span class="at">color =</span> <span class="st">"blue"</span>, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_smooth</span>(<span class="at">color =</span> <span class="st">"red"</span>, <span class="at">linewidth =</span> <span class="dv">1</span>, <span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> F)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_line</span>(<span class="at">color =</span> ev<span class="sc">$</span>river, <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_smooth</span>(<span class="at">color =</span> ev<span class="sc">$</span>rust, <span class="at">linewidth =</span> <span class="dv">1</span>, <span class="at">method =</span> <span class="st">"lm"</span>, <span class="at">se =</span> F)</span>
 <span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(lineplot)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-amfevolution" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-amfevolution-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="04-block-maxima_files/figure-html/fig-amfevolution-1.png" class="img-fluid figure-img" width="1050">
+<img src="04-block-maxima_files/figure-html/fig-amfevolution-1.png" class="img-fluid figure-img" width="1200">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-amfevolution-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;4: Evolution of the annual peak flood over time.
@@ -1036,7 +1029,7 @@ What about the parameters?
 <div id="fig-gevfitdiag-stationary" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-gevfitdiag-stationary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="04-block-maxima_files/figure-html/fig-gevfitdiag-stationary-1.png" class="img-fluid figure-img" width="1050">
+<img src="04-block-maxima_files/figure-html/fig-gevfitdiag-stationary-1.png" class="img-fluid figure-img" width="1200">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gevfitdiag-stationary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;5: Diagnostic plots for the Generalized Extreme Value (GEV) distribution fitted to the Annual Maximum Flood (AMF) series in a Stationary Context
@@ -1080,7 +1073,7 @@ BIC: 506.99</code></pre>
 <div id="fig-gumfitdiag-stationary" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-gumfitdiag-stationary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="04-block-maxima_files/figure-html/fig-gumfitdiag-stationary-1.png" class="img-fluid figure-img" width="1050">
+<img src="04-block-maxima_files/figure-html/fig-gumfitdiag-stationary-1.png" class="img-fluid figure-img" width="1200">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gumfitdiag-stationary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;6: Diagnostic plots for the Gumbel distribution fitted to the Annual Maximum Flood (AMF) series in a Stationary Context
@@ -1296,7 +1289,7 @@ What about the parameters?
 <div id="fig-gevfitdiag-ns" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-gevfitdiag-ns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="04-block-maxima_files/figure-html/fig-gevfitdiag-ns-1.png" class="img-fluid figure-img" width="1050">
+<img src="04-block-maxima_files/figure-html/fig-gevfitdiag-ns-1.png" class="img-fluid figure-img" width="1200">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gevfitdiag-ns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;7: Diagnostic plots for the Non-Stationary Generalized Extreme Value (NS-GEV) distribution fitted to the Annual Maximum Flood (AMF) series
@@ -1545,13 +1538,10 @@ Note
 <span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>         <span class="fu">scale_x_continuous</span>(<span class="at">expand=</span><span class="fu">c</span>(<span class="fl">0.01</span>, <span class="fl">0.01</span>)) <span class="sc">+</span></span>
 <span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>         <span class="fu">scale_y_continuous</span>(<span class="at">expand=</span><span class="fu">c</span>(<span class="fl">0.01</span>, <span class="fl">0.01</span>), <span class="at">limits =</span> <span class="fu">c</span>(<span class="dv">20</span>, <span class="dv">150</span>), <span class="at">breaks=</span><span class="fu">seq</span>(<span class="dv">25</span>, <span class="dv">200</span>, <span class="at">by=</span><span class="dv">25</span>)) <span class="sc">+</span></span>
 <span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>         <span class="fu">guides</span>(<span class="at">color=</span><span class="fu">guide_legend</span>(<span class="at">keywidth=</span><span class="dv">3</span>)) <span class="sc">+</span></span>
-<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>         <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
-<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>         <span class="fu">theme</span>(<span class="at">legend.text=</span><span class="fu">element_text</span>(<span class="at">size=</span><span class="dv">12</span>),</span>
-<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a>               <span class="at">axis.title=</span><span class="fu">element_text</span>(<span class="at">size=</span><span class="dv">12</span>),</span>
-<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a>               <span class="at">axis.text=</span><span class="fu">element_text</span>(<span class="at">size=</span><span class="dv">12</span>, <span class="at">color=</span><span class="st">"black"</span>)) <span class="sc">+</span></span>
-<span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a>         <span class="fu">labs</span>(<span class="at">x=</span><span class="st">"Time (Year)"</span>, <span class="at">y=</span><span class="st">"Return level (Q)"</span>, <span class="at">color=</span><span class="cn">NULL</span>)</span>
-<span id="cb43-12"><a href="#cb43-12" aria-hidden="true" tabindex="-1"></a>           </span>
-<span id="cb43-13"><a href="#cb43-13" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(rlplot)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>         <span class="fu">theme_course</span>() <span class="sc">+</span></span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>         <span class="fu">labs</span>(<span class="at">x=</span><span class="st">"Time (Year)"</span>, <span class="at">y=</span><span class="st">"Return level (Q)"</span>, <span class="at">color=</span><span class="cn">NULL</span>)</span>
+<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a>           </span>
+<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(rlplot)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p><a href="#fig-effective-return-levels" class="quarto-xref">Figure&nbsp;8</a> helps in understanding the variations and trends in flood quantiles across different time periods.</p>
 <div class="cell">
@@ -1559,7 +1549,7 @@ Note
 <div id="fig-effective-return-levels" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-effective-return-levels-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="04-block-maxima_files/figure-html/fig-effective-return-levels-1.png" class="img-fluid figure-img" width="1050">
+<img src="04-block-maxima_files/figure-html/fig-effective-return-levels-1.png" class="img-fluid figure-img" width="1200">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-effective-return-levels-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;8: Effective return levels from the NS-GEV model. Each line represents a different return period (i.e., 2-, 5-, 10-, 20-, 50-, and 100-year floods), and the colour coding indicates these return periods. The x-axis denotes the time index (year), and the y-axis indicates the estimated flood quantiles.

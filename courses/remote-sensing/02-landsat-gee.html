@@ -780,7 +780,7 @@ Where the Python API differs from the JavaScript examples
 </table>
 <p>So 13 is <code>00001101</code>. The zeros on the left change nothing, just like 0013 is still 13: they only keep the width fixed at 8 positions so that numbers line up. Without them, 13 is simply <code>1101</code>.</p>
 <p>Python does the conversion for you in both directions:</p>
-<div id="7da47820" class="cell" data-execution_count="1">
+<div id="cc287fce" class="cell" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">format</span>(<span class="dv">13</span>, <span class="st">"08b"</span>))        <span class="co"># number -&gt; binary text, on 8 positions</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">int</span>(<span class="st">"00001101"</span>, <span class="dv">2</span>))       <span class="co"># binary text -&gt; number</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -789,7 +789,7 @@ Where the Python API differs from the JavaScript examples
 </div>
 </div>
 <p>The next block goes through the 8 positions of 42 one by one, so you can see which switches are on:</p>
-<div id="067ad529" class="cell" data-execution_count="2">
+<div id="d3504f53" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="dv">42</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> position <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">7</span>, <span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>):</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    weight <span class="op">=</span> <span class="dv">2</span> <span class="op">**</span> position</span>
@@ -817,7 +817,7 @@ Sum of the weights that are on: 42</code></pre>
 <h4 data-anchor-id="test-one-bit">Test one bit</h4>
 <p>To know whether one switch is on, we need two tools.</p>
 <p><strong>Shift (<code>&gt;&gt;</code>)</strong> moves all the bits to the right. After <code>n &gt;&gt; 3</code>, the bit that was in position 3 sits in position 0, the last place. For 42:</p>
-<div id="8727173c" class="cell" data-execution_count="3">
+<div id="e0fd17e7" class="cell" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">format</span>(<span class="dv">42</span>, <span class="st">"08b"</span>), <span class="st">" &lt;- 42"</span>)</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">format</span>(<span class="dv">42</span> <span class="op">&gt;&gt;</span> <span class="dv">3</span>, <span class="st">"08b"</span>), <span class="st">" &lt;- 42 &gt;&gt; 3  (everything moved 3 places to the right)"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -827,7 +827,7 @@ Sum of the weights that are on: 42</code></pre>
 </div>
 <p><strong>AND (<code>&amp;</code>)</strong> compares two numbers bit by bit and keeps a 1 only where both have a 1. Written <code>&amp; 1</code>, it keeps <strong>only the last bit</strong> and erases all the others. Together, <code>n &gt;&gt; position &amp; 1</code> answers “is the switch at this position on?”, with 1 for yes and 0 for no. This is exactly what the loop above did.</p>
 <p>There is a second way, that tests several switches in one go. The <strong>left shift (<code>&lt;&lt;</code>)</strong> builds a number with only one switch on, which acts as a flashlight on that position. Then <code>&amp;</code> tells whether that switch is on in our number:</p>
-<div id="39981cb6" class="cell" data-execution_count="4">
+<div id="7ebacbcd" class="cell" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> position <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">4</span>):</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"1 &lt;&lt; </span><span class="sc">{</span>position<span class="sc">}</span><span class="ss"> = </span><span class="sc">{</span><span class="dv">1</span> <span class="op">&lt;&lt;</span> position<span class="sc">:&gt;2}</span><span class="ss">  -&gt;  </span><span class="sc">{</span><span class="bu">format</span>(<span class="dv">1</span> <span class="op">&lt;&lt;</span> position, <span class="st">'08b'</span>)<span class="sc">}</span><span class="ss">"</span>)</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -892,7 +892,7 @@ bit 2 on? False</code></pre>
 </tbody>
 </table>
 <p>We discard a pixel when it is a cloud (3), a cloud shadow (4), next to a cloud (1) or a cirrus (2). The decoding below runs in plain Python on a few made-up values:</p>
-<div id="75432aa2" class="cell" data-execution_count="5">
+<div id="97b21ff2" class="cell" data-execution_count="5">
 <div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>BITS <span class="op">=</span> {<span class="dv">1</span>: <span class="st">"dilated cloud"</span>, <span class="dv">2</span>: <span class="st">"cirrus"</span>, <span class="dv">3</span>: <span class="st">"cloud"</span>, <span class="dv">4</span>: <span class="st">"cloud shadow"</span>, <span class="dv">5</span>: <span class="st">"snow"</span>, <span class="dv">6</span>: <span class="st">"clear"</span>, <span class="dv">7</span>: <span class="st">"water"</span>}</span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> decode(value):</span>
@@ -999,7 +999,7 @@ water       value=192  flags=['clear', 'water']  kept=True</code></pre>
 <li><strong>Rename</strong> the bands with the standard names.</li>
 <li><strong>Take the median</strong> of each pixel over the year. The median is robust to leftover clouds and outliers, and gives one representative image. The masked values are ignored:</li>
 </ol>
-<div id="307d2b0d" class="cell" data-execution_count="6">
+<div id="fceab2a8" class="cell" data-execution_count="6">
 <div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co"># One pixel seen on three dates. NaN = masked by the cloud mask.</span></span>
@@ -1176,7 +1176,7 @@ Large areas
 <section id="check-the-results" class="level2">
 <h2 data-anchor-id="check-the-results">Check the results</h2>
 <p>The composites that this workflow produces are in the course data package. They have six bands (Blue, Green, Red, NIR, SWIR1, SWIR2) on a 30 m grid in <code>EPSG:32628</code>. Let us open one and display all five.</p>
-<div id="bb36d290" class="cell" data-execution_count="7">
+<div id="1754f5ca" class="cell" data-execution_count="7">
 <div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> rasterio</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> rasterio.<span class="bu">open</span>(<span class="st">"data/images_landsat/L08_2025.tif"</span>) <span class="im">as</span> src:</span>
