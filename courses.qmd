@@ -1,10 +1,10 @@
 ---
-pagetitle: "Courses"
+pagetitle: "Courses | Guides"
 description: "Open, hands-on courses on extreme value analysis and hydro-climatic modelling."
 page-layout: full
 ---
 
-# Courses
+# Courses | Guides
 
 ::: {.lead-in}
 Open, hands-on tutorials for students and researchers.

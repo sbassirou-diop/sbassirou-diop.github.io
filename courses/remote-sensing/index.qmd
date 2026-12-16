@@ -147,6 +147,6 @@ Landsat Collection 2 Level-2 surface reflectance, courtesy of the U.S. Geologica
 Course material by S. Bassirou Diop. Comments and corrections are welcome.
 
 ::: {.course-nav}
-[[Previous]{.dir}[Courses]{.ttl}](../../courses.qmd){.prev}
+[[Previous]{.dir}[Courses | Guides]{.ttl}](../../courses.qmd){.prev}
 [[Next]{.dir}[Chapter 1: Python for geospatial work]{.ttl}](01-python.qmd){.next}
 :::

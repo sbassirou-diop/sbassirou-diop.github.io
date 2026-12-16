@@ -73,5 +73,5 @@ My doctoral research was conducted within the [Water Cycle and Climate Change (C
 
 ::: {.course-nav}
 [[Previous]{.dir}[Publications]{.ttl}](publications.qmd){.prev}
-[[Next]{.dir}[Courses]{.ttl}](courses.qmd){.next}
+[[Next]{.dir}[Courses | Guides]{.ttl}](courses.qmd){.next}
 :::
