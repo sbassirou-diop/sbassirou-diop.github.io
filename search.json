@@ -557,7 +557,7 @@
     "href": "courses/extreme-value/index.html",
     "title": "Introduction to extreme value analysis",
     "section": "",
-    "text": "Open course · Extreme value analysis\n\n\n\nA practical tutorial on the statistical modelling of hydrological extremes. Starting from 62 years of daily streamflow, you will sample floods, test for trends, fit extreme value distributions in R and estimate the flood that happens once in 100 years.\n\n\nStart with chapter 1 Download the data\n\n\nYves Tramblay (ORCID), research scientist at IRD\nS. Bassirou Diop (ORCID)\n\n\n\n\n\n\n\nThe distribution of annual maxima and its 10-year return level."
+    "text": "Open course · Extreme value analysis\n\n\n\nA practical tutorial on the statistical modelling of hydrological extremes. Starting from 62 years of daily streamflow, you will sample floods, test for trends, fit extreme value distributions in R and estimate the flood that happens once in 100 years.\n\n\nStart with chapter 1 Download the data\n\n\nYves Tramblay (ORCID), research scientist at IRD\nS. Bassirou Diop (ORCID), postdoctoral researcher at IMT Mines Alès\n\n\n\n\n\n\n\nThe distribution of annual maxima and its 10-year return level."
   },
   {
     "objectID": "courses/extreme-value/index.html#what-you-will-learn",
@@ -753,7 +753,7 @@
     "href": "courses/remote-sensing/index.html",
     "title": "Remote sensing and land cover mapping with Python",
     "section": "",
-    "text": "Open course · Remote sensing\n\n\n\nFive hands-on chapters, from your first lines of Python to a land cover map of Saint-Louis, Senegal, built from Landsat satellite images spanning 1985 to 2025.\n\n\nStart with chapter 1 Download the data\n\n\nS. Bassirou Diop (ORCID)\n\n\n\n\n\n\n\nLeft: Landsat 8 composite of 2025. Right: the land cover map you will produce in chapter 5."
+    "text": "Open course · Remote sensing\n\n\n\nFive hands-on chapters, from your first lines of Python to a land cover map of Saint-Louis, Senegal, built from Landsat satellite images spanning 1985 to 2025.\n\n\nStart with chapter 1 Download the data\n\n\nS. Bassirou Diop (ORCID), postdoctoral researcher at IMT Mines Alès\n\n\n\n\n\n\n\nLeft: Landsat 8 composite of 2025. Right: the land cover map you will produce in chapter 5."
   },
   {
     "objectID": "courses/remote-sensing/index.html#what-you-will-learn",
