@@ -1,0 +1,39 @@
+/*-- scss:defaults --*/
+$ocean:    #e7edf2;
+$river:    #6db3e3;
+$laterite: #e58f66;
+$line:     #2c3a46;
+$mute:     #9fb1be;
+$surface:  #17222d;
+$btn-fg:   #0d1620;
+
+$body-color: $ocean;
+$body-bg: #0d1620;
+$link-color: $river;
+$link-decoration: none;
+$primary: $river;
+$navbar-bg: #0d1620;
+$navbar-fg: $ocean;
+$navbar-hl: $river;
+$footer-bg: #0d1620;
+$footer-fg: $mute;
+$font-family-sans-serif: "Commissioner", system-ui, sans-serif;
+$headings-font-weight: 650;
+$headings-color: $ocean;
+$h1-font-size: 2.5rem;
+$h2-font-size: 1.6rem;
+$h3-font-size: 1.2rem;
+$line-height-base: 1.6;
+
+/*-- scss:rules --*/
+@import "site-rules";
+
+/* Code and outputs on a dark background */
+pre, div.sourceCode, pre.sourceCode, .cell-output pre, .cell-output-stdout pre, .cell-output-stderr pre {
+  background-color: #16212c; color: #dbe5ec; border: 1px solid $line;
+}
+pre code, pre > code.sourceCode { color: inherit; background: transparent; }
+main :not(pre) > code, main p code, main li code, main td code, main th code { background-color: #1b2a37 !important; color: #f0a77f !important; border-radius: 3px; }
+.table, table { color: $ocean; --bs-table-color: #e7edf2; --bs-table-bg: transparent; }
+table th, table td { border-color: $line; }
+.dataframe, .dataframe th, .dataframe td { color: $ocean; }

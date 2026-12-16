@@ -34,8 +34,11 @@ lang: en
 
 format:
   html:
-    theme: [default, theme.scss]
+    theme:
+      light: [default, theme.scss]
+      dark: [default, theme-dark.scss]
     toc: false
+    respect-user-color-scheme: true
     anchor-sections: false
     email-obfuscation: references
     link-external-newwindow: false
