@@ -5,3 +5,7 @@
 # kept on this computer only
 /images/
 /_blog/
+# remote sensing course: source copy, unzipped data and generated files stay on this computer
+/td-l3geo-online/
+/courses/remote-sensing/data/
+/courses/remote-sensing/results/

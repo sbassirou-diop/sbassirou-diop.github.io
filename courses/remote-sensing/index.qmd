@@ -1,0 +1,152 @@
+---
+pagetitle: "Remote sensing and land cover mapping with Python | Course"
+description: "A hands-on course from your first lines of Python to a land cover map of Saint-Louis, Senegal, built from Landsat images spanning 1985 to 2025."
+image: hero.webp
+---
+
+::: {.course-hero}
+[Open course · Remote sensing]{.kicker}
+
+# Remote sensing and land cover mapping with Python
+
+::: {.lead-in}
+Five hands-on chapters, from your first lines of Python to a land cover map of Saint-Louis, Senegal, built from Landsat satellite images spanning 1985 to 2025.
+:::
+
+::: {.btn-cv}
+[Start with chapter 1](01-python.qmd) [Download the data](#data){.alt}
+:::
+:::
+
+::: {.hero-figure}
+![Left: the Landsat 8 composite of 2025 in true colour. Right: the land cover map you will produce in chapter 5, with water in blue, vegetation in green, built-up areas in red and bare soil in beige.](hero.webp){fig-alt="Two satellite-derived images of the Saint-Louis area side by side: a natural-colour Landsat image and its land cover classification."}
+:::
+
+::: {.facts}
+::: {}
+**Level**\
+Bachelor, third year
+:::
+::: {}
+**Format**\
+Practical work, 5 chapters
+:::
+::: {}
+**Tools**\
+Python, QGIS, Google Earth Engine
+:::
+::: {}
+**Study area**\
+Saint-Louis, Senegal
+:::
+:::
+
+## What you will learn
+
+::: {.cards}
+::: {.card}
+### Understand satellite data
+How a sensor records light, what the four kinds of resolution are, and how Landsat bands relate to the spectral signature of water, vegetation, soil and buildings.
+:::
+::: {.card}
+### Handle images in Python
+Load and plot multi-band GeoTIFFs, build cloud-free composites, and compute spectral indices (NDVI, MNDWI, NDBI and more).
+:::
+::: {.card}
+### Classify land cover
+Digitise training points, train and evaluate a Random Forest, and understand overfitting, cross-validation, the confusion matrix and kappa.
+:::
+::: {.card}
+### Produce a map and numbers
+Apply the classifier to a whole image, draw a thematic map with its legend, and measure the area of each class in a suitable projection.
+:::
+:::
+
+## The five chapters
+
+::: {.chapters}
+::: {.chapter}
+[1]{.num}
+
+::: {}
+### [Python for geospatial work](01-python.qmd)
+Install Python with conda, set up VS Code and learn the language basics, then NumPy, pandas, Xarray and Rasterio.
+
+[Python · conda · NumPy · Rasterio]{.tags}
+:::
+:::
+::: {.chapter}
+[2]{.num}
+
+::: {}
+### [Landsat images with Google Earth Engine](02-landsat-gee.qmd)
+Understand Landsat bands and resolutions, mask clouds with the `QA_PIXEL` bits and download annual composites for 1985 to 2025.
+
+[Landsat · QA_PIXEL · Earth Engine · composites]{.tags}
+:::
+:::
+::: {.chapter}
+[3]{.num}
+
+::: {}
+### [Spectral indices](03-spectral-indices.qmd)
+Read spectral signatures, compute vegetation, water, built-up, soil and moisture indices, and extract surfaces with thresholds.
+
+[NDVI · MNDWI · NDBI · Spyndex]{.tags}
+:::
+:::
+::: {.chapter}
+[4]{.num}
+
+::: {}
+### [Machine learning concepts](04-ml-concepts.qmd)
+Supervised and unsupervised learning, training and test sets, bias and variance, cross-validation, metrics and the main algorithms.
+
+[Scikit-learn · Random Forest · KNN · SVM]{.tags}
+:::
+:::
+::: {.chapter}
+[5]{.num}
+
+::: {}
+### [Land cover mapping with Random Forest](05-classification.qmd)
+Collect training data in QGIS, train and tune a classifier, map the whole image and compute the area of each class.
+
+[QGIS · Random Forest · accuracy · kappa]{.tags}
+:::
+:::
+:::
+
+## Study area and data {#data}
+
+The study area covers about 90 km² around the city of **Saint-Louis** in the north-west of Senegal: the Atlantic coast, the Langue de Barbarie sand spit, the estuary of the Senegal River, wetlands, farmland, and a city that has grown with the decades.
+
+The data package contains everything the chapters need, so you can follow the course without an Earth Engine account:
+
+- the **study area** polygon,
+- five **Landsat composites** (1985, 1995, 2005, 2015 and 2025), six reflectance bands, 30 m pixels, UTM zone 28N,
+- **236 training points** labelled water, vegetation, built-up or bare soil, for the 2025 image.
+
+::: {.btn-cv}
+[Download the data (zip, 9 MB)](rs-course-data.zip)
+:::
+
+Unzip it in your working folder so that the folder `data/` sits next to your notebooks.
+
+::: {.callout-note title="Data source"}
+Landsat Collection 2 Level-2 surface reflectance, courtesy of the U.S. Geological Survey and NASA, accessed through Google Earth Engine. The composites are annual medians of cloud-masked images, reprojected to UTM zone 28N.
+:::
+
+## Before you start
+
+- A computer with Windows, macOS or Linux and about 5 GB of free disk space.
+- No programming experience is required: chapter 1 starts from zero.
+- [QGIS](https://qgis.org/download/) for chapter 5.
+- A free [Google Earth Engine](https://earthengine.google.com/) account for chapter 2, which is optional because the results are provided.
+
+Course material by S. Bassirou Diop. Comments and corrections are welcome.
+
+::: {.course-nav}
+[[Previous]{.dir}[Courses]{.ttl}](../../courses.qmd){.prev}
+[[Next]{.dir}[Chapter 1: Python for geospatial work]{.ttl}](01-python.qmd){.next}
+:::

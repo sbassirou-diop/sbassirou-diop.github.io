@@ -12,6 +12,23 @@ Open, hands-on tutorials for students and researchers.
 
 ::: {.entry}
 ::: {.shot}
+![](assets/remote-sensing.webp){fig-alt="Land cover map of the Saint-Louis area in Senegal: water in blue, vegetation in green, built-up areas in red and bare soil in beige"}
+:::
+::: {.body}
+## Remote Sensing and Land Cover Mapping with Python
+
+[Bachelor level, 2025]{.when}
+
+A five-chapter practical course that goes from the first lines of Python to a land cover map. It covers Landsat imagery and cloud-free composites from Google Earth Engine, spectral indices, the principles of machine learning, and a supervised Random Forest classification of the Saint-Louis area in Senegal, with training data digitised in QGIS and the area of each class measured in a suitable projection.
+
+::: {.go}
+[Open the course](courses/remote-sensing/index.qmd)
+:::
+:::
+:::
+
+::: {.entry}
+::: {.shot}
 ![](assets/extreme-values.webp){fig-alt="Probability distribution with its upper tail highlighted as extreme events"}
 :::
 ::: {.body}
@@ -61,4 +78,9 @@ Students clean time series, evaluate models with goodness-of-fit tests and diagn
 [Open the course](https://sbdiop.quarto.pub/tp-ffa-oa2c-sat-ugb/)
 :::
 :::
+:::
+
+::: {.course-nav}
+[[Previous]{.dir}[Projects]{.ttl}](projects.qmd){.prev}
+[[Next]{.dir}[CV]{.ttl}](cv.qmd){.next}
 :::

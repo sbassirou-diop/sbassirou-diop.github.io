@@ -15,3 +15,8 @@ Citation metrics are on [Google Scholar](https://scholar.google.com/citations?us
 {{< include _publications.md >}}
 
 :::
+
+::: {.course-nav}
+[[Previous]{.dir}[Home]{.ttl}](index.qmd){.prev}
+[[Next]{.dir}[Projects]{.ttl}](projects.qmd){.next}
+:::

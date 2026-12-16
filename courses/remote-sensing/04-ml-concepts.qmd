@@ -1,0 +1,527 @@
+---
+pagetitle: "Machine learning concepts | Remote sensing course"
+description: "The ideas behind supervised classification: features, training and test data, bias and variance, evaluation and the main algorithms."
+---
+
+::: {.course-top}
+[Remote sensing course · Chapter 4 of 5]{.kicker}
+
+# Machine learning concepts
+
+::: {.lead-in}
+Everything you need to understand before training a classifier: what a model learns, how to avoid fooling yourself, and how the main algorithms differ.
+:::
+:::
+
+```{python}
+#| include: false
+import warnings
+warnings.filterwarnings("ignore")
+from sklearn import set_config
+set_config(display="text")      # plain-text model display instead of the interactive HTML widget
+import numpy as np, pandas as pd, geopandas as gpd, rioxarray as rxr
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle, FancyBboxPatch
+
+OCEAN, RIVER, LATERITE, MUTE, LINE = "#0f2a43", "#0a5f93", "#a8431f", "#51636f", "#d5dde3"
+plt.rcParams.update({"font.size": 11, "axes.spines.top": False, "axes.spines.right": False,
+                     "axes.edgecolor": OCEAN, "text.color": OCEAN, "axes.labelcolor": OCEAN,
+                     "xtick.color": OCEAN, "ytick.color": OCEAN})
+CLASS_COLOURS = {"Water": "#75b5dc", "Vegetation": "#2b5b40", "Built-up": "#d06b66", "Bare soil": "#c9a46e"}
+```
+
+## Introduction
+
+**Classification** is a core task of machine learning (ML). It assigns an observation to one of a set of predefined categories using explanatory variables. In remote sensing the observation is a pixel, the variables are its reflectances, and the categories are land cover classes such as water, vegetation, bare soil or built-up areas.
+
+The idea is to learn a **decision rule from examples whose class is known**, then apply it to new pixels. Machine learning is a family of methods that let a computer learn from data instead of being programmed rule by rule. They fall in three groups: supervised, unsupervised and reinforcement learning.
+
+## Supervised and unsupervised learning
+
+### Supervised learning
+
+In **supervised learning** the model is trained on examples whose answer is known. Each example has a **target** (or label) that the algorithm tries to predict from the explanatory variables. There are two kinds of problem:
+
+| Regression | Classification |
+|---|---|
+| The target is a continuous number | The target is a category |
+| Streamflow, temperature, rainfall | Land cover type, flood / no flood |
+| "How many mm of rain?" | "Which class is this pixel?" |
+
+Typical algorithms include logistic regression, decision trees, Random Forest, support vector machines (SVM) and neural networks. They work well when the labelled data are reliable and representative.
+
+Here is what a **training table** looks like. Each row is a point whose class we know, and the columns are the reflectances and two spectral indices computed at that point. These values come from the course data, and the table shows one typical point per class:
+
+```{python}
+da = rxr.open_rasterio("data/images_landsat/L08_2025.tif", masked=True)
+da = da.assign_coords(band=list(da.attrs["long_name"])).clip(min=0, max=1)
+
+points = gpd.read_file("data/training/training_points_2025.gpkg")
+NAMES = {1: "Water", 2: "Vegetation", 3: "Built-up", 4: "Bare soil"}
+
+sample = da.sel(x=points.geometry.x.to_xarray(), y=points.geometry.y.to_xarray(), method="nearest")
+table = pd.DataFrame(sample.values.T, columns=list(da.band.values))
+table["NDVI"] = (table["NIR"] - table["Red"]) / (table["NIR"] + table["Red"])
+table["NDBI"] = (table["SWIR1"] - table["NIR"]) / (table["SWIR1"] + table["NIR"])
+table["Class"] = points["class_id"].map(NAMES).values
+table = table.dropna().reset_index(drop=True)
+bands = ["Blue", "Green", "Red", "NIR", "SWIR1", "SWIR2"]
+def typical(name):                  # the point closest to the median of its class
+    sub = table[table["Class"] == name]
+    return ((sub[bands] - sub[bands].median()) ** 2).sum(axis=1).idxmin()
+
+table.loc[[typical(n) for n in NAMES.values()]].round(2).reset_index(drop=True)
+```
+
+### Unsupervised learning
+
+In **unsupervised learning** no label is given. The algorithm looks for structure by itself, for instance by grouping similar observations into **clusters**. This is useful to explore unknown data, but the groups must then be interpreted by the user. The best-known method is **K-means**, which forms compact groups around centres. Another unsupervised task is **dimension reduction**, which summarises many variables with a few components.
+
+The figure below shows the same pixels twice, with only the red and NIR reflectances. On the left the labels are known and used (supervised). On the right they are hidden, and K-means looks for four groups.
+
+```{python}
+#| label: fig-supervised
+#| fig-cap: "Supervised classification (left) uses known labels. Unsupervised clustering (right) finds groups without them."
+#| fig-alt: "Two scatter plots of NIR against red reflectance. On the left the points are coloured by their known class. On the right they are coloured by the cluster found by K-means."
+#| fig-width: 10
+#| fig-height: 4
+#| code-fold: true
+#| code-summary: "Show the code of this figure"
+from sklearn.cluster import KMeans
+
+fig, (a, b) = plt.subplots(1, 2, figsize=(10, 4), sharex=True, sharey=True)
+for name, colour in CLASS_COLOURS.items():
+    sub = table[table["Class"] == name]
+    a.scatter(sub["Red"], sub["NIR"], s=22, color=colour, label=name, alpha=0.9)
+a.set(xlabel="Red reflectance", ylabel="NIR reflectance"); a.set_title("Labels known", loc="left")
+a.legend(frameon=False, fontsize=9)
+
+clusters = KMeans(n_clusters=4, n_init=10, random_state=0).fit_predict(table[["Red", "NIR"]])
+b.scatter(table["Red"], table["NIR"], s=22, c=clusters, cmap="Set2", alpha=0.9)
+b.set(xlabel="Red reflectance"); b.set_title("Labels hidden: K-means clusters", loc="left")
+plt.tight_layout()
+plt.show()
+```
+
+### Reinforcement learning
+
+In **reinforcement learning**, an agent learns to take decisions by interacting with an environment. After each action it gets a reward or a penalty, and gradually improves its strategy. It is used in robotics, control and games. It is outside the scope of this course.
+
+## Features and target
+
+In every supervised problem we distinguish:
+
+- the **features** (explanatory variables): the information the model uses to predict. In remote sensing these come from satellite images: spectral bands, spectral indices, elevation, climate variables or any derived variable.
+- the **target** (or label): what we want to predict. In classification it is a category.
+
+The model learns the relation between features and target so that it can predict the target of new data.
+
+```{python}
+X = table[["Blue", "Green", "Red", "NIR", "SWIR1", "SWIR2"]]   # features
+y = table["Class"]                                              # target
+print("Features:", X.shape, "| target:", y.shape)
+y.value_counts()
+```
+
+## Training set and test set
+
+To judge a model fairly we split the labelled data in two:
+
+- the **training set** fits the model,
+- the **test set** is used **only** to evaluate it on data it has never seen.
+
+```{python}
+#| label: fig-split
+#| fig-cap: "The labelled data are split into a training set and a test set."
+#| fig-alt: "A long bar divided into a large blue part labelled training set and a small orange part labelled test set."
+#| fig-width: 8
+#| fig-height: 1.5
+#| code-fold: true
+#| code-summary: "Show the code of this figure"
+fig, ax = plt.subplots(figsize=(8, 1.5))
+ax.add_patch(Rectangle((0, 0), 0.7, 1, color=RIVER)); ax.add_patch(Rectangle((0.7, 0), 0.3, 1, color=LATERITE))
+ax.text(0.35, 0.5, "Training set (70 %)\nthe model learns here", ha="center", va="center", color="white", fontsize=11)
+ax.text(0.85, 0.5, "Test set (30 %)\nfinal evaluation", ha="center", va="center", color="white", fontsize=11)
+ax.set(xlim=(0, 1), ylim=(0, 1)); ax.axis("off")
+plt.tight_layout(); plt.show()
+```
+
+This avoids a frequent mistake: evaluating a model on the same data that it learned from. In remote sensing, it means training a classifier on one set of reference pixels and then checking how well it classifies independent pixels.
+
+## Bias and variance
+
+To understand why some models work better than others, we need two notions at the heart of most machine learning problems: **bias** and **variance**. A model can fail in two ways:
+
+- it can be **too simple** and miss the real relations in the data,
+- it can be **too complex** and learn details of the training set that do not appear in new data.
+
+**Bias** measures how well a model can represent the true relation. A model with high bias is too simple and **underfits**: its errors are high on the training data *and* on the test data. Examples: a linear regression for a very non-linear problem, a very shallow tree, a model with too few features.
+
+**Variance** measures the sensitivity of a model to the training data. A model with high variance **overfits**: it fits the examples, including their noise, almost perfectly, but a small change of the data changes its predictions a lot.
+
+| High bias | High variance |
+|---|---|
+| Model too simple | Model too complex |
+| Underfitting | Overfitting |
+| Poor on training data | Very good on training data |
+| Poor on test data | Poor on test data |
+| Misses the relations | Memorises the noise |
+
+The best model **balances both**: it minimises the total error. The figure shows it on a simple example. We fit polynomials of increasing complexity to noisy samples of a curve, and measure the error on the data used for fitting and on new data.
+
+```{python}
+#| label: fig-bias-variance
+#| fig-cap: "Underfitting, a good fit and overfitting (left three panels), and the error on training and test data as the model gets more complex (right)."
+#| fig-alt: "Three panels show a straight line, a smooth curve and a wiggly curve fitted to noisy points. A fourth panel shows the training error falling steadily while the test error falls then rises."
+#| fig-width: 12
+#| fig-height: 3.4
+#| code-fold: true
+#| code-summary: "Show the code of this figure"
+rng = np.random.default_rng(3)
+truth = lambda x: np.sin(2 * np.pi * x)
+x_tr = rng.uniform(0, 1, 20); y_tr = truth(x_tr) + rng.normal(0, 0.25, 20)
+x_te = rng.uniform(0, 1, 200); y_te = truth(x_te) + rng.normal(0, 0.25, 200)
+grid = np.linspace(0, 1, 300)
+
+def errors(degree):
+    c = np.polyfit(x_tr, y_tr, degree)
+    return np.mean((np.polyval(c, x_tr) - y_tr) ** 2), np.mean((np.polyval(c, x_te) - y_te) ** 2), c
+
+fig, axes = plt.subplots(1, 4, figsize=(12, 3.4))
+for ax, (deg, title) in zip(axes[:3], [(1, "High bias\n(underfitting)"), (3, "Balanced"), (9, "High variance\n(overfitting)")]):
+    tr, te, c = errors(deg)
+    ax.scatter(x_tr, y_tr, s=18, color=RIVER)
+    ax.plot(grid, truth(grid), color=MUTE, ls="--", lw=1.2)
+    ax.plot(grid, np.clip(np.polyval(c, grid), -2, 2), color=LATERITE, lw=2.2)
+    ax.set(ylim=(-1.8, 1.8), xticks=[], yticks=[]); ax.set_title(f"{title}\ntrain {tr:.2f} · test {te:.2f}", fontsize=10, loc="left")
+degrees = range(1, 10)
+res = np.array([errors(d)[:2] for d in degrees])
+ax = axes[3]
+ax.plot(degrees, res[:, 0], color=RIVER, lw=2.2, label="Training error")
+ax.plot(degrees, res[:, 1], color=LATERITE, lw=2.2, label="Test error")
+ax.set(xlabel="Complexity (degree)", ylabel="Error", ylim=(0, 0.6)); ax.legend(frameon=False, fontsize=9)
+plt.tight_layout(); plt.show()
+```
+
+## Hyperparameters
+
+Not all the parameters of a model are obtained in the same way.
+
+- **Parameters** are learned from the data during training: the coefficients of a regression, the thresholds in a decision tree, the weights of a neural network.
+- **Hyperparameters** are chosen **before** training and guide how the algorithm learns: the number of trees in a forest, the maximum depth of a tree, the learning rate. They shape the complexity of the model and its ability to generalise.
+
+An analogy: when a student prepares an exam, what they learn corresponds to the parameters, while the hours of study per day and the study method correspond to the hyperparameters. Two models trained on exactly the same data can give very different results with different hyperparameters.
+
+Hyperparameters are tuned by trying several values and comparing the results with **cross-validation**, which we describe now.
+
+## Evaluating a classifier
+
+Building a classifier is only the first step. We must evaluate whether its predictions are reliable on data it has never seen. A model that excels on its training data is not necessarily a good model: what matters is its performance on new observations.
+
+### Test set
+
+The model learns only from the training set. Once trained, it is evaluated on the test set, which gives an estimate of its performance on new data.
+
+### Cross-validation
+
+The result of a single training/test split may depend strongly on which points landed in each part. **Cross-validation** gives a more robust estimate. In **k-fold** cross-validation with *k* = 5:
+
+1. split the data into 5 groups (*folds*),
+2. train on 4 of them and evaluate on the remaining one,
+3. repeat 5 times so that each group is used once for evaluation,
+4. average the five scores.
+
+```{python}
+#| label: fig-kfold
+#| fig-cap: "Five-fold cross-validation: each fold is used once as the evaluation set."
+#| fig-alt: "Five horizontal bars, each divided into five blocks. In each bar a different block is orange (evaluation) and the others are blue (training)."
+#| fig-width: 7.5
+#| fig-height: 2.8
+#| code-fold: true
+#| code-summary: "Show the code of this figure"
+fig, ax = plt.subplots(figsize=(7.5, 2.8))
+for i in range(5):
+    for j in range(5):
+        ax.add_patch(Rectangle((j, 4 - i), 0.94, 0.8, color=LATERITE if i == j else RIVER))
+    ax.text(-0.15, 4 - i + 0.4, f"Round {i + 1}", ha="right", va="center", fontsize=10)
+ax.text(2.5, 5.2, "Blue: training   ·   Orange: evaluation", ha="center", color=MUTE, fontsize=10)
+ax.set(xlim=(-1.3, 5), ylim=(-0.2, 5.6)); ax.axis("off")
+plt.tight_layout(); plt.show()
+```
+
+### Confusion matrix
+
+The **confusion matrix** compares the observed classes with the predicted ones. For a two-class problem there are four cases:
+
+| | Observed positive | Observed negative |
+|---|---|---|
+| **Predicted positive** | True positive (TP) | False positive (FP) |
+| **Predicted negative** | False negative (FN) | True negative (TN) |
+
+It shows which kind of errors the model makes. In remote sensing it tells you, for example, whether urban areas are regularly mistaken for bare soil, or water for vegetation. With several classes the matrix has one row and one column per class; the diagonal holds the correct predictions.
+
+### Metrics
+
+**Accuracy** is the proportion of correct predictions:
+
+$$
+\text{Accuracy} = \frac{TP + TN}{TP + TN + FP + FN}
+$$
+
+It is simple but can mislead when classes are imbalanced. If 95 % of the pixels are vegetation, a model that always answers "vegetation" scores 95 % while being useless.
+
+**Precision** answers: among the pixels predicted in a class, what proportion really belong to it? A low precision means many false positives.
+
+$$
+\text{Precision} = \frac{TP}{TP + FP}
+$$
+
+**Recall** answers: among the pixels that really belong to a class, how many were found? A low recall means many are missed.
+
+$$
+\text{Recall} = \frac{TP}{TP + FN}
+$$
+
+**F1-score** combines both into one number, and is useful when the classes are unbalanced:
+
+$$
+F1 = 2 \times \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}}
+$$
+
+**Cohen's kappa** compares the observed accuracy with the one expected by chance. It is 1 for a perfect classification and about 0 for a classification no better than chance, and it is widely reported in remote sensing.
+
+The accuracy trap is easy to reproduce. Here a fake map is 95 % vegetation, and a "model" always answers vegetation:
+
+```{python}
+from sklearn.metrics import accuracy_score, f1_score, cohen_kappa_score
+
+observed = np.array(["vegetation"] * 95 + ["water"] * 5)
+always_vegetation = np.array(["vegetation"] * 100)
+
+print("Accuracy:", accuracy_score(observed, always_vegetation))
+print("F1 of the water class:", f1_score(observed, always_vegetation, pos_label="water", zero_division=0))
+print("Kappa:", cohen_kappa_score(observed, always_vegetation))
+```
+
+An accuracy of 95 %, yet the water class is never found: the F1-score of that class and the kappa reveal it.
+
+## Classification algorithms in scikit-learn
+
+**scikit-learn** is the reference Python library for machine learning. It offers classification, regression, clustering, cross-validation, feature selection and hyperparameter tuning, and all of its models share the same interface. The standard workflow is:
+
+1. Prepare the data.
+2. Split into training and test sets.
+3. Create the model.
+4. Train it with `.fit()`.
+5. Predict with `.predict()`.
+6. Evaluate the performance.
+
+The choice of an algorithm depends on the size of the dataset, the number of variables, the noise, the separation between classes and the need to explain the result. Simple models are easy to explain, while more powerful ones are more sensitive to their settings.
+
+### K-nearest neighbours (KNN)
+
+KNN classifies an observation according to its **k nearest neighbours** in the space of the variables. There is no training stage to speak of: the prediction relies directly on distances.
+
+```{python}
+#| label: fig-knn
+#| fig-cap: "KNN with k = 5: the new pixel (star) takes the majority class of its five nearest labelled points."
+#| fig-alt: "A scatter plot of labelled points in four colours, with a star and a circle drawn around its five nearest neighbours."
+#| fig-width: 5.2
+#| fig-height: 3.7
+#| code-fold: true
+#| code-summary: "Show the code of this figure"
+from sklearn.neighbors import NearestNeighbors
+xy = table[["Red", "NIR"]].values
+new = np.array([[0.20, 0.27]])
+dist, idx = NearestNeighbors(n_neighbors=5).fit(xy).kneighbors(new)
+fig, ax = plt.subplots(figsize=(5.2, 3.7))
+for name, colour in CLASS_COLOURS.items():
+    sub = table[table["Class"] == name]; ax.scatter(sub["Red"], sub["NIR"], s=20, color=colour, alpha=0.8, label=name)
+ax.add_patch(plt.Circle(new[0], dist.max() * 1.05, fill=False, color=OCEAN, lw=1.4, ls="--"))
+ax.scatter(*new[0], marker="*", s=260, color=OCEAN, zorder=5)
+ax.set(xlabel="Red reflectance", ylabel="NIR reflectance", xlim=(0, 0.45), ylim=(0, 0.6)); ax.legend(frameon=False, fontsize=9, loc="upper left")
+print("Classes of the 5 neighbours:", table.loc[idx[0], "Class"].tolist())
+plt.tight_layout(); plt.show()
+```
+
+- **Strengths:** simple to understand, no complex training, good when classes are well separated.
+- **Weaknesses:** sensitive to the scale of the variables (standardise them first), slow to predict on large datasets, sensitive to noise, and loses efficiency with many variables.
+- **Main hyperparameters:** `n_neighbors`, `weights`, `metric`.
+
+### Support vector machine (SVM)
+
+An SVM looks for the decision boundary that **maximises the margin** between classes. With a *kernel* it can separate classes in a non-linear way.
+
+#### The maximum-margin idea
+
+Many lines can separate two groups of points. The SVM keeps the one that stays **as far as possible from both groups**. The empty band around that line is the **margin**, and the points that touch its edges are the **support vectors**. Only these points define the boundary: removing any other point would not change the result.
+
+```{python}
+#| label: fig-svm-margin
+#| fig-cap: "A linear SVM between vegetation and bare soil. The solid line is the boundary, the dashed lines delimit the margin, and the circled points are the support vectors."
+#| fig-alt: "A scatter plot of red against near-infrared reflectance with dark green vegetation points at the top left and beige bare soil points at the bottom right, separated by a straight line with a dashed line on each side and a few points circled."
+#| fig-width: 5.2
+#| fig-height: 3.6
+#| echo: false
+from sklearn.svm import SVC
+from sklearn.preprocessing import StandardScaler
+
+two = table[table["Class"].isin(["Vegetation", "Bare soil"])]
+scaler = StandardScaler().fit(two[["Red", "NIR"]])
+Z = scaler.transform(two[["Red", "NIR"]])
+labels = np.where(two["Class"] == "Vegetation", -1, 1)
+
+linear = SVC(kernel="linear", C=1).fit(Z, labels)
+w, b = linear.coef_[0], linear.intercept_[0]
+
+# the line w.x + b = 0 and the margins w.x + b = +1 and -1, drawn in the original units
+xs = np.linspace(-1.6, 2.4, 50)
+def line(level):
+    return (level - b - w[0] * xs) / w[1]
+back = lambda x, y: scaler.inverse_transform(np.c_[x, y])
+
+fig, ax = plt.subplots(figsize=(5.2, 3.6))
+for name in ("Vegetation", "Bare soil"):
+    sub = two[two["Class"] == name]
+    ax.scatter(sub["Red"], sub["NIR"], s=22, color=CLASS_COLOURS[name], alpha=0.85, label=name)
+for level, style in ((0, "-"), (1, "--"), (-1, "--")):
+    pts = back(xs, line(level))
+    ax.plot(pts[:, 0], pts[:, 1], color=OCEAN, lw=1.5 if level == 0 else 1, ls=style)
+sv = scaler.inverse_transform(linear.support_vectors_)
+ax.scatter(sv[:, 0], sv[:, 1], s=120, facecolor="none", edgecolor=LATERITE, lw=1.5, label="Support vectors")
+ax.set(xlabel="Red reflectance", ylabel="NIR reflectance", xlim=(0, 0.45), ylim=(0, 0.6))
+ax.legend(frameon=False, fontsize=9, loc="upper left")
+plt.tight_layout(); plt.show()
+print(f"{len(sv)} support vectors out of {len(two)} points")
+```
+
+Real classes overlap a little, so the SVM tolerates a few points inside the margin, or even on the wrong side. This is called a **soft margin**, and the parameter `C` sets how strict it is: a large `C` punishes errors heavily (narrow margin, risk of overfitting), a small `C` accepts more of them (wider margin, smoother boundary). On this example, 10 points out of 136 are support vectors, which shows that most of the data play no role in the boundary.
+
+#### Kernels: curved boundaries
+
+When the classes cannot be separated by a straight line, the **kernel** trick lets the SVM work as if the data lived in a space with more dimensions, where a flat boundary exists. Seen back in our two variables, this gives a **curved** boundary. The most common choice is the **RBF kernel**, controlled by `C` and `gamma`.
+
+```{python}
+#| label: fig-svm-kernels
+#| fig-cap: "Decision regions of an SVM with a linear kernel (left) and an RBF kernel (right) on the four classes. The curved boundaries of the RBF kernel follow the groups more closely."
+#| fig-alt: "Two scatter plots of red against near-infrared reflectance with coloured background regions: straight-edged regions on the left and curved regions on the right, one colour per class."
+#| fig-width: 10
+#| fig-height: 4.2
+#| echo: false
+from matplotlib.colors import ListedColormap
+from sklearn.pipeline import make_pipeline
+
+names = list(CLASS_COLOURS)
+y4 = table["Class"].map({n: i for i, n in enumerate(names)}).values
+grid_x, grid_y = np.meshgrid(np.linspace(0, 0.45, 220), np.linspace(0, 0.6, 220))
+grid = np.c_[grid_x.ravel(), grid_y.ravel()]
+soft = ListedColormap([CLASS_COLOURS[n] for n in names])
+
+fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), sharey=True)
+for ax, kernel in zip(axes, ("linear", "rbf")):
+    model = make_pipeline(StandardScaler(), SVC(kernel=kernel, C=10)).fit(table[["Red", "NIR"]].values, y4)
+    ax.imshow(model.predict(grid).reshape(grid_x.shape), origin="lower", extent=(0, 0.45, 0, 0.6),
+              aspect="auto", cmap=soft, alpha=0.28, interpolation="nearest")
+    for name in names:
+        sub = table[table["Class"] == name]
+        ax.scatter(sub["Red"], sub["NIR"], s=16, color=CLASS_COLOURS[name], edgecolor="white", lw=0.4)
+    ax.set_title(f"{kernel} kernel", loc="left", fontsize=11)
+    ax.set(xlabel="Red reflectance", xlim=(0, 0.45), ylim=(0, 0.6))
+axes[0].set_ylabel("NIR reflectance")
+plt.tight_layout(); plt.show()
+```
+
+In the right panel the boundaries bend around the groups, which a straight line cannot do. Two warnings: a very flexible kernel can **overfit** (see the bias-variance section), and the variables must be **standardised**, because the SVM relies on distances, like KNN.
+
+- **Strengths:** performs very well on many problems, works with moderate-sized datasets, handles non-linear boundaries.
+- **Weaknesses:** needs scaled variables, slow on very large datasets, less interpretable, and sensitive to the choice of kernel and parameters.
+- **Main hyperparameters:** `C` (penalty on errors), `kernel`, `gamma`, `class_weight`.
+
+### Decision trees and Random Forest
+
+A **decision tree** builds a series of rules that split the space of the variables and assigns a class to each region. It is intuitive and easy to read. Here is a tree limited to two levels, trained on our points:
+
+```{python}
+#| label: fig-tree
+#| fig-cap: "A decision tree of depth 2. At each node the data are split by a threshold on one variable."
+#| fig-alt: "A small decision tree whose first split uses the Blue band and whose second splits use NIR and SWIR1, ending in four coloured leaves labelled with classes."
+#| fig-width: 10
+#| fig-height: 4.2
+#| code-fold: true
+#| code-summary: "Show the code of this figure"
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+tree = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X, y)
+fig, ax = plt.subplots(figsize=(10, 4.2))
+boxes = plot_tree(tree, feature_names=list(X.columns), class_names=list(tree.classes_), filled=True,
+                  rounded=True, impurity=False, fontsize=9, ax=ax)
+for box in boxes:                                   # colour each node by its majority class
+    if "class = " in box.get_text():
+        box.get_bbox_patch().set(facecolor=CLASS_COLOURS[box.get_text().split("class = ")[-1]], alpha=0.55)
+plt.show()
+```
+
+A tree is easy to understand but tends to **overfit**: given enough depth it memorises the training examples instead of learning general rules.
+
+**Random Forest** (RF) fixes this by combining **many trees** instead of one. Each tree is trained on a random resample of the observations (*bootstrap*), and at each split it only considers a random subset of the variables. This makes the trees different from one another, so they do not all make the same mistakes. For a classification, each tree **votes** and the majority class wins.
+
+| Tree | Predicted class |
+|---|---|
+| 1 | Vegetation |
+| 2 | Vegetation |
+| 3 | Water |
+| 4 | Vegetation |
+| 5 | Built-up |
+
+Here "Vegetation" gets three votes out of five and is the final prediction. Mistakes of some trees are compensated by the others. RF is popular for land cover classification, can use many variables at once (bands, indices, terrain), needs little pre-processing, and tells you which variables matter most.
+
+- **Strengths:** accurate in many contexts, robust to noise, handles non-linear relations, gives variable importance.
+- **Weaknesses:** less interpretable than a single tree, heavier to compute and store, importances can be biased in some cases.
+- **Main hyperparameters:** `n_estimators` (number of trees), `max_depth`, `max_features`, `min_samples_split`, `min_samples_leaf`, `bootstrap`, `class_weight`.
+
+### Gradient boosting and XGBoost
+
+**Gradient boosting** also combines decision trees, but **sequentially**. It starts from a simple prediction, measures the errors, and trains a new tree to correct them. Each new tree adds its contribution to the previous model, and the process repeats many times. **XGBoost** (Extreme Gradient Boosting) is a popular, fast implementation that adds regularisation to limit complexity.
+
+- **Strengths:** excellent predictive performance on tabular data, captures complex interactions, regularisation limits overfitting.
+- **Weaknesses:** more settings to tune, risk of overfitting with poor hyperparameters, less intuitive.
+- **Main hyperparameters:** `n_estimators`, `learning_rate`, `max_depth`, `subsample`, `colsample_bytree`, `reg_alpha`, `reg_lambda`.
+
+### A first comparison
+
+All these models are used the same way, so we can compare them on our data with 5-fold cross-validation. KNN and SVM get standardised variables. We use scikit-learn's own gradient boosting, which works like XGBoost.
+
+```{python}
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.svm import SVC
+from sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+
+models = {
+    "KNN (k = 5)": make_pipeline(StandardScaler(), KNeighborsClassifier(5)),
+    "SVM (RBF kernel)": make_pipeline(StandardScaler(), SVC()),
+    "Decision tree": DecisionTreeClassifier(random_state=0),
+    "Random Forest": RandomForestClassifier(300, random_state=0),
+    "Gradient boosting": HistGradientBoostingClassifier(random_state=0),
+}
+cv = StratifiedKFold(5, shuffle=True, random_state=0)
+rows = []
+for name, model in models.items():
+    scores = cross_val_score(model, X, y, cv=cv)
+    rows.append({"Model": name, "Mean accuracy": scores.mean().round(3), "Std. dev.": scores.std().round(3)})
+pd.DataFrame(rows)
+```
+
+::: {.callout-warning title="Read these numbers with care"}
+The differences between models are small compared with the spread between folds, so on this dataset no model is clearly better than the others. The training points were also placed by hand in clusters, and neighbouring points look alike, which makes random cross-validation optimistic. For a serious accuracy assessment, collect an independent validation sample spread across the study area.
+:::
+
+### Variable importance
+
+Several algorithms (decision trees, Random Forest, XGBoost) can estimate which variables contribute most to the predictions. In remote sensing this shows which bands or indices separate the classes best, for instance whether the NDVI, MNDWI, NDBI or NDMI are decisive. Importances must be interpreted with caution: they do not measure a causal effect. We compute them in the next chapter.
+
+::: {.course-nav}
+[[Previous]{.dir}[Chapter 3: Spectral indices]{.ttl}](03-spectral-indices.qmd){.prev}
+[[Next]{.dir}[Chapter 5: Land cover mapping with Random Forest]{.ttl}](05-classification.qmd){.next}
+:::

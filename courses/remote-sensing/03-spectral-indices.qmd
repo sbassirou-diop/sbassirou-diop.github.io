@@ -1,0 +1,551 @@
+---
+pagetitle: "Spectral indices | Remote sensing course"
+description: "Read the spectral signature of surfaces and compute vegetation, water, built-up and soil indices with Python."
+---
+
+::: {.course-top}
+[Remote sensing course · Chapter 3 of 5]{.kicker}
+
+# Spectral indices
+
+::: {.lead-in}
+Turn six bands of reflectance into maps of vegetation, water, built-up areas and bare soil, then extract surfaces with simple thresholds.
+:::
+:::
+
+## The electromagnetic spectrum
+
+Electromagnetic radiation travels as waves characterised by their **wavelength** (λ). The human eye sees only a thin slice of the spectrum, the **visible**, from about 400 to 700 nm. Satellite sensors use a much wider range.
+
+A **spectral band** is an interval of wavelengths recorded by a sensor, which measures the reflectance of the ground in several of them:
+
+- **Visible** (blue, green, red): the colours our eyes perceive.
+- **Near infrared** (NIR): especially useful for vegetation and its health.
+- **Shortwave infrared** (SWIR): sensitive to the moisture of soils and plants, and helps tell water, clouds and some minerals apart.
+
+```{python}
+#| label: fig-spectrum
+#| fig-cap: "The six reflectance bands of Landsat 8 over the part of the spectrum that reflects sunlight."
+#| fig-alt: "A horizontal wavelength axis from 0.4 to 2.5 micrometres with six coloured boxes marking the Blue, Green, Red, NIR, SWIR1 and SWIR2 bands of Landsat 8."
+#| code-fold: true
+#| code-summary: "Show the code of this figure"
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
+
+OCEAN, RIVER, LATERITE, MUTE, LINE = "#0f2a43", "#0a5f93", "#a8431f", "#51636f", "#d5dde3"
+plt.rcParams.update({"font.size": 11, "axes.spines.top": False, "axes.spines.right": False,
+                     "axes.edgecolor": OCEAN, "text.color": OCEAN, "axes.labelcolor": OCEAN})
+
+BANDS_L8 = {  # band: (lower, upper) wavelength in micrometres
+    "Blue": (0.452, 0.512), "Green": (0.533, 0.590), "Red": (0.636, 0.673),
+    "NIR": (0.851, 0.879), "SWIR1": (1.566, 1.651), "SWIR2": (2.107, 2.294),
+}
+COLOURS = {"Blue": "#2f6fdd", "Green": "#3aa35a", "Red": "#d33a2f", "NIR": "#7a1f1f", "SWIR1": "#8a6d3b", "SWIR2": "#5b4a2a"}
+
+fig, ax = plt.subplots(figsize=(10, 2.6))
+wl = np.linspace(0.38, 0.75, 200)
+ax.imshow(np.linspace(0, 1, 200)[None, :], extent=(0.38, 0.75, 0, 0.35), aspect="auto", cmap="nipy_spectral", alpha=0.0)
+ax.axvspan(0.38, 0.75, color="#f0f4f7")
+ax.text(0.565, 1.55, "Visible", ha="center", color=MUTE)
+for name, (lo, hi) in BANDS_L8.items():
+    ax.add_patch(Rectangle((lo, 0), hi - lo, 1, color=COLOURS[name]))
+    ax.text((lo + hi) / 2, 1.08 + (0.28 if name in ("Green",) else 0), name, ha="center", fontsize=9.5)
+ax.set(xlim=(0.38, 2.4), ylim=(0, 1.8), yticks=[], xlabel="Wavelength (µm)")
+ax.spines["left"].set_visible(False)
+plt.tight_layout()
+plt.show()
+```
+
+## Reflectance and spectral signatures
+
+**Reflectance** is the ratio between the energy reflected by a surface and the energy it receives. A perfectly white surface has a reflectance of 1 (100 %) and a perfectly black one has 0. Each kind of surface has a characteristic **spectral signature**: its reflectance as a function of wavelength. Spectral indices exploit these signatures:
+
+- **Healthy vegetation** absorbs much of the red light to power photosynthesis, and reflects a large share of the near infrared.
+- **Water** absorbs most of the incoming energy, and reflects very little, especially in the near and shortwave infrared.
+- **Bare soil** usually reflects more as the wavelength increases.
+- **Built-up surfaces** (concrete, roofs) reflect more in the SWIR than in the NIR, the opposite of vegetation.
+
+To see this on real data, we read the 2025 composite and, at each of the 236 training points used in chapter 5, extract the six reflectances. The points are labelled water, vegetation, built-up or bare soil.
+
+```{python}
+import rioxarray as rxr
+import geopandas as gpd
+import pandas as pd
+
+da = rxr.open_rasterio("data/images_landsat/L08_2025.tif", masked=True)
+da = da.assign_coords(band=list(da.attrs["long_name"]))     # name the bands
+da = da.clip(min=0, max=1)                                     # see the box below
+print(dict(da.sizes), "|", da.rio.crs, "| pixel:", da.rio.resolution())
+
+points = gpd.read_file("data/training/training_points_2025.gpkg")
+NAMES = {1: "Water", 2: "Vegetation", 3: "Built-up", 4: "Bare soil"}
+points["class"] = points["class_id"].map(NAMES)
+
+values = da.sel(x=points.geometry.x.to_xarray(), y=points.geometry.y.to_xarray(), method="nearest")
+signatures = pd.DataFrame(values.values.T, columns=da.band.values)
+signatures["class"] = points["class"].values
+signatures.groupby("class").mean().round(3)
+```
+
+::: {.callout-note title="Why clip the reflectance?"}
+Atmospheric correction can produce tiny negative reflectances (here in about 0.3 % of the pixels). Ratios computed with values close to or below zero can fall far outside the expected range. Clipping reflectance to the physical range from 0 to 1 prevents this.
+:::
+
+```{python}
+#| label: fig-signatures
+#| fig-cap: "Mean spectral signature of each class, with the spread (one standard deviation) between training points."
+#| fig-alt: "Four curves of reflectance against wavelength. Water is low everywhere, vegetation peaks in the near infrared, bare soil and built-up surfaces rise towards the shortwave infrared."
+#| fig-width: 6.4
+#| fig-height: 3.6
+centres = {"Blue": 0.48, "Green": 0.56, "Red": 0.655, "NIR": 0.865, "SWIR1": 1.61, "SWIR2": 2.2}
+palette = {"Water": "#75b5dc", "Vegetation": "#2b5b40", "Built-up": "#d06b66", "Bare soil": "#c9a46e"}
+
+fig, ax = plt.subplots(figsize=(6.4, 3.6))
+for name, colour in palette.items():
+    sub = signatures[signatures["class"] == name][list(centres)]
+    m, s = sub.mean(), sub.std()
+    ax.plot(list(centres.values()), m, marker="o", color=colour, lw=2.4, label=name)
+    ax.fill_between(list(centres.values()), m - s, m + s, color=colour, alpha=0.15, lw=0)
+ax.set(xlabel="Wavelength (µm)", ylabel="Surface reflectance", xlim=(0.4, 2.3), ylim=(0, None))
+ax.set_xticks(list(centres.values()), list(centres.keys()), rotation=40, ha="right")
+ax.legend(frameon=False)
+plt.tight_layout()
+plt.show()
+```
+
+## Colour composites
+
+A screen displays three channels: red, green and blue. We can assign **any** three bands to them. Putting the actual red, green and blue bands gives a true-colour image. Other combinations reveal what the eye cannot see.
+
+```{python}
+#| label: fig-composites
+#| fig-cap: "The 2025 composite in true colour, false colour (vegetation in red) and SWIR composition."
+#| fig-alt: "Three versions of the same satellite scene of Saint-Louis: natural colours, false colours with vegetation in bright red, and a SWIR composition."
+#| fig-width: 11
+#| fig-height: 3.6
+def show(ax, bands, title, vmax=0.3):
+    img = da.sel(band=bands).transpose("y", "x", "band").values / vmax
+    ax.imshow(np.clip(np.nan_to_num(img, nan=1), 0, 1) ** (1 / 1.2))
+    ax.set_title(title, loc="left", fontsize=11)
+    ax.axis("off")
+
+fig, axes = plt.subplots(1, 3, figsize=(11, 3.6))
+show(axes[0], ["Red", "Green", "Blue"], "True colour (R, G, B)")
+show(axes[1], ["NIR", "Red", "Green"], "False colour (NIR, R, G)")
+show(axes[2], ["SWIR2", "NIR", "Red"], "SWIR (SWIR2, NIR, R)", vmax=0.4)
+plt.tight_layout()
+plt.show()
+```
+
+## What is a spectral index?
+
+A **spectral index** (or radiometric index) is a mathematical combination of bands. It reduces the data to a single indicator that highlights one kind of surface (vegetation, water, soil, built-up areas) while attenuating the others. Most indices are **normalised differences**:
+
+$$
+\text{Index} = \frac{A - B}{A + B}
+$$
+
+When both reflectances are positive, the result lies between **−1 and +1**, which makes it comparable across images, dates and sensors:
+
+- close to **+1**: the surface responds strongly in band A,
+- close to **−1**: the surface responds strongly in band B,
+- close to **0**: the two bands are similar.
+
+Below, NIR, Red, Green, Blue, SWIR1 and SWIR2 stand for the reflectance in the corresponding band.
+
+### Vegetation indices
+
+Green vegetation absorbs red light and strongly reflects the near infrared. This Red/NIR contrast is the basis of all vegetation indices.
+
+**NDVI** (Normalized Difference Vegetation Index, Rouse et al., 1974) is the most widely used index in the world. It measures the density and vigour of green vegetation.
+
+$$
+\text{NDVI} = \frac{\text{NIR} - \text{Red}}{\text{NIR} + \text{Red}}
+$$
+
+| NDVI | Usual interpretation |
+|---|---|
+| below 0 | Water, clouds, snow |
+| 0 to 0.1 | Bare soil, rock, sand |
+| 0.1 to 0.3 | Sparse vegetation, dry grassland |
+| 0.3 to 0.6 | Moderate vegetation, crops |
+| above 0.6 | Dense forest, very vigorous vegetation |
+
+These ranges are indicative. They depend on the season, the soil and the region: in the semi-arid Sahel, an NDVI of 0.3 already means a dense cover.
+
+**EVI** (Enhanced Vegetation Index, Huete et al., 2002) resembles NDVI but corrects for some atmospheric effects and for the soil background. It is more sensitive than NDVI in dense vegetation, where NDVI saturates (around 0.8 to 0.9), for example in tropical forests or when aerosols are abundant.
+
+$$
+\text{EVI} = 2.5 \times \frac{\text{NIR} - \text{Red}}{\text{NIR} + 6\,\text{Red} - 7.5\,\text{Blue} + 1}
+$$
+
+**SAVI** (Soil Adjusted Vegetation Index, Huete, 1988) corrects the influence of the soil under sparse vegetation, which makes it useful in semi-arid areas. The factor *L* is 0.5 for an intermediate cover.
+
+$$
+\text{SAVI} = \frac{\text{NIR} - \text{Red}}{\text{NIR} + \text{Red} + L} \times (1 + L)
+$$
+
+### Water indices
+
+Water absorbs the NIR and SWIR strongly and reflects green light better than those.
+
+**NDWI** (McFeeters, 1996) highlights open water such as lakes, rivers and flooded areas:
+
+$$
+\text{NDWI} = \frac{\text{Green} - \text{NIR}}{\text{Green} + \text{NIR}}
+$$
+
+Values above 0 usually indicate open water; vegetation, soil and built-up areas are negative.
+
+**MNDWI** (Modified NDWI, Xu, 2006) replaces the NIR by the SWIR1. Built-up surfaces reflect more in the NIR than in the SWIR, so this reduces the confusion between water and buildings.
+
+$$
+\text{MNDWI} = \frac{\text{Green} - \text{SWIR1}}{\text{Green} + \text{SWIR1}}
+$$
+
+### Built-up indices
+
+Impervious surfaces (concrete, asphalt, roofs) reflect more in the SWIR than in the NIR, which is the opposite of vegetation.
+
+**NDBI** (Normalized Difference Built-up Index, Zha et al., 2003) maps urban areas. Positive values often indicate built-up areas or bare soil.
+
+$$
+\text{NDBI} = \frac{\text{SWIR1} - \text{NIR}}{\text{SWIR1} + \text{NIR}}
+$$
+
+::: {.callout-warning title="NDBI confuses built-up areas and bare soil"}
+In a dry region, sand and bare soil also give positive NDBI. The index works better when combined with vegetation or water information, as in the BUI below.
+:::
+
+**UI** (Urban Index, Kawamura et al., 1996) is similar but uses the SWIR2:
+
+$$
+\text{UI} = \frac{\text{SWIR2} - \text{NIR}}{\text{SWIR2} + \text{NIR}}
+$$
+
+**BUI** (Built-Up Index, He et al., 2010) combines the two to isolate built-up land: $\text{BUI} = \text{NDBI} - \text{NDVI}$.
+
+### Bare soil index
+
+**BSI** (Bare Soil Index, Rikimaru et al., 2002) separates bare soil and sparsely vegetated surfaces from vegetation and water, by contrasting SWIR1 and Red with NIR and Blue. In the Spyndex catalogue it is named `BI`.
+
+$$
+\text{BSI} = \frac{(\text{SWIR1} + \text{Red}) - (\text{NIR} + \text{Blue})}{(\text{SWIR1} + \text{Red}) + (\text{NIR} + \text{Blue})}
+$$
+
+### Moisture index
+
+**NDMI** (Normalized Difference Moisture Index, also called **LSWI**, Land Surface Water Index, Xiao et al., 2002) is sensitive to the liquid water content of vegetation and soil, since water absorbs strongly in the SWIR. It is used for drought monitoring and water stress detection.
+
+$$
+\text{NDMI} = \frac{\text{NIR} - \text{SWIR1}}{\text{NIR} + \text{SWIR1}}
+$$
+
+It is **not** an open water index: open water has a low NIR, so its NDMI is negative.
+
+### Which index for which goal?
+
+| Goal | Index | Formula |
+|---|---|---|
+| Vegetation density | NDVI | (NIR − Red) / (NIR + Red) |
+| Sparse vegetation, semi-arid | SAVI | NDVI corrected by *L* |
+| Dense forest | EVI | three-band formula |
+| Open water | NDWI | (Green − NIR) / (Green + NIR) |
+| Water, with less built-up confusion | MNDWI | (Green − SWIR1) / (Green + SWIR1) |
+| Built-up areas | NDBI | (SWIR1 − NIR) / (SWIR1 + NIR) |
+| Built-up vs vegetation | BUI | NDBI − NDVI |
+| Bare soil | BSI | four-band formula |
+| Moisture of vegetation | NDMI | (NIR − SWIR1) / (NIR + SWIR1) |
+
+## Compute indices with Python
+
+### Spyndex
+
+**Spyndex** is a Python library that computes spectral indices. It provides the whole [Awesome Spectral Indices](https://github.com/awesome-spectral-indices/awesome-spectral-indices) catalogue, a standardised list of indices with their formulas, bands and references, so that you do not have to code each formula by hand.
+
+```{python}
+import spyndex
+
+print("Indices available:", len(spyndex.indices))
+ndvi_info = spyndex.indices["NDVI"]
+print(ndvi_info.long_name)
+print("Formula:", ndvi_info.formula)
+print("Reference:", ndvi_info.reference)
+```
+
+Some indices need constants. The default values are in `spyndex.constants`, and the standard band names in `spyndex.bands`:
+
+```{python}
+print(spyndex.constants["L"])
+print(spyndex.bands["B"])
+```
+
+### Compute several indices at once
+
+`spyndex.computeIndex()` takes the index to compute (one or several) and a dictionary of parameters that links the **symbolic band names** used in the formulas to your data. Here `N` is the NIR, `R` the red, `G` the green, `B` the blue, `S1` and `S2` the two SWIR bands.
+
+```{python}
+bands = {
+    "N": da.sel(band="NIR"), "R": da.sel(band="Red"), "G": da.sel(band="Green"),
+    "B": da.sel(band="Blue"), "S1": da.sel(band="SWIR1"), "S2": da.sel(band="SWIR2"),
+    "L": 0.5,
+}
+names = ["NDVI", "SAVI", "MNDWI", "NDBI", "UI", "NDMI", "BI"]
+indices = {name: spyndex.computeIndex(name, params=bands) for name in names}
+
+pd.DataFrame({n: [float(i.min()), float(i.mean()), float(i.max())] for n, i in indices.items()},
+             index=["min", "mean", "max"]).round(2)
+```
+
+```{python}
+#| label: fig-indices
+#| fig-cap: "False-colour composite and seven spectral indices of the 2025 composite. Green means high values and red low values."
+#| fig-alt: "Eight small maps: a false-colour image and the NDVI, SAVI, MNDWI, NDBI, UI, NDMI and BI indices."
+#| fig-width: 11.5
+#| fig-height: 5.6
+fig, axes = plt.subplots(2, 4, figsize=(11.5, 5.6))
+show(axes[0, 0], ["NIR", "Red", "Green"], "False colour")
+for ax, name in zip(axes.ravel()[1:], names):
+    ax.imshow(indices[name].values, cmap="RdYlGn", vmin=-0.6, vmax=0.6)
+    ax.set_title(name, loc="left", fontsize=11)
+    ax.axis("off")
+plt.tight_layout()
+plt.show()
+```
+
+## Thresholds: extract vegetation and water
+
+**Thresholding** is the simplest way to classify an image. Each pixel is given a class according to its value in an index:
+
+```text
+if NDVI >= 0.3  ->  "dense vegetation"
+if NDVI <  0.1  ->  "non-vegetated"
+```
+
+It is a **rule-based** approach: it needs no training data, and is quick and easy to interpret. Its weakness is that the thresholds depend on the season, the soil and the region, and must be checked against what you see on the image.
+
+Here we will:
+
+1. Take the NDVI and MNDWI computed above.
+2. Classify vegetation by NDVI thresholds.
+3. Extract open water from the MNDWI.
+4. Map and quantify the results.
+
+### Look at the distributions first
+
+Before choosing thresholds, look at the **histogram** of the values. It tells you whether the range is as expected and where the peaks, which correspond to surface types, are.
+
+```{python}
+#| label: fig-hist
+#| fig-cap: "Distribution of the NDVI and MNDWI values, with the thresholds used below."
+#| fig-alt: "Two histograms. The NDVI histogram has a large peak near zero and a long tail towards 0.4, with dashed lines at 0.1, 0.2 and 0.3. The MNDWI histogram has a dashed line at zero."
+#| fig-width: 10
+#| fig-height: 3.6
+NDVI = indices["NDVI"].values
+MNDWI = indices["MNDWI"].values
+
+fig, (a, b) = plt.subplots(1, 2, figsize=(10, 3.6))
+a.hist(NDVI[~np.isnan(NDVI)], bins=100, color="#3aa35a", alpha=0.85)
+for t, ls in [(0.1, ":"), (0.2, "--"), (0.3, "-")]:
+    a.axvline(t, color=LATERITE, ls=ls, lw=2, label=f"threshold {t}")
+a.set(xlabel="NDVI", ylabel="Number of pixels", xlim=(-0.5, 0.8)); a.legend(frameon=False)
+b.hist(MNDWI[~np.isnan(MNDWI)], bins=100, color=RIVER, alpha=0.85)
+b.axvline(0, color=LATERITE, ls="--", lw=2, label="threshold 0")
+b.set(xlabel="MNDWI", xlim=(-0.8, 0.9)); b.legend(frameon=False)
+plt.tight_layout()
+plt.show()
+```
+
+```{python}
+for name, arr in [("NDVI", NDVI), ("MNDWI", MNDWI)]:
+    print(f"{name}: min {np.nanmin(arr):.2f}  max {np.nanmax(arr):.2f}  "
+          f"mean {np.nanmean(arr):.2f}  median {np.nanmedian(arr):.2f}")
+```
+
+### Vegetation classes from the NDVI
+
+We use three thresholds to define four classes. They are subjective values adapted to a semi-arid coastal area: adjust them to your own region.
+
+| NDVI | Class |
+|---|---|
+| below 0.1 | Non-vegetated (water, soil, built-up) |
+| 0.1 to 0.2 | Sparse vegetation |
+| 0.2 to 0.3 | Moderate vegetation |
+| 0.3 and above | Dense vegetation |
+
+Areas follow from the number of pixels and the pixel size. Because the image is in a metric projection (UTM), a pixel covers exactly 30 m × 30 m = 900 m².
+
+```{python}
+T_SPARSE, T_MODERATE, T_DENSE = 0.1, 0.2, 0.3        # adapt to your area
+
+valid = ~np.isnan(NDVI)
+ndvi_class = np.full(NDVI.shape, np.nan)
+ndvi_class[NDVI < T_SPARSE] = 0
+ndvi_class[(NDVI >= T_SPARSE) & (NDVI < T_MODERATE)] = 1
+ndvi_class[(NDVI >= T_MODERATE) & (NDVI < T_DENSE)] = 2
+ndvi_class[NDVI >= T_DENSE] = 3
+
+labels = ["Non-vegetated", "Sparse vegetation", "Moderate vegetation", "Dense vegetation"]
+pixel_km2 = abs(da.rio.resolution()[0] * da.rio.resolution()[1]) / 1e6
+
+table = pd.DataFrame({
+    "Class": labels,
+    "Pixels": [int(np.sum(ndvi_class == k)) for k in range(4)],
+})
+table["Area (km²)"] = (table["Pixels"] * pixel_km2).round(2)
+table["Share (%)"] = (100 * table["Pixels"] / valid.sum()).round(1)
+table
+```
+
+### Open water from the MNDWI
+
+The MNDWI is better than the NDWI in built-up or vegetated areas, because the SWIR1 attenuates the reflectance of buildings. The rule is:
+
+```text
+water = (MNDWI > 0)  AND  (NDVI < 0.1)
+```
+
+The second condition excludes vegetated wetlands, which can have a positive MNDWI without being open water.
+
+```{python}
+T_WATER = 0.0
+water = (MNDWI > T_WATER) & (NDVI < T_SPARSE)
+
+n_water = int(water.sum())
+print(f"Open water: {n_water:,} pixels = {n_water * pixel_km2:.1f} km² "
+      f"({100 * n_water / valid.sum():.1f} % of the study area)")
+```
+
+### Map the results
+
+```{python}
+#| label: fig-thresholds
+#| fig-cap: "Vegetation classes from NDVI thresholds (left) and open water from MNDWI (right)."
+#| fig-alt: "Left, a map of four vegetation classes from beige to dark green. Right, a map with open water in blue and all other surfaces in light grey."
+#| fig-width: 11
+#| fig-height: 3.9
+import matplotlib.colors as mcolors
+from matplotlib.patches import Patch
+
+veg_colours = ["#d9c284", "#a8d08d", "#4caf50", "#1b5e20"]
+fig, (a, b) = plt.subplots(1, 2, figsize=(11, 3.9))
+
+a.imshow(ndvi_class, cmap=mcolors.ListedColormap(veg_colours),
+         norm=mcolors.BoundaryNorm([-0.5, 0.5, 1.5, 2.5, 3.5], 4), interpolation="nearest")
+a.legend(handles=[Patch(facecolor=c, label=l) for c, l in zip(veg_colours, labels)],
+         loc="lower left", fontsize=8, framealpha=0.95)
+a.set_title("Vegetation (NDVI thresholds)", loc="left", fontsize=11)
+
+b.imshow(water, cmap=mcolors.ListedColormap(["#f0f0eb", "#2166ac"]), interpolation="nearest")
+b.legend(handles=[Patch(facecolor="#f0f0eb", edgecolor="#bbb", label="Other surfaces"),
+                  Patch(facecolor="#2166ac", label="Open water")], loc="lower left", fontsize=8, framealpha=0.95)
+b.set_title("Open water (MNDWI > 0 and NDVI < 0.1)", loc="left", fontsize=11)
+for ax in (a, b):
+    ax.axis("off")
+plt.tight_layout()
+plt.show()
+```
+
+### Save the results
+
+To use the results in QGIS or in later analyses, save them as georeferenced GeoTIFFs. The indices carry the same grid as the image, so we only need to write the coordinate system.
+
+```{python}
+from pathlib import Path
+
+out_dir = Path("results/indices_2025")
+out_dir.mkdir(parents=True, exist_ok=True)
+
+for name, index in indices.items():
+    index = index.copy()
+    index.attrs = {}                       # drop the band names inherited from the image
+    index.rio.write_crs(da.rio.crs).rio.to_raster(out_dir / f"{name}.tif")
+
+# Class maps as 8-bit integers; 255 marks missing data
+import xarray as xr
+def to_raster(array, path):
+    out = xr.DataArray(np.nan_to_num(array, nan=255).astype("uint8"), coords=indices["NDVI"].coords,
+                       dims=indices["NDVI"].dims)
+    out.rio.write_crs(da.rio.crs).rio.write_nodata(255).rio.to_raster(path)
+
+to_raster(ndvi_class, out_dir / "ndvi_classes.tif")
+to_raster(water.astype(float), out_dir / "open_water.tif")
+print(sorted(p.name for p in out_dir.iterdir()))
+```
+
+## Exercises
+
+::: {.callout-important title="Your turn"}
+**Exercise 1 · NDVI of 1985.** Load `L05_1985.tif`, name the bands, compute the NDVI and display the map, the histogram and the mean value.
+
+**Exercise 2 · Water in 1985 and 2025.** Detect open water in both years (MNDWI > 0 and NDVI < 0.1), compute the surface in km² for each, and comment on the difference.
+
+**Exercise 3 · Built-up areas in 2025.** Use the NDBI together with the NDVI to estimate the built-up areas (for example NDBI > 0 and NDVI < 0.2). Display the map and compute the share of the study area it covers. Which other surface could be mistaken for built-up land?
+:::
+
+::: {.callout-tip title="Solutions" collapse="true"}
+A function that loads an image and returns the indices avoids repeating code.
+
+```{python}
+def load(year_file):
+    image = rxr.open_rasterio(f"data/images_landsat/{year_file}.tif", masked=True)
+    image = image.assign_coords(band=list(image.attrs["long_name"])).clip(min=0, max=1)
+    p = {"N": image.sel(band="NIR"), "R": image.sel(band="Red"), "G": image.sel(band="Green"),
+         "B": image.sel(band="Blue"), "S1": image.sel(band="SWIR1"), "S2": image.sel(band="SWIR2")}
+    return {n: spyndex.computeIndex(n, params=p) for n in ["NDVI", "MNDWI", "NDBI"]}
+
+idx85, idx25 = load("L05_1985"), load("L08_2025")
+```
+
+**Exercise 1**
+
+```{python}
+#| fig-width: 9
+#| fig-height: 3.4
+ndvi85 = idx85["NDVI"]
+print(f"Mean NDVI in 1985: {float(ndvi85.mean()):.3f}")
+
+fig, (a, b) = plt.subplots(1, 2, figsize=(9, 3.4))
+shown = a.imshow(ndvi85.values, cmap="RdYlGn", vmin=-0.6, vmax=0.6); a.axis("off"); a.set_title("NDVI 1985", loc="left")
+fig.colorbar(shown, ax=a, shrink=0.8)
+b.hist(ndvi85.values[~np.isnan(ndvi85.values)], bins=80, color="#3aa35a"); b.set_xlabel("NDVI")
+plt.tight_layout(); plt.show()
+```
+
+**Exercise 2**
+
+```{python}
+def water_km2(idx):
+    mask = (idx["MNDWI"] > 0) & (idx["NDVI"] < 0.1)
+    return float(mask.sum()) * 900 / 1e6        # 30 m x 30 m = 900 m² per pixel
+
+print(f"Open water 1985: {water_km2(idx85):.1f} km²")
+print(f"Open water 2025: {water_km2(idx25):.1f} km²")
+```
+
+The two figures are close, which is expected for a study area dominated by the ocean, the river and its estuary. Differences of a few km² also reflect the tide and the season of the images, not only real change: a composite built from different dates mixes situations. Keep this limitation in mind before interpreting small changes.
+
+**Exercise 3**
+
+```{python}
+built = (idx25["NDBI"] > 0) & (idx25["NDVI"] < 0.2)
+share = 100 * float(built.sum()) / float(idx25["NDVI"].notnull().sum())
+print(f"Share of the area flagged as built-up: {share:.1f} %")
+```
+
+```{python}
+#| fig-width: 5.5
+#| fig-height: 3
+plt.figure(figsize=(5.5, 3))
+plt.imshow(built.values, cmap=mcolors.ListedColormap(["#f0f0eb", "#d06b66"]))
+plt.title("NDBI > 0 and NDVI < 0.2", loc="left", fontsize=11); plt.axis("off"); plt.show()
+```
+
+In a dry coastal area, **bare sand and soil** have the same spectral behaviour as roofs and pavements, so they are flagged as well. This is why a supervised classifier, which learns from labelled examples (chapter 5), usually does better.
+:::
+
+::: {.course-nav}
+[[Previous]{.dir}[Chapter 2: Landsat images with Google Earth Engine]{.ttl}](02-landsat-gee.qmd){.prev}
+[[Next]{.dir}[Chapter 4: Machine learning concepts]{.ttl}](04-ml-concepts.qmd){.next}
+:::

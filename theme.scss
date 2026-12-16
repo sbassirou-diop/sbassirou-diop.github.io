@@ -133,6 +133,52 @@ body footer.footer .nav-footer { padding-inline: var(--gutter); }
 body .navbar .navbar-brand { margin-left: 0; padding-left: 0; }
 main.content dl + p { margin-top: 1.25rem; }
 
+/* Remote sensing course */
+.kicker { display: block; font-size: .85rem; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: $laterite; margin-bottom: .75rem; }
+.course-hero { max-width: 48rem; }
+.course-hero h1 { font-size: clamp(2rem, 4.2vw, 3rem); margin: 0 0 1rem; }
+.course-hero .lead-in { font-size: 1.2rem; max-width: 42rem; }
+.course-hero .btn-cv { margin-top: 1.75rem; }
+.course-hero .btn-cv p, .btn-cv p { display: flex; flex-wrap: wrap; gap: .75rem; margin: 0; }
+.btn-cv a.alt, .btn-cv a[class~="alt"] { background: transparent; color: $river; box-shadow: inset 0 0 0 2px $river; }
+.btn-cv a.alt:hover { background: $river; color: #fff; }
+.course-top { max-width: 48rem; margin-bottom: 2rem; }
+.course-top h1 { margin: 0 0 1rem; }
+.hero-figure { margin: 2.5rem 0 0; }
+.hero-figure img { width: 100%; height: auto; border-radius: 6px; border: 1px solid $line; display: block; }
+.hero-figure figcaption, .hero-figure .figure-caption { color: $mute; font-size: .92rem; margin-top: .6rem; max-width: 52rem; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1.25rem 2rem; margin: 2rem 0 0; padding: 1.4rem 0; border-block: 1px solid $line; }
+.facts p { margin: 0; line-height: 1.45; }
+.facts strong { color: $mute; font-weight: 500; font-size: .9rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1.25rem; }
+.card { border: 1px solid $line; border-radius: 6px; padding: 1.25rem 1.4rem 1.1rem; background: #fff; }
+.card h3 { font-size: 1.05rem; margin: 0 0 .5rem; color: $laterite; }
+.card p { margin: 0; font-size: .96rem; line-height: 1.55; }
+.chapters { border-top: 1px solid $line; }
+.chapter { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: 0 1rem; padding: 1.5rem 0; border-bottom: 1px solid $line; align-items: start; }
+.chapter .num { font-size: 2.4rem; font-weight: 700; line-height: 1; color: $river; }
+.chapter h3 { font-size: 1.3rem; margin: 0 0 .35rem; }
+.chapter h3 a { color: $ocean; }
+.chapter h3 a:hover { color: $river; }
+.chapter p { margin: 0 0 .5rem; max-width: 42rem; }
+.chapter .tags { color: $mute; font-size: .88rem; }
+.course-nav { display: flex; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid $line; }
+.course-nav p { display: contents; }
+.course-nav a { display: block; max-width: 24rem; text-decoration: none; }
+.course-nav a.next { margin-left: auto; text-align: right; }
+.course-nav .dir { display: block; font-size: .82rem; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: $mute; }
+.course-nav .ttl { display: block; font-weight: 650; color: $river; margin-top: .15rem; }
+.course-nav a.prev .dir::before { content: "← "; }
+.course-nav a.next .dir::after { content: " →"; }
+.course-nav a:hover .ttl { text-decoration: underline; }
+body .callout { border-radius: 6px; border-left-width: .3rem; }
+main.content .quarto-figure, main.content figure { margin: 1.5rem 0; }
+main.content figcaption, main.content .figure-caption { color: $mute; font-size: .92rem; }
+main.content pre.sourceCode, main.content div.sourceCode { border-radius: 6px; }
+main.content div.cell-output-display img { max-width: 100%; height: auto; }
+main.content table { font-size: .95rem; }
+@media (max-width: 767px) { .chapter { grid-template-columns: 2.5rem minmax(0, 1fr); } .chapter .num { font-size: 1.8rem; } }
+
 /* Blog */
 .quarto-listing { max-width: 54rem; margin-top: 1.5rem; }
 body div.quarto-post { border-top: 1px solid $line; border-bottom: 0; padding: 1.75rem 0; margin: 0; display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: .25rem 2rem; }

@@ -5,6 +5,7 @@ project:
     - "*.qmd"
   resources:
     - assets/fonts/*.woff2
+    - courses/remote-sensing/rs-course-data.zip
 
 website:
   title: "S. Bassirou Diop"

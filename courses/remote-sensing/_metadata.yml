@@ -1,0 +1,15 @@
+# Settings shared by every page of the remote sensing course
+lang: en
+page-layout: full
+title-block-banner: false
+jupyter: td_l3_geo
+execute:
+  freeze: auto
+  warning: false
+format:
+  html:
+    code-copy: true
+    code-overflow: wrap
+    fig-align: left
+    fig-dpi: 150
+    df-print: paged

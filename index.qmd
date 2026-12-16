@@ -75,3 +75,7 @@ Flood quantiles for 1,205 near-natural ungauged catchments. Click a catchment on
 :::
 :::
 :::
+
+::: {.course-nav}
+[[Next]{.dir}[Publications]{.ttl}](publications.qmd){.next}
+:::
