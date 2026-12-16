@@ -19,7 +19,7 @@ Five hands-on chapters, from your first lines of Python to a land cover map of S
 :::
 
 ::: {.hero-authors}
-**S. Bassirou Diop** ([ORCID](https://orcid.org/0009-0002-8743-3660){.orcid-icon aria-label="ORCID"})
+**S. Bassirou Diop** ([ORCID](https://orcid.org/0009-0002-8743-3660){.orcid-icon aria-label="ORCID"}), postdoctoral researcher at IMT Mines Alès
 :::
 :::
 
