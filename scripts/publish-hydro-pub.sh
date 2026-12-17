@@ -19,6 +19,10 @@ cp -r "$ROOT"/_freeze/courses/hydro-modelling/../../site_libs "$BUILD/_freeze/" 
 
 # stand-alone site: no link back to the main site (drop the "Next: Courses & Guides" card of the last chapter)
 sed -i '/\.\.\/\.\.\/courses\.qmd/d' "$BUILD"/0*.qmd "$BUILD"/index.qmd
+# Quarto Pub rejects the data zip (413 Payload Too Large): the download buttons point to the copy pushed on GitHub
+ZIP_URL="https://raw.githubusercontent.com/sbassirou-diop/sbassirou-diop.github.io/main/courses/hydro-modelling/hydro-course-data.zip"
+sed -i "s#(hydro-course-data.zip)#($ZIP_URL)#g" "$BUILD"/0*.qmd "$BUILD"/index.qmd
+rm "$BUILD"/hydro-course-data.zip
 
 cat > "$BUILD/_quarto.yml" <<'YML'
 project:
@@ -28,7 +32,6 @@ project:
     - "*.qmd"
   resources:
     - assets/fonts/*.woff2
-    - hydro-course-data.zip
 website:
   title: "Hydro-climatic modelling workflow: a practical guide"
   page-footer:
@@ -52,7 +55,10 @@ cd "$BUILD" && quarto render
 sed -i 's#url("/assets/fonts/#url("../../assets/fonts/#g' _site/site_libs/bootstrap/bootstrap*.min.css
 [ "${1:-}" = "--no-publish" ] && exit 0
 if [ -f _publish.yml ]; then
-  quarto publish quarto-pub --no-prompt --no-browser
+  # quarto can exit with 0 after a failed upload, so check its output
+  out="$(quarto publish quarto-pub --no-prompt --no-browser 2>&1)" || { echo "$out"; exit 1; }
+  echo "$out"
+  grep -q "Published site" <<<"$out" || { echo "Publishing failed, see the message above." >&2; exit 1; }
 else
   # first time only: interactive, asks for the account and the address (slug) of the new site
   quarto publish quarto-pub
