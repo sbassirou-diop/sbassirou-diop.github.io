@@ -49,3 +49,4 @@ format:
     include-after-body:
       - assets/side-nav.html
       - assets/request.html
+      - assets/artibot.html
