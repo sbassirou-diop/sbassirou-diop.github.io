@@ -21,31 +21,16 @@ As part of the [ADEME-funded PREV'IA research project](https://librairie.ademe.f
 
 ::: {.entry}
 ::: {.shot}
-![](assets/design-floods.webp){fig-alt="Map of ungauged catchments beside a chart of flood quantiles by return period"}
-:::
-::: {.body}
-## Interactive tool for design floods in ungauged West African catchments {#design-floods}
-
-[Postdoctoral researcher, IRD, April – July 2026]{.when}
-
-Developed within the [Water Cycle and Climate Change (CECC) project](https://www.projet-cecc.org/?page_id=3731&lang=en) (IRD/AFD), this tool provides instant access to design flood estimates for 1,205 near-natural, ungauged catchments in West Africa, delineated from HydroSHEDS. Click a catchment outlet or basin area on the map to retrieve its estimated flood quantiles.
-
-The estimates build on the regional flood frequency framework of [Diop et al. (2026)](https://doi.org/10.1007/s00477-026-03258-3) and support hydraulic infrastructure design and flood risk assessment in data-scarce regions. Tool design and hosting are credited to [Climat-Suds](https://www.ird.fr/climatsuds-simuler-les-impacts-du-changement-climatique-dans-les-pays-du-sud).
-
-::: {.go}
-[Open the tool and documentation (best on a laptop)](http://18.201.222.130/fr/trajectoires-hydroclimatiques/informations-hydroclimatiques/dimensionnement-crues-afrique-ouest)
-:::
-:::
-:::
-
-::: {.entry}
-::: {.shot}
 ![](assets/dashboard.webp){fig-alt="Dashboard showing 10-year flood quantiles on a map of West Africa"}
 :::
 ::: {.body}
 ## Interactive decision-support tool for flood management {#dashboard}
 
+[CECC project, IRD/AFD]{.when}
+
 A web application designed to bridge the gap between hydrological research and practical water management in West Africa. Built on an unprecedented database of 246 river basins, it lets researchers, engineers and decision-makers explore historical flood trends and fitted extreme value models (GEV and Gumbel), visualize Regional Envelope Curves for ungauged basins, and assess 21st-century flood projections under CMIP6 scenarios (SSP2-4.5 and SSP5-8.5).
+
+It also gives instant access to design flood estimates for 1,205 near-natural, ungauged catchments delineated from HydroSHEDS: click a catchment outlet or basin area on the map to retrieve its estimated flood quantiles. The estimates build on the regional flood frequency framework of [Diop et al. (2026)](https://doi.org/10.1007/s00477-026-03258-3) and support hydraulic infrastructure design and flood risk assessment in data-scarce regions. Developed within the [Water Cycle and Climate Change (CECC) project](https://www.projet-cecc.org/?page_id=3731&lang=en); hosting of the design flood module is credited to [Climat-Suds](https://www.ird.fr/climatsuds-simuler-les-impacts-du-changement-climatique-dans-les-pays-du-sud).
 
 ::: {.go}
 [Open the dashboard (best on a laptop)](https://sbassirou-diop-thesis-dashboard.share.connect.posit.cloud/)

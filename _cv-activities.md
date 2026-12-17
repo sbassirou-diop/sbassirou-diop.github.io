@@ -12,7 +12,7 @@ Master OA2C
 ## Interactive tools
 
 Dashboard
-: [Flood Frequency Analysis Dashboard for West Africa](https://sbassirou-diop-thesis-dashboard.share.connect.posit.cloud/), historical and future flood trends across 246 river basins
+: [Interactive decision-support tool for flood management in West Africa](https://sbassirou-diop-thesis-dashboard.share.connect.posit.cloud/) ([documentation](https://sbdiop.quarto.pub/ffa-westafrica-dashboard-about/)), historical and future flood trends across 246 river basins and design flood estimates for 1,205 ungauged catchments
 
 ## Research stays and visits
 

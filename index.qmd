@@ -44,7 +44,7 @@ Research and Education Centre for Environment and Risks (CREER), IMT Mines Alès
 
 [All publications](publications.qmd)
 
-## Tools you can use
+## Tool you can use
 
 ::: {.entry}
 ::: {.shot}
@@ -53,25 +53,10 @@ Research and Education Centre for Environment and Risks (CREER), IMT Mines Alès
 ::: {.body}
 ### Flood management dashboard
 
-Historical flood trends, extreme value models and future projections across 246 river basins in West Africa.
+Historical flood trends, extreme value models and future projections across 246 river basins in West Africa, plus design flood estimates for 1,205 ungauged catchments.
 
 ::: {.go}
 [Open the dashboard (best on a laptop)](https://sbassirou-diop-thesis-dashboard.share.connect.posit.cloud/)
-:::
-:::
-:::
-
-::: {.entry}
-::: {.shot}
-![](assets/design-floods.webp){fig-alt="Map of ungauged catchments beside a chart of flood quantiles by return period"}
-:::
-::: {.body}
-### Design floods in ungauged catchments
-
-Flood quantiles for 1,205 near-natural ungauged catchments. Click a catchment on the map to get its estimates.
-
-::: {.go}
-[Open the tool (best on a laptop)](http://18.201.222.130/fr/trajectoires-hydroclimatiques/informations-hydroclimatiques/dimensionnement-crues-afrique-ouest)
 :::
 :::
 :::
