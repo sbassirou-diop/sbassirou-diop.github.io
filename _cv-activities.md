@@ -4,9 +4,12 @@
 : Tramblay, Y., & Diop, S. B. [Hydro-Climatic Modelling Workflow: A Practical Guide](https://sbdiop.quarto.pub/hydro-climatic-modelling-workflow-a-practical-guide/)
 
 2026
+: Diop, S. B. [Remote Sensing and Land Cover Mapping with Python](https://sbassirou-diop.github.io/courses/remote-sensing/) (Bachelor level)
+
+2026
 : [Flood Frequency Analysis: Course Slides](https://sbassirou-diop.github.io/courses/ffa-oa2c/) (in French), Master OA2C (Univ. Gaston Berger, Saint-Louis, Senegal)
 
-2025
+2026
 : Tramblay, Y., & Diop, S. B. [Introduction to Extreme Value Analysis](https://sbdiop.quarto.pub/introduction-to-extreme-value-analysis/)
 
 ## Interactive tools
