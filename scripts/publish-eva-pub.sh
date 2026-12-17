@@ -16,8 +16,8 @@ mkdir -p "$BUILD/_freeze"
 for d in "$ROOT"/_freeze/courses/extreme-value/*/; do cp -r "$d" "$BUILD/_freeze/$(basename "$d")"; done
 cp -r "$ROOT"/_freeze/courses/extreme-value/../../site_libs "$BUILD/_freeze/" 2>/dev/null || true
 
-# links that leave the course go back to the main site
-sed -i 's#\.\./\.\./courses\.qmd#https://sbassirou-diop.github.io/courses.html#g' "$BUILD"/0*.qmd "$BUILD"/index.qmd
+# stand-alone site: no link back to the main site (drop the "Next: Courses & Guides" card of the last chapter)
+sed -i '/\.\.\/\.\.\/courses\.qmd/d' "$BUILD"/0*.qmd "$BUILD"/index.qmd
 
 cat > "$BUILD/_quarto.yml" <<'YML'
 project:
@@ -31,7 +31,6 @@ website:
   title: "Extreme value analysis: a practical tutorial"
   page-footer:
     left: "© 2026 S. Bassirou Diop and Y. Tramblay"
-    right: "[Main site](https://sbassirou-diop.github.io/courses.html)"
 lang: en
 format:
   html:
