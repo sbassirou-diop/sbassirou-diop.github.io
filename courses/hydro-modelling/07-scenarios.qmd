@@ -196,7 +196,7 @@ ggplot(monthly_data, aes(Month, MeanQ, fill = Scenario)) +
 
 ## Extreme value analysis
 
-To assess the impact of climate change on high flows, we performed an extreme value analysis using the Annual Maximum Flood (AMF) method. Annual peak discharge values were extracted for each hydrological year (September to August) and a Generalized Extreme Value (GEV) distribution was fitted using the Generalized Maximum Likelihood Estimation (GMLE) method. This approach allows us to estimate the magnitude of rare events, which are critical for infrastructure design and flood risk management.
+To assess the impact of climate change on high flows, we performed an extreme value analysis using the Annual Maximum Flood (AMF) method. Annual peak discharge values were extracted for each hydrological year (September to August) and a Generalized Extreme Value (GEV) distribution was fitted using the method of L-moments, which is well suited to short samples such as the 29 or so annual maxima available here. This approach allows us to estimate the magnitude of rare events, which are critical for infrastructure design and flood risk management.
 
 ```{r}
 #| echo: true
@@ -208,7 +208,7 @@ To assess the impact of climate change on high flows, we performed an extreme va
 #| fig-width: 9
 #| fig-height: 4.5
 #| label: fig-climate_sign_rl
-#| fig-cap: "Return levels of the annual maximum flow simulated by GR4J with bias-corrected CNRM data, for the historical period (1977-2005) and the end of the century (2070-2098) under RCP4.5 and RCP8.5. Lines: GEV distributions fitted by Generalized Maximum Likelihood (GMLE). Points: simulated annual maxima at their empirical return periods (Gringorten plotting position)."
+#| fig-cap: "Return levels of the annual maximum flow simulated by GR4J with bias-corrected CNRM data, for the historical period (1977-2005) and the end of the century (2070-2098) under RCP4.5 and RCP8.5. Lines: GEV distributions fitted with L-moments. Points: simulated annual maxima at their empirical return periods (Gringorten plotting position)."
 
 extract_amax = function(df, Q_col = "Qsim")
 {
@@ -232,14 +232,14 @@ amf = list(
   "RCP8.5"     = extract_amax(gr4jsim_rcp85_CNRM)
 )
 
-# fit a GEV distribution to each sample (GMLE)
-fits = lapply(amf, fevd, type = "GEV", method = "GMLE")
+# fit a GEV distribution to each sample (L-moments)
+fits = lapply(amf, fevd, type = "GEV", method = "Lmoments")
 
 # return level = quantile of non-exceedance probability 1 - 1/T
 periods = exp(seq(log(1.1), log(100), length.out = 200))
 
 rl_curves = bind_rows(lapply(scen, function(s) {
-  p = fits[[s]]$results$par
+  p = fits[[s]]$results  # location, scale, shape
   data.frame(
     Scenario = s, T = periods,
     Q = extRemes::qevd(1 - 1 / periods, loc = p[1], scale = p[2], shape = p[3], type = "GEV")
