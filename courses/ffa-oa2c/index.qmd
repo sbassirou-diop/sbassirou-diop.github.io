@@ -28,7 +28,7 @@ format:
     controls: true
     transition: fade
     transition-speed: fast
-    footer: "S. Bassirou Diop · ©"
+    footer: "S. Bassirou Diop · © 2026"
     link-external-newwindow: true
     code-line-numbers: false
     fig-format: png
