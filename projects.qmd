@@ -48,7 +48,7 @@ The estimates build on the regional flood frequency framework of [Diop et al. (2
 A web application designed to bridge the gap between hydrological research and practical water management in West Africa. Built on an unprecedented database of 246 river basins, it lets researchers, engineers and decision-makers explore historical flood trends and fitted extreme value models (GEV and Gumbel), visualize Regional Envelope Curves for ungauged basins, and assess 21st-century flood projections under CMIP6 scenarios (SSP2-4.5 and SSP5-8.5).
 
 ::: {.go}
-[Open the dashboard (best on a laptop)](https://sbdashboard.shinyapps.io/thesis-dashboard/)
+[Open the dashboard (best on a laptop)](https://sbassirou-diop-thesis-dashboard.share.connect.posit.cloud/)
 [Research and documentation](https://sbdiop.quarto.pub/ffa-westafrica-dashboard-about/)
 :::
 :::

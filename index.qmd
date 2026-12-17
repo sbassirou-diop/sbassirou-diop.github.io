@@ -56,7 +56,7 @@ Research and Education Centre for Environment and Risks (CREER), IMT Mines Alès
 Historical flood trends, extreme value models and future projections across 246 river basins in West Africa.
 
 ::: {.go}
-[Open the dashboard (best on a laptop)](https://sbdashboard.shinyapps.io/thesis-dashboard/)
+[Open the dashboard (best on a laptop)](https://sbassirou-diop-thesis-dashboard.share.connect.posit.cloud/)
 :::
 :::
 :::
