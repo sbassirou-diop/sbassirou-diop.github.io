@@ -45,7 +45,7 @@ Daily streamflow, 1958 to 2020
 :::
 ::: {}
 **Methods**\
-Block maxima, peaks over threshold
+Block maxima, POT
 :::
 :::
 
