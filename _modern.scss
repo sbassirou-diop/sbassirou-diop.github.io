@@ -74,6 +74,9 @@ main.content > section.level2 > h2::before {
 main.content .entry h2, main.content .entry h2.anchored { font-size: 1.35rem; font-weight: 750; letter-spacing: -.015em; }
 main.content .entry h2::before { display: none; }
 
+.entry .shot.duo { display: grid; gap: .8rem; }
+.entry .shot.duo p { margin: 0; }
+
 /* ---------- Buttons ---------- */
 .go a, .btn-cv a {
   display: inline-flex; align-items: center; gap: .45rem; padding: .5rem 1.05rem; border-radius: 999px;

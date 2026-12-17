@@ -3,11 +3,11 @@
 2026
 : Tramblay, Y., & Diop, S. B. [Hydro-Climatic Modelling Workflow: A Practical Guide](https://sbdiop.quarto.pub/hydro-climatic-modelling-workflow-a-practical-guide/)
 
+2026
+: [Flood Frequency Analysis: Course Slides](https://sbassirou-diop.github.io/courses/ffa-oa2c/) (in French), Master OA2C (Univ. Gaston Berger, Saint-Louis, Senegal)
+
 2025
 : Tramblay, Y., & Diop, S. B. [Introduction to Extreme Value Analysis](https://sbdiop.quarto.pub/introduction-to-extreme-value-analysis/)
-
-Master OA2C
-: [Flood Frequency Analysis: Course Slides](https://sbassirou-diop.github.io/courses/ffa-oa2c/) (in French), Gaston Berger University
 
 ## Interactive tools
 

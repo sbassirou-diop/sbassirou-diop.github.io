@@ -20,8 +20,10 @@ As part of the [ADEME-funded PREV'IA research project](https://librairie.ademe.f
 :::
 
 ::: {.entry}
-::: {.shot}
+::: {.shot .duo}
 ![](assets/dashboard.webp){fig-alt="Dashboard showing 10-year flood quantiles on a map of West Africa"}
+
+![](assets/design-floods.webp){fig-alt="Design flood module: map of ungauged catchments beside a chart of flood quantiles by return period"}
 :::
 ::: {.body}
 ## Interactive decision-support tool for flood management {#dashboard}
