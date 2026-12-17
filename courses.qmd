@@ -30,6 +30,25 @@ A practical tutorial introducing the statistical foundations and modelling of hy
 
 ::: {.entry}
 ::: {.shot}
+![](assets/ffa-slides.webp){fig-alt="Return level curves of four fitted distributions on the same annual maxima, diverging beyond the observed range (Bafing at Makana)"}
+:::
+::: {.body}
+## Flood Frequency Analysis: Course Slides
+
+[Master OA2C, UFR SAT, Gaston Berger University, Saint-Louis, Senegal]{.when}
+
+A slide-based course (in French) on flood frequency analysis, built around 40 years of daily streamflow of the Bafing at Makana, upper Senegal River basin (ROBIN database) and figures computed in [R](https://www.r-project.org/). It starts with the theory (probability, return period, extreme value theory, estimation, goodness of fit, uncertainty), then follows one record from sampling to the design flood: return periods, GEV and Gumbel distributions, L-moments and maximum likelihood, diagnostic plots and goodness-of-fit tests, confidence intervals, peaks over threshold and non-stationarity.
+
+Designed for students in the Master's in Ocean, Atmosphere, Climate, and Water Chemistry, it shows how the choice of distribution and estimation method carries through to the final design flood quantile.
+
+::: {.go}
+[Open the slides](courses/ffa-oa2c/index.qmd){target="_blank"}
+:::
+:::
+:::
+
+::: {.entry}
+::: {.shot}
 ![](assets/hydro-workflow.webp){fig-alt="Diagram of the water cycle, from precipitation to streamflow"}
 :::
 ::: {.body}
@@ -58,25 +77,6 @@ A five-chapter practical course that goes from the first lines of Python to a la
 
 ::: {.go}
 [Open the course](courses/remote-sensing/index.qmd){target="_blank"}
-:::
-:::
-:::
-
-::: {.entry}
-::: {.shot}
-![](assets/ffa-slides.webp){fig-alt="Return level curves of four fitted distributions on the same annual maxima, diverging beyond the observed range (Bafing at Makana)"}
-:::
-::: {.body}
-## Flood Frequency Analysis: Course Slides
-
-[Master OA2C, UFR SAT, Gaston Berger University, Saint-Louis, Senegal]{.when}
-
-A slide-based course (in French) on flood frequency analysis, built around 40 years of daily streamflow of the Bafing at Makana, upper Senegal River basin (ROBIN database) and figures computed in [R](https://www.r-project.org/). It starts with the theory (probability, return period, extreme value theory, estimation, goodness of fit, uncertainty), then follows one record from sampling to the design flood: return periods, GEV and Gumbel distributions, L-moments and maximum likelihood, diagnostic plots and goodness-of-fit tests, confidence intervals, peaks over threshold and non-stationarity.
-
-Designed for students in the Master's in Ocean, Atmosphere, Climate, and Water Chemistry, it shows how the choice of distribution and estimation method carries through to the final design flood quantile.
-
-::: {.go}
-[Open the slides](courses/ffa-oa2c/index.qmd){target="_blank"}
 :::
 :::
 :::
