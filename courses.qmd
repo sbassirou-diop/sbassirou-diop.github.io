@@ -29,23 +29,6 @@ A practical tutorial introducing the statistical foundations and modelling of hy
 
 ::: {.entry}
 ::: {.shot}
-![](assets/remote-sensing.webp){fig-alt="Land cover map of the Saint-Louis area in Senegal: water in blue, vegetation in green, built-up areas in red and bare soil in beige"}
-:::
-::: {.body}
-## Remote Sensing and Land Cover Mapping with Python
-
-[Bachelor level, 2026]{.when}
-
-A five-chapter practical course that goes from the first lines of Python to a land cover map. It covers Landsat imagery and cloud-free composites from Google Earth Engine, spectral indices, the principles of machine learning, and a supervised Random Forest classification of the Saint-Louis area in Senegal, with training data digitised in QGIS and the area of each class measured in a suitable projection.
-
-::: {.go}
-[Open the course](courses/remote-sensing/index.qmd)
-:::
-:::
-:::
-
-::: {.entry}
-::: {.shot}
 ![](assets/hydro-workflow.webp){fig-alt="Diagram of the water cycle, from precipitation to streamflow"}
 :::
 ::: {.body}
@@ -57,6 +40,23 @@ A step-by-step guide through a complete hydro-climatic modelling chain for extre
 
 ::: {.go}
 [Open the course](https://sbdiop.quarto.pub/hydro-climatic-modelling-workflow-a-practical-guide/)
+:::
+:::
+:::
+
+::: {.entry}
+::: {.shot}
+![](assets/remote-sensing.webp){fig-alt="Land cover map of the Saint-Louis area in Senegal: water in blue, vegetation in green, built-up areas in red and bare soil in beige"}
+:::
+::: {.body}
+## Remote Sensing and Land Cover Mapping with Python
+
+[Bachelor level, 2026]{.when}
+
+A five-chapter practical course that goes from the first lines of Python to a land cover map. It covers Landsat imagery and cloud-free composites from Google Earth Engine, spectral indices, the principles of machine learning, and a supervised Random Forest classification of the Saint-Louis area in Senegal, with training data digitised in QGIS and the area of each class measured in a suitable projection.
+
+::: {.go}
+[Open the course](courses/remote-sensing/index.qmd)
 :::
 :::
 :::
