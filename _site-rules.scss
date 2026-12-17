@@ -140,7 +140,8 @@ main.content dl + p { margin-top: 1.25rem; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1.25rem 2rem; margin: 1.5rem 0 0; padding: 1.4rem 0; border-block: 1px solid $line; }
 .facts p { margin: 0; line-height: 1.45; }
 .facts strong { color: $mute; font-weight: 500; font-size: .9rem; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1.25rem; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+@media (max-width: 40rem) { .cards { grid-template-columns: minmax(0, 1fr); } }
 .card { border: 1px solid $line; border-radius: 6px; padding: 1.25rem 1.4rem 1.1rem; background: $surface; }
 .card h3 { font-size: 1.05rem; margin: 0 0 .5rem; color: $laterite; }
 .card p { margin: 0; font-size: .96rem; line-height: 1.55; }
