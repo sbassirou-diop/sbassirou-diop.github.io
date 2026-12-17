@@ -1534,7 +1534,7 @@ Prenez une chronique de débits de votre choix (une autre station de votre bassi
 **La notation porte sur l'argumentation**, pas sur le code : le choix du modèle découle-t-il des diagnostics ? L'incertitude est-elle donnée ? Les limites des données sont-elles dites ouvertement ?
 :::
 ::: {.key}
-Un tutoriel R pas à pas (en anglais, sur une autre série) figure dans le [tutoriel pratique](../extreme-value/index.qmd).
+Un tutoriel R pas à pas (en anglais, sur une autre série) figure dans le [tutoriel pratique](../extreme-value/index.qmd){target="_blank"}.
 :::
 :::
 :::
@@ -1586,7 +1586,7 @@ Extrapoler au-delà de la chronique est surtout une hypothèse de modélisation.
 Questions et discussion.
 
 ::: {.key}
-**Tutoriel pratique** (code R, en anglais, sur une autre série) : [Introduction to extreme value analysis](../extreme-value/index.qmd), développé avec Y. Tramblay (IRD).
+**Tutoriel pratique** (code R, en anglais, sur une autre série) : [Introduction to extreme value analysis](../extreme-value/index.qmd){target="_blank"}, développé avec Y. Tramblay (IRD).
 :::
 :::
 ::: {.column width="45%"}
