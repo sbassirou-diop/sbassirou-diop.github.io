@@ -1,8 +1,8 @@
 ---
 title: "Analyse fréquentielle des crues"
-subtitle: "Théorie, méthodes et application aux débits du Bafing à Makana"
+subtitle: "Théorie, méthodes et application aux débits du Bafing Makana"
 author: "S. Bassirou Diop"
-institute: "Master OA2C · UFR SAT · Université Gaston Berger, Saint-Louis"
+institute: "Master OA2C · UFR SAT · Université Gaston Berger, Saint-Louis<br>[09.bachir.diop.10@gmail.com](mailto:09.bachir.diop.10@gmail.com) · [https://sbassirou-diop.github.io](https://sbassirou-diop.github.io)"
 pagetitle: "Analyse fréquentielle des crues | Support de cours"
 lang: fr
 engine: knitr
@@ -28,7 +28,7 @@ format:
     controls: true
     transition: fade
     transition-speed: fast
-    footer: "Analyse fréquentielle des crues · Master OA2C · Université Gaston Berger"
+    footer: "S. Bassirou Diop · ©"
     link-external-newwindow: true
     code-line-numbers: false
     fig-format: png
@@ -74,7 +74,7 @@ theme_s <- function(b = 17, legend = "top") {
 theme_set(theme_s())
 knitr::opts_chunk$set(fig.width = 11, fig.height = 3.9, out.width = "100%", fig.align = "center")
 
-# ---- données du TD : Bafing à Makana (ROBIN SN00001), débits journaliers 1961-2006 ----
+# ---- données du TD : Bafing Makana (ROBIN SN00001), débits journaliers 1961-2006 ----
 d <- read.csv("data/bafing-makana.csv")[, 2:3]      # station ROBIN SN00001 : date, débit (m³/s)
 names(d) <- c("date", "Q")
 d$date <- as.Date(d$date)
@@ -141,7 +141,7 @@ Le climat et l'occupation des sols évoluent : les crues futures peuvent différ
 Le problème : les chroniques couvrent quelques décennies, alors que l'on cherche une crue **centennale**. L'analyse fréquentielle permet d'extrapoler, en quantifiant l'incertitude qui en résulte.
 :::
 
-## Cas d'étude : le Bafing à Makana
+## Cas d'étude : le Bafing Makana
 
 ```{r}
 #| label: f-series
@@ -157,7 +157,7 @@ ggplot(d, aes(date, Q)) +
 
 ::: {.columns}
 ::: {.column width="62%"}
-<span class="small">Débits journaliers du **Bafing à Makana**, haut bassin du fleuve Sénégal (22 420 km², base ROBIN, station SN00001), 1961 à 2005. <span class="rust">Points rouges</span> : le plus fort débit de chaque année complète. Une crue, d'août à octobre, domine chaque année. Les trous : des années sans mesure.</span>
+<span class="small">Débits journaliers du **Bafing Makana**, haut bassin du fleuve Sénégal (22 420 km², base ROBIN, station SN00001), 1961 à 2005. <span class="rust">Points rouges</span> : le plus fort débit de chaque année complète. Une crue, d'août à octobre, domine chaque année. Les trous : des années sans mesure.</span>
 :::
 ::: {.column width="38%"}
 ::: {.key .warn}
@@ -908,7 +908,7 @@ Contrôler la série et construire l'échantillon des maxima annuels.
 #| label: t-record
 tab <- data.frame(
   Item = c("Station", "Période", "Bassin versant", "Débit moyen", "Plus fort débit", "Régime", "Lacunes", "Maxima annuels retenus"),
-  Value = c("Bafing à Makana (ROBIN SN00001), débits journaliers", "2 janvier 1961 au 5 janvier 2006", "22 420 km², 12,55° N, 10,28° O",
+  Value = c("Bafing Makana (ROBIN SN00001), débits journaliers", "2 janvier 1961 au 5 janvier 2006", "22 420 km², 12,55° N, 10,28° O",
             sp("%.0f m³/s", mean(d$Q, na.rm = TRUE)),
             sprintf("%s m³/s, le %s", sp("%.0f", max(d$Q, na.rm = TRUE)), format(dated$date[which.max(dated$Q)], "%d/%m/%Y")),
             "Une saison de crue, d'août à octobre",

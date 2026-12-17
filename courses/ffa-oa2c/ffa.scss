@@ -149,3 +149,8 @@ div.reveal div.slides section.quarto-title-block, div.reveal div.slides section.
 #title-slide .quarto-title-author-name { color: #fff !important; font-size: 1.05em; font-weight: 700; }
 #title-slide .quarto-title-affiliation, #title-slide .institute { color: #cfe3f1 !important; font-size: .8em; }
 html:has(#title-slide.present) .reveal .footer, html:has(#title-slide.present) .reveal .slide-number { display: none !important; }
+
+#title-slide .date, #title-slide .quarto-title-meta, #title-slide .date a { color: #cfe3f1 !important; font-size: .55em; text-align: left !important; margin-top: .4em; }
+#title-slide .date a { text-decoration: underline; text-underline-offset: 3px; }
+
+#title-slide .institute a { color: #cfe3f1 !important; text-decoration: underline; text-underline-offset: 3px; }
