@@ -1,0 +1,116 @@
+/* Modern layer: hero band, cards, glass navbar, pill buttons, motion. Loaded last. */
+html { scroll-behavior: smooth; }
+body { overflow-x: clip; }
+::selection { background: rgba(10, 95, 147, .22); }
+
+/* ---------- Navigation: translucent, blurred, sticky ---------- */
+#quarto-header { position: sticky; top: 0; z-index: 1030; }
+body .navbar {
+  background-color: color-mix(in srgb, $body-bg 78%, transparent) !important;
+  -webkit-backdrop-filter: saturate(170%) blur(16px); backdrop-filter: saturate(170%) blur(16px);
+  border-bottom: 1px solid color-mix(in srgb, $line 70%, transparent);
+}
+.navbar .navbar-nav .nav-link { padding: .4rem .85rem; border-radius: 999px; transition: background .2s, color .2s; }
+.navbar .navbar-nav .nav-link:hover { background: color-mix(in srgb, $river 10%, transparent); }
+.navbar .nav-link.active, .navbar .navbar-nav .nav-link.active {
+  text-decoration: none; background: color-mix(in srgb, $river 14%, transparent); color: $river;
+}
+.navbar-brand .navbar-title { letter-spacing: -.01em; }
+
+/* ---------- Home hero: full-bleed band with a water motif ---------- */
+.intro {
+  position: relative; isolation: isolate; color: #fff;
+  width: 100vw; margin: -3rem calc(50% - 50vw) 3.5rem;
+  padding: clamp(3.2rem, 7vw, 5.5rem) max(var(--gutter), calc((100vw - var(--page)) / 2)) clamp(5rem, 9vw, 7rem);
+  background:
+    radial-gradient(60rem 28rem at 85% -10%, rgba(109, 179, 227, .35), transparent 60%),
+    radial-gradient(40rem 24rem at 0% 110%, rgba(168, 67, 31, .28), transparent 60%),
+    linear-gradient(135deg, #0b2238 0%, #0a4a75 58%, #0a5f93 100%);
+  grid-template-columns: minmax(0, 1fr) 14rem; align-items: center;
+}
+.intro::after {
+  content: ""; position: absolute; inset: auto 0 -1px 0; height: 4.5rem; z-index: -1; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120' preserveAspectRatio='none'%3E%3Cpath d='M0 70 C150 20 300 110 450 62 S750 10 900 66 1100 100 1200 48 V120 H0Z' fill='%23ffffff' fill-opacity='.10'/%3E%3Cpath d='M0 92 C200 50 350 120 560 84 S900 40 1200 88 V120 H0Z' fill='%23ffffff' fill-opacity='.14'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat;
+}
+.intro h1 { color: #fff; font-weight: 800; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.05; letter-spacing: -.03em; margin: 0 0 1.25rem; }
+.intro p { color: #d9e8f3; font-size: 1.04rem; max-width: 40rem; }
+.intro a { color: #fff; }
+.intro .profiles ul, .intro .profiles p { gap: .55rem; margin-top: 1.75rem; }
+.intro .profiles a {
+  display: inline-flex; align-items: center; gap: .4rem; padding: .45rem .95rem; border-radius: 999px;
+  background: rgba(255, 255, 255, .12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22);
+  font-weight: 600; font-size: .92rem; transition: background .2s, transform .2s;
+}
+.intro .profiles a:hover { background: rgba(255, 255, 255, .24); transform: translateY(-2px); text-decoration: none; }
+.intro .portrait { text-align: center; }
+.intro .portrait img {
+  width: 11rem; aspect-ratio: 1; border-radius: 50%; object-fit: cover; margin-inline: auto;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, .85), 0 0 0 10px rgba(255, 255, 255, .15), 0 18px 40px -10px rgba(0, 0, 0, .5);
+}
+.intro .portrait p + p { color: #cfe3f1; font-size: .92rem; }
+.intro .portrait .name { display: block; margin-top: 1.1rem; font-size: 1.1rem; font-weight: 700; color: #fff; }
+.intro .portrait a[href^="mailto:"] { color: #fff; opacity: .9; }
+
+/* ---------- Section headings ---------- */
+main.content > section.level2 > h2 {
+  display: flex; align-items: center; gap: .75rem; font-weight: 750; letter-spacing: -.02em;
+}
+main.content > section.level2 > h2::before {
+  content: ""; flex: none; width: .38rem; height: 1.45rem; border-radius: 4px;
+  background: linear-gradient(180deg, $river, $laterite);
+}
+
+/* ---------- Cards: projects, courses, tools ---------- */
+.entry, h2 + .entry, section > h2 + .entry {
+  background: $surface; border: 1px solid color-mix(in srgb, $line 80%, transparent); border-radius: 20px;
+  padding: 1.4rem; margin: 0 0 1.5rem; gap: 1.25rem 2.25rem; align-items: center;
+  box-shadow: 0 1px 2px rgba(15, 42, 67, .05), 0 14px 32px -20px rgba(15, 42, 67, .28);
+  transition: transform .28s cubic-bezier(.2, .7, .2, 1), box-shadow .28s, border-color .28s;
+}
+.entry:hover { transform: translateY(-4px); border-color: color-mix(in srgb, $river 45%, $line);
+  box-shadow: 0 2px 4px rgba(15, 42, 67, .06), 0 26px 44px -22px rgba(10, 95, 147, .38); }
+.entry .shot img { border: 0; border-radius: 14px; box-shadow: 0 6px 18px -8px rgba(15, 42, 67, .3); transition: transform .4s; }
+.entry:hover .shot img { transform: scale(1.025); }
+main.content .entry h2, main.content .entry h2.anchored { font-size: 1.35rem; font-weight: 750; letter-spacing: -.015em; }
+main.content .entry h2::before { display: none; }
+
+/* ---------- Buttons ---------- */
+.go a, .btn-cv a {
+  display: inline-flex; align-items: center; gap: .45rem; padding: .5rem 1.05rem; border-radius: 999px;
+  font-weight: 650; font-size: .94rem; margin: .25rem .6rem .25rem 0; transition: background .2s, color .2s, transform .2s;
+}
+.go a { background: color-mix(in srgb, $river 11%, transparent); color: $river; }
+.go a::after { content: "\2192"; transition: transform .2s; }
+.go a:hover { background: $river; color: $btn-fg; text-decoration: none; transform: translateY(-1px); }
+.go a:hover::after { transform: translateX(3px); }
+.btn-cv a { background: linear-gradient(135deg, $river, color-mix(in srgb, $river 70%, #0f2a43)); color: $btn-fg; border-radius: 999px; }
+.btn-cv a:hover { background: $ocean; transform: translateY(-1px); }
+
+/* ---------- Publications ---------- */
+.pubs p {
+  padding: .9rem 1.1rem .9rem 1.25rem; text-indent: 0; border-left: 3px solid transparent; border-radius: 0 12px 12px 0;
+  margin-bottom: .35rem; transition: background .2s, border-color .2s;
+}
+.pubs p:hover { background: color-mix(in srgb, $river 6%, transparent); border-left-color: $river; }
+.pubs strong { color: $laterite; }
+
+/* ---------- Footer ---------- */
+body .nav-footer { padding-block: 1.75rem; }
+.nav-footer a { transition: color .2s; }
+.nav-footer a:hover { color: $river; text-decoration: none; }
+
+/* ---------- Motion (respecting user preference) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .intro > *, main.content > section, main.content > .lead-in, .entry { animation: rise .6s cubic-bezier(.2, .7, .2, 1) both; }
+  .intro > :nth-child(2) { animation-delay: .1s; }
+  main.content > section:nth-of-type(2) { animation-delay: .08s; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } html { scroll-behavior: auto; } }
+
+@media (max-width: 767px) {
+  .intro { grid-template-columns: 1fr; margin-top: -2rem; padding-top: 2.2rem; padding-bottom: 4.2rem; }
+  .intro .portrait { display: grid; text-align: left; }
+  .intro .portrait img { width: 100%; box-shadow: 0 0 0 3px rgba(255, 255, 255, .85); }
+  .entry, h2 + .entry { padding: 1rem; }
+}
