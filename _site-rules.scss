@@ -249,6 +249,7 @@ main.content figure img, main.content div.cell-output-display img { border-radiu
 /* Request a copy */
 .req-btn { text-indent: 0; display: inline-block; margin: .15rem 0 0 .4rem; padding: .1rem .6rem; font: inherit; font-size: .82rem; font-weight: 600; color: $river; background: transparent; border: 1px solid $river; border-radius: 4px; cursor: pointer; white-space: nowrap; }
 .req-btn:hover { background: $river; color: $btn-fg; }
+.entry .go .req-btn { margin-left: 0; }
 dialog.req { width: min(32rem, calc(100vw - 2rem)); padding: 1.4rem 1.5rem; background: $surface; color: $ocean; border: 1px solid $line; border-radius: 8px; }
 dialog.req::backdrop { background: rgba(0, 0, 0, .45); }
 .req-form h3 { margin: 0 0 .6rem; }

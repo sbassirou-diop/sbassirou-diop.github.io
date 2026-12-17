@@ -68,6 +68,10 @@ My doctoral research was conducted within the [Water Cycle and Climate Change (C
 1. Local flood frequency estimation and non-stationary regime shifts ([Diop et al., 2025](https://doi.org/10.1111/jfr3.70001))
 2. Regionalization to ungauged basins using statistical and machine learning models ([Diop et al., 2026](https://doi.org/10.1007/s00477-026-03258-3))
 3. Future flood hazards using large-scale hydrological models ([Diop et al., 2025](https://doi.org/10.5194/nhess-25-3161-2025))
+
+::: {.go}
+[]{.req-here data-label="Request report" data-ref="Diop, S. B. (2026). Flood regionalization in West Africa in a context of climate change [PhD thesis]. Gaston Berger University, Saint-Louis, Senegal."}
+:::
 :::
 :::
 
