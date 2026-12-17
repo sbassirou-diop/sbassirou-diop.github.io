@@ -63,19 +63,19 @@ A five-chapter practical course that goes from the first lines of Python to a la
 
 ::: {.entry}
 ::: {.shot}
-![](assets/oa2c.webp){fig-alt="Empirical and modelled density curves beside a return level plot"}
+![](assets/ffa-slides.webp){fig-alt="Return level curves of four fitted distributions on the same annual maxima, diverging beyond the observed range (Bafing at Makana)"}
 :::
 ::: {.body}
-## Extreme Value Analysis: Practical Guide
+## Flood Frequency Analysis: Course Slides
 
 [Master OA2C, UFR SAT, Gaston Berger University, Saint-Louis, Senegal]{.when}
 
-Designed for students in the Master's in Ocean, Atmosphere, Climate, and Water Chemistry. Using real streamflow series in [R](https://www.r-project.org/) and [Quarto](https://quarto.org/), it investigates how the choice of extreme value distribution and parameter estimation method carries through to the final design flood quantile.
+A slide-based course (in French) on flood frequency analysis, built around 40 years of daily streamflow of the Bafing at Makana, upper Senegal River basin (ROBIN database) and figures computed in [R](https://www.r-project.org/). It starts with the theory (probability, return period, extreme value theory, estimation, goodness of fit, uncertainty), then follows one record from sampling to the design flood: return periods, GEV and Gumbel distributions, L-moments and maximum likelihood, diagnostic plots and goodness-of-fit tests, confidence intervals, peaks over threshold and non-stationarity.
 
-Students clean time series, evaluate models with goodness-of-fit tests and diagnostic plots, publish reproducible reports, and learn to justify model selection for water engineering decisions.
+Designed for students in the Master's in Ocean, Atmosphere, Climate, and Water Chemistry, it shows how the choice of distribution and estimation method carries through to the final design flood quantile.
 
 ::: {.go}
-[Open the course](https://sbdiop.quarto.pub/tp-ffa-oa2c-sat-ugb/)
+[Open the slides](courses/ffa-oa2c/index.qmd)
 :::
 :::
 :::
