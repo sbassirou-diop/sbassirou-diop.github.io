@@ -507,7 +507,7 @@ Preparing inputs for <strong><code>airGR</code></strong> Models
 <div id="fig-calibgr4j" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-calibgr4j-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="04-calibration_files/figure-html/fig-calibgr4j-1.png" class="img-fluid figure-img" width="1800">
+<img src="04-calibration_files/figure-html/fig-calibgr4j-1.png" class="img-fluid figure-img" width="1650">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-calibgr4j-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;2: GR4J model calibration results: top row shows the total precipitation time series; second row displays observed versus simulated discharge; third row (bottom-left) presents the interannual average of daily simulated and observed discharge; bottom-middle shows the cumulative frequency plot of simulated and observed discharge; and bottom-right illustrates the correlation between simulated and observed discharge.
@@ -687,21 +687,33 @@ For definitions see ?hydromad.stats</code></pre>
 </div>
 <p>Unlike the <strong><code>airGR package</code></strong>, which provides a dedicated <strong>built-in plotting function</strong> for visualizing model calibration results, the <strong><code>hydromad package</code></strong> does not include an equivalent comprehensive graphical output. Consequently, we limit the graphical assessment to a direct comparison between observed and simulated discharge time series, which nonetheless provides a clear and informative evaluation of model performance (<a href="#fig-calibihacres" class="quarto-xref">Figure&nbsp;4</a>).</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lattice)</span>
-<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(latticeExtra)</span>
-<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a><span class="fu">xyplot</span>(fit_ihacres,</span>
-<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>       <span class="at">with.standard =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>       <span class="at">xlab =</span> <span class="st">"Time"</span>,</span>
-<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">ylab =</span> <span class="st">"Discharge (m3/s)"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<details class="code-fold">
+<summary>Show the code</summary>
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>qsim <span class="ot">=</span> <span class="fu">fitted</span>(fit_ihacres, <span class="at">all =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>qobs <span class="ot">=</span> ts_data[, <span class="st">"Q"</span>]</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>ihacres_plot <span class="ot">=</span> <span class="fu">rbind</span>(</span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">Date =</span> <span class="fu">index</span>(qobs), <span class="at">Q =</span> <span class="fu">as.numeric</span>(qobs), <span class="at">Series =</span> <span class="st">"Observed"</span>),</span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">Date =</span> <span class="fu">index</span>(qsim), <span class="at">Q =</span> <span class="fu">as.numeric</span>(qsim), <span class="at">Series =</span> <span class="st">"IHACRES"</span>)</span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a>ihacres_plot<span class="sc">$</span>Series <span class="ot">=</span> <span class="fu">factor</span>(ihacres_plot<span class="sc">$</span>Series, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Observed"</span>, <span class="st">"IHACRES"</span>))</span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(ihacres_plot, <span class="fu">aes</span>(Date, Q, <span class="at">colour =</span> Series)) <span class="sc">+</span></span>
+<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> .<span class="dv">35</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">Observed =</span> ev<span class="sc">$</span>ocean, <span class="at">IHACRES =</span> ev<span class="sc">$</span>rust)) <span class="sc">+</span></span>
+<span id="cb33-15"><a href="#cb33-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_date</span>(<span class="at">date_breaks =</span> <span class="st">"5 years"</span>, <span class="at">date_labels =</span> <span class="st">"%Y"</span>) <span class="sc">+</span></span>
+<span id="cb33-16"><a href="#cb33-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Discharge (mm/day)"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
 <div class="cell-output-display">
 <div id="fig-calibihacres" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-calibihacres-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="04-calibration_files/figure-html/fig-calibihacres-1.png" class="img-fluid figure-img" width="1800">
+<img src="04-calibration_files/figure-html/fig-calibihacres-1.png" class="img-fluid figure-img" width="1350">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-calibihacres-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;4: IHACRES model calibration results: observed versus simulated discharge.
+Figure&nbsp;4: IHACRES model calibration results: observed and simulated daily discharge (mm/day).
 </figcaption>
 </figure>
 </div>

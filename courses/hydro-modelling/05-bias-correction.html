@@ -337,70 +337,51 @@ $rcp85
 </section>
 <section id="visualizing-bias-correction-results" class="level4">
 <h4 data-anchor-id="visualizing-bias-correction-results">Visualizing bias correction results</h4>
-<p>To visualize the bias correction results, we plot the <strong><code>Empirical Cumulative Distribution Functions (ECDFs)</code></strong> to validate the effectiveness of the <strong><code>MBCn algorithm</code></strong>.</p>
+<p>To visualize the bias correction results, we first compare the quantiles of the observed and simulated distributions with <strong>Q-Q plots</strong>, to check the effectiveness of the <strong><code>MBCn algorithm</code></strong>.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># variables to plot</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>vars <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"PR"</span>, <span class="st">"PET"</span>)</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co"># plot layout</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">2</span>)) </span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (v <span class="cf">in</span> vars) {</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  adj_v <span class="ot">=</span> <span class="fu">paste0</span>(v, <span class="st">"_adj"</span>)</span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  obs <span class="ot">=</span> <span class="fu">na.omit</span>(hist_obs[[v]])</span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>  raw <span class="ot">=</span> <span class="fu">na.omit</span>(histCNRM_MBCn_adj[[v]])</span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>  adj <span class="ot">=</span> <span class="fu">na.omit</span>(histCNRM_MBCn_adj[[adj_v]])</span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (v <span class="sc">==</span> <span class="st">"PR"</span>) {</span>
-<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    obs <span class="ot">=</span> obs[obs <span class="sc">&gt;</span> <span class="fl">0.1</span>]</span>
-<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    raw <span class="ot">=</span> raw[raw <span class="sc">&gt;</span> <span class="fl">0.1</span>]</span>
-<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    adj <span class="ot">=</span> adj[adj <span class="sc">&gt;</span> <span class="fl">0.1</span>]</span>
-<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>  lims <span class="ot">=</span> <span class="fu">range</span>(<span class="fu">c</span>(obs, raw, adj))</span>
-<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">qqPlot</span>(<span class="at">x =</span> obs, <span class="at">y =</span> raw,</span>
-<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>         <span class="at">plot.type =</span> <span class="st">"Q-Q"</span>,</span>
-<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>         <span class="at">qq.line.type =</span> <span class="st">"0-1"</span>, </span>
-<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>         <span class="at">add.line =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>         <span class="at">points.col =</span> ev<span class="sc">$</span>rust,</span>
-<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>         <span class="at">line.col =</span> ev<span class="sc">$</span>grey,</span>
-<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>         <span class="at">cex =</span> <span class="fl">1.2</span>,</span>
-<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>         <span class="at">pch =</span> <span class="dv">1</span>,</span>
-<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>         <span class="at">cex.main =</span> <span class="fl">1.3</span>,</span>
-<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>         <span class="at">cex.lab =</span> <span class="fl">1.5</span>,</span>
-<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>         <span class="at">cex.axis =</span> <span class="fl">1.4</span>,</span>
-<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>         <span class="at">xlim =</span> lims, <span class="at">ylim =</span> lims,</span>
-<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>         <span class="at">main =</span> <span class="fu">paste</span>(<span class="st">"MBCn - "</span>, <span class="fu">ifelse</span>(v<span class="sc">==</span><span class="st">"PR"</span>, <span class="st">"Precip."</span>, <span class="st">"PET"</span>)),</span>
-<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>         <span class="at">xlab =</span> <span class="st">"Observations [mm.d]"</span>,</span>
-<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>         <span class="at">ylab =</span> <span class="st">"RCM data [mm.d]"</span>)</span>
-<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a>  coords_adj <span class="ot">=</span> <span class="fu">qqPlot</span>(<span class="at">x =</span> obs, <span class="at">y =</span> adj, <span class="at">plot.it =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">points</span>(coords_adj<span class="sc">$</span>x, coords_adj<span class="sc">$</span>y,</span>
-<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a>         <span class="at">col =</span> ev<span class="sc">$</span>river,</span>
-<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a>         <span class="at">pch =</span> <span class="dv">1</span>, <span class="at">cex =</span> <span class="fl">1.2</span>)</span>
-<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">legend</span>(<span class="st">"topleft"</span>, </span>
-<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a>         <span class="at">legend =</span> <span class="fu">c</span>(<span class="st">"Obs. vs Raw RCM"</span>, <span class="st">"Obs. vs  Bias-corrected RCM"</span>),</span>
-<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a>         <span class="at">col =</span> <span class="fu">c</span>(ev<span class="sc">$</span>rust, ev<span class="sc">$</span>river),</span>
-<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a>         <span class="at">pch =</span> <span class="dv">1</span>,</span>
-<span id="cb11-47"><a href="#cb11-47" aria-hidden="true" tabindex="-1"></a>         <span class="at">bty =</span> <span class="st">"o"</span>,</span>
-<span id="cb11-48"><a href="#cb11-48" aria-hidden="true" tabindex="-1"></a>         <span class="at">cex =</span> <span class="fl">1.3</span>,</span>
-<span id="cb11-49"><a href="#cb11-49" aria-hidden="true" tabindex="-1"></a>         <span class="at">pt.lwd =</span> <span class="dv">2</span>,</span>
-<span id="cb11-50"><a href="#cb11-50" aria-hidden="true" tabindex="-1"></a>         <span class="at">pt.cex =</span> <span class="fl">1.5</span>)</span>
-<span id="cb11-51"><a href="#cb11-51" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Q-Q plot of the raw and bias-corrected model against the observations</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>plot_qq_correction <span class="ot">=</span> <span class="cf">function</span>(obs_df, mod_df, <span class="at">vars =</span> <span class="fu">c</span>(<span class="st">"PR"</span>, <span class="st">"PET"</span>)) {</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  labels <span class="ot">=</span> <span class="fu">c</span>(<span class="at">PR =</span> <span class="st">"Precipitation, wet days (mm/day)"</span>, <span class="at">PET =</span> <span class="st">"PET (mm/day)"</span>)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  probs <span class="ot">=</span> <span class="fu">seq</span>(.<span class="dv">001</span>, .<span class="dv">999</span>, <span class="at">length.out =</span> <span class="dv">400</span>)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  qq <span class="ot">=</span> <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(vars, <span class="cf">function</span>(v) {</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    keep <span class="ot">=</span> <span class="cf">function</span>(x) {</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>      x <span class="ot">=</span> x[<span class="sc">!</span><span class="fu">is.na</span>(x)]</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (v <span class="sc">==</span> <span class="st">"PR"</span>) x[x <span class="sc">&gt;</span> <span class="fl">0.1</span>] <span class="cf">else</span> x</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    q <span class="ot">=</span> <span class="cf">function</span>(x) <span class="fu">as.numeric</span>(<span class="fu">quantile</span>(<span class="fu">keep</span>(x), probs))</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    obs <span class="ot">=</span> <span class="fu">q</span>(obs_df[[v]])</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rbind</span>(</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>      <span class="fu">data.frame</span>(<span class="at">Variable =</span> labels[[v]], <span class="at">Obs =</span> obs, <span class="at">Model =</span> <span class="fu">q</span>(mod_df[[v]]), <span class="at">Series =</span> <span class="st">"Raw RCM"</span>),</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>      <span class="fu">data.frame</span>(<span class="at">Variable =</span> labels[[v]], <span class="at">Obs =</span> obs, <span class="at">Model =</span> <span class="fu">q</span>(mod_df[[<span class="fu">paste0</span>(v, <span class="st">"_adj"</span>)]]), <span class="at">Series =</span> <span class="st">"Bias-corrected RCM"</span>)</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>  }))</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>  qq<span class="sc">$</span>Variable <span class="ot">=</span> <span class="fu">factor</span>(qq<span class="sc">$</span>Variable, <span class="at">levels =</span> labels[vars])</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>  qq<span class="sc">$</span>Series <span class="ot">=</span> <span class="fu">factor</span>(qq<span class="sc">$</span>Series, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Raw RCM"</span>, <span class="st">"Bias-corrected RCM"</span>))</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(qq, <span class="fu">aes</span>(Obs, Model, <span class="at">colour =</span> Series)) <span class="sc">+</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_abline</span>(<span class="at">colour =</span> ev<span class="sc">$</span>grey, <span class="at">linetype =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">1.3</span>, <span class="at">alpha =</span> .<span class="dv">75</span>) <span class="sc">+</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"Raw RCM"</span> <span class="ot">=</span> ev<span class="sc">$</span>rust, <span class="st">"Bias-corrected RCM"</span> <span class="ot">=</span> ev<span class="sc">$</span>river)) <span class="sc">+</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">facet_wrap</span>(<span class="sc">~</span> Variable, <span class="at">scales =</span> <span class="st">"free"</span>) <span class="sc">+</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Observed quantiles"</span>, <span class="at">y =</span> <span class="st">"Model quantiles"</span>) <span class="sc">+</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">strip.text =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">colour =</span> ev<span class="sc">$</span>ocean))</span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_qq_correction</span>(hist_obs, histCNRM_MBCn_adj)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-biascorr_hist" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-biascorr_hist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="05-bias-correction_files/figure-html/fig-biascorr_hist-1.png" class="img-fluid figure-img" width="1800">
+<img src="05-bias-correction_files/figure-html/fig-biascorr_hist-1.png" class="img-fluid figure-img" width="1350">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-biascorr_hist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: MBCn bias correction results: Q-Q plots comparing observed precipitation (Precip) and PET with raw and bias-corrected RCM using the MBCn algorithm over the historical period.
+Figure&nbsp;1: Q-Q plots of daily precipitation (wet days) and PET over the historical period: raw and bias-corrected CNRM simulations against observations. The dashed line is the 1:1 line.
 </figcaption>
 </figure>
 </div>
@@ -410,90 +391,57 @@ Figure&nbsp;1: MBCn bias correction results: Q-Q plots comparing observed precip
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Helper: compute hydrological day of year (1 = 1 Sept)</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>hydro_doy <span class="ot">=</span> <span class="cf">function</span>(dates)</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>{</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Shift the year so that 1 Sept = day 1</span></span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  doy <span class="ot">=</span> <span class="fu">yday</span>(dates <span class="sc">-</span> <span class="fu">months</span>(<span class="dv">8</span>))</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">return</span>(doy)</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Daily climatology based on hydrological year</span></span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>daily_climatology_hydro <span class="ot">=</span> <span class="cf">function</span>(df, <span class="at">vars =</span> <span class="fu">c</span>(<span class="st">"PR_adj"</span>, <span class="st">"PET_adj"</span>)) </span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>{</span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>  df <span class="sc">%&gt;%</span></span>
-<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">HydroDOY =</span> <span class="fu">hydro_doy</span>(Date)) <span class="sc">%&gt;%</span></span>
-<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(HydroDOY) <span class="sc">%&gt;%</span></span>
-<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise</span>(<span class="fu">across</span>(<span class="fu">all_of</span>(vars), <span class="sc">~</span><span class="fu">mean</span>(.x, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))) <span class="sc">%&gt;%</span></span>
-<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ungroup</span>()</span>
-<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>rollm <span class="ot">=</span> <span class="cf">function</span>(x) <span class="fu">rollmean</span>(x, <span class="at">k =</span> <span class="dv">30</span>, <span class="at">fill =</span> <span class="cn">NA</span>, <span class="at">align =</span> <span class="st">"right"</span>)</span>
-<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfcol =</span> <span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">5</span>, <span class="dv">2</span>, <span class="dv">1</span>))</span>
-<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a><span class="co"># scenarios = c("Hist", "RCP4.5", "RCP8.5")</span></span>
-<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>scenarios <span class="ot">=</span> <span class="st">"Hist"</span></span>
-<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>vars <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"PR"</span>, <span class="st">"PET"</span>)</span>
-<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>cols <span class="ot">=</span> <span class="fu">c</span>(ev<span class="sc">$</span>ocean, ev<span class="sc">$</span>rust, ev<span class="sc">$</span>river)  <span class="co"># Observed, Raw, Bias-corrected</span></span>
-<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>raw_list <span class="ot">=</span> <span class="fu">list</span>(</span>
-<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Hist"</span>  <span class="ot">=</span> histCNRM_MBCn_adj</span>
-<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>  <span class="co"># "RCP4.5" = rcp45CNRM_MBCn_adj,</span></span>
-<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>  <span class="co"># "RCP8.5" = rcp85CNRM_MBCn_adj</span></span>
-<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a>obs_list <span class="ot">=</span> <span class="fu">list</span>(</span>
-<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Hist"</span> <span class="ot">=</span> hist_obs</span>
-<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a>  <span class="co"># "RCP4.5" = hist_obs,</span></span>
-<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a>  <span class="co"># "RCP8.5" = hist_obs</span></span>
-<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb12-40"><a href="#cb12-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-41"><a href="#cb12-41" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span>(v <span class="cf">in</span> vars) {</span>
-<span id="cb12-42"><a href="#cb12-42" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span>(scn <span class="cf">in</span> scenarios) {</span>
-<span id="cb12-43"><a href="#cb12-43" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb12-44"><a href="#cb12-44" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Observed, Raw, Bias-corrected</span></span>
-<span id="cb12-45"><a href="#cb12-45" aria-hidden="true" tabindex="-1"></a>    obs_val <span class="ot">=</span> <span class="fu">daily_climatology_hydro</span>(obs_list[[scn]], <span class="at">vars =</span> v)[[v]]</span>
-<span id="cb12-46"><a href="#cb12-46" aria-hidden="true" tabindex="-1"></a>    raw_val <span class="ot">=</span> <span class="fu">daily_climatology_hydro</span>(raw_list[[scn]], <span class="at">vars =</span> v)[[v]]</span>
-<span id="cb12-47"><a href="#cb12-47" aria-hidden="true" tabindex="-1"></a>    adj_val <span class="ot">=</span> <span class="fu">daily_climatology_hydro</span>(raw_list[[scn]], <span class="at">vars =</span> <span class="fu">paste0</span>(v, <span class="st">"_adj"</span>))[[<span class="fu">paste0</span>(v, <span class="st">"_adj"</span>)]]</span>
-<span id="cb12-48"><a href="#cb12-48" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb12-49"><a href="#cb12-49" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Apply rolling mean</span></span>
-<span id="cb12-50"><a href="#cb12-50" aria-hidden="true" tabindex="-1"></a>    obs_val  <span class="ot">=</span> <span class="fu">rollm</span>(obs_val)</span>
-<span id="cb12-51"><a href="#cb12-51" aria-hidden="true" tabindex="-1"></a>    raw_val  <span class="ot">=</span> <span class="fu">rollm</span>(raw_val)</span>
-<span id="cb12-52"><a href="#cb12-52" aria-hidden="true" tabindex="-1"></a>    adj_val  <span class="ot">=</span> <span class="fu">rollm</span>(adj_val)</span>
-<span id="cb12-53"><a href="#cb12-53" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb12-54"><a href="#cb12-54" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Axis limits</span></span>
-<span id="cb12-55"><a href="#cb12-55" aria-hidden="true" tabindex="-1"></a>    x_lim <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">365</span>)</span>
-<span id="cb12-56"><a href="#cb12-56" aria-hidden="true" tabindex="-1"></a>    y_lim <span class="ot">=</span> <span class="fu">range</span>(<span class="fu">c</span>(obs_val, raw_val, adj_val), <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb12-57"><a href="#cb12-57" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb12-58"><a href="#cb12-58" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Plot panel</span></span>
-<span id="cb12-59"><a href="#cb12-59" aria-hidden="true" tabindex="-1"></a>    <span class="fu">plot</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">365</span>, obs_val, <span class="at">type=</span><span class="st">"l"</span>, <span class="at">lwd=</span><span class="dv">2</span>, <span class="at">col=</span>cols[<span class="dv">1</span>], <span class="at">ylim=</span>y_lim,</span>
-<span id="cb12-60"><a href="#cb12-60" aria-hidden="true" tabindex="-1"></a>         <span class="at">xlab=</span><span class="st">"Hydro day of year"</span>, </span>
-<span id="cb12-61"><a href="#cb12-61" aria-hidden="true" tabindex="-1"></a>         <span class="at">ylab=</span><span class="fu">ifelse</span>(v<span class="sc">==</span><span class="st">"PR"</span>, <span class="st">"Precip"</span>, <span class="st">"PET"</span>),</span>
-<span id="cb12-62"><a href="#cb12-62" aria-hidden="true" tabindex="-1"></a>         <span class="at">main=</span><span class="fu">paste</span>(<span class="fu">ifelse</span>(v<span class="sc">==</span><span class="st">"PR"</span>, <span class="st">"Precip"</span>, <span class="st">"PET"</span>), <span class="st">"-"</span>, scn),</span>
-<span id="cb12-63"><a href="#cb12-63" aria-hidden="true" tabindex="-1"></a>         <span class="at">cex.lab =</span> <span class="fl">1.5</span>,   <span class="co"># axis labels</span></span>
-<span id="cb12-64"><a href="#cb12-64" aria-hidden="true" tabindex="-1"></a>         <span class="at">cex.axis =</span> <span class="fl">1.3</span>,  <span class="co"># axis numbers</span></span>
-<span id="cb12-65"><a href="#cb12-65" aria-hidden="true" tabindex="-1"></a>         <span class="at">cex.main =</span> <span class="fl">1.5</span>)</span>
-<span id="cb12-66"><a href="#cb12-66" aria-hidden="true" tabindex="-1"></a>    <span class="fu">lines</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">365</span>, raw_val, <span class="at">col=</span>cols[<span class="dv">2</span>], <span class="at">lwd=</span><span class="dv">1</span>, <span class="at">lty=</span><span class="dv">2</span>)</span>
-<span id="cb12-67"><a href="#cb12-67" aria-hidden="true" tabindex="-1"></a>    <span class="fu">lines</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">365</span>, adj_val, <span class="at">col=</span>cols[<span class="dv">3</span>], <span class="at">lwd=</span><span class="dv">1</span>, <span class="at">lty=</span><span class="dv">3</span>)</span>
-<span id="cb12-68"><a href="#cb12-68" aria-hidden="true" tabindex="-1"></a>    </span>
-<span id="cb12-69"><a href="#cb12-69" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Legend only for top-left panel (PR-Hist)</span></span>
-<span id="cb12-70"><a href="#cb12-70" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span>(v <span class="sc">==</span> <span class="st">"PR"</span> <span class="sc">&amp;&amp;</span> scn <span class="sc">==</span> <span class="st">"Hist"</span>) {</span>
-<span id="cb12-71"><a href="#cb12-71" aria-hidden="true" tabindex="-1"></a>      <span class="fu">legend</span>(<span class="st">"topright"</span>, <span class="at">legend=</span><span class="fu">c</span>(<span class="st">"Observed"</span>, <span class="st">"Raw Model"</span>, <span class="st">"Bias-corrected"</span>),</span>
-<span id="cb12-72"><a href="#cb12-72" aria-hidden="true" tabindex="-1"></a>             <span class="at">col=</span>cols, <span class="at">lwd=</span><span class="fu">c</span>(<span class="dv">2</span>,<span class="fl">1.5</span>,<span class="fl">1.5</span>), <span class="at">lty=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>,<span class="dv">3</span>), <span class="at">bty=</span><span class="st">"o"</span>, <span class="at">cex=</span><span class="fl">1.2</span>)</span>
-<span id="cb12-73"><a href="#cb12-73" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb12-74"><a href="#cb12-74" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb12-75"><a href="#cb12-75" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Day of the hydrological year (1 = 1 September)</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>hydro_doy <span class="ot">=</span> <span class="cf">function</span>(dates) {</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  start_year <span class="ot">=</span> <span class="fu">year</span>(dates) <span class="sc">-</span> (<span class="fu">month</span>(dates) <span class="sc">&lt;</span> <span class="dv">9</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  doy <span class="ot">=</span> <span class="fu">as.integer</span>(<span class="fu">as.Date</span>(dates) <span class="sc">-</span> <span class="fu">as.Date</span>(<span class="fu">paste0</span>(start_year, <span class="st">"-09-01"</span>))) <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pmin</span>(doy, <span class="dv">365</span>)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Mean daily cycle, smoothed with a centred 30-day moving average</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="co"># (circular, so that the end of August connects to the start of September)</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>daily_cycle <span class="ot">=</span> <span class="cf">function</span>(dates, x) {</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>  clim <span class="ot">=</span> <span class="fu">as.numeric</span>(<span class="fu">tapply</span>(x, <span class="fu">hydro_doy</span>(dates), mean, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.numeric</span>(stats<span class="sc">::</span><span class="fu">filter</span>(clim, <span class="fu">rep</span>(<span class="dv">1</span> <span class="sc">/</span> <span class="dv">30</span>, <span class="dv">30</span>), <span class="at">sides =</span> <span class="dv">2</span>, <span class="at">circular =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>plot_cycle_correction <span class="ot">=</span> <span class="cf">function</span>(obs_df, mod_df, <span class="at">vars =</span> <span class="fu">c</span>(<span class="st">"PR"</span>, <span class="st">"PET"</span>)) {</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>  labels <span class="ot">=</span> <span class="fu">c</span>(<span class="at">PR =</span> <span class="st">"Precipitation (mm/day)"</span>, <span class="at">PET =</span> <span class="st">"PET (mm/day)"</span>)</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>  series <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"Observed"</span>, <span class="st">"Raw RCM"</span>, <span class="st">"Bias-corrected RCM"</span>)</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>  cyc <span class="ot">=</span> <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(vars, <span class="cf">function</span>(v) {</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">data.frame</span>(</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>      <span class="at">Variable =</span> labels[[v]],</span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>      <span class="at">Day =</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">365</span>, <span class="dv">3</span>),</span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>      <span class="at">Value =</span> <span class="fu">c</span>(<span class="fu">daily_cycle</span>(obs_df<span class="sc">$</span>Date, obs_df[[v]]),</span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>                <span class="fu">daily_cycle</span>(mod_df<span class="sc">$</span>Date, mod_df[[v]]),</span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>                <span class="fu">daily_cycle</span>(mod_df<span class="sc">$</span>Date, mod_df[[<span class="fu">paste0</span>(v, <span class="st">"_adj"</span>)]])),</span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>      <span class="at">Series =</span> <span class="fu">rep</span>(series, <span class="at">each =</span> <span class="dv">365</span>)</span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>  }))</span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>  cyc<span class="sc">$</span>Variable <span class="ot">=</span> <span class="fu">factor</span>(cyc<span class="sc">$</span>Variable, <span class="at">levels =</span> labels[vars])</span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>  cyc<span class="sc">$</span>Series <span class="ot">=</span> <span class="fu">factor</span>(cyc<span class="sc">$</span>Series, <span class="at">levels =</span> series)</span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(cyc, <span class="fu">aes</span>(Day, Value, <span class="at">colour =</span> Series)) <span class="sc">+</span></span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_line</span>(<span class="at">linewidth =</span> .<span class="dv">8</span>) <span class="sc">+</span></span>
+<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">setNames</span>(<span class="fu">c</span>(ev<span class="sc">$</span>ocean, ev<span class="sc">$</span>rust, ev<span class="sc">$</span>river), series)) <span class="sc">+</span></span>
+<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">62</span>, <span class="dv">123</span>, <span class="dv">182</span>, <span class="dv">243</span>, <span class="dv">304</span>),</span>
+<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a>                       <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Sep"</span>, <span class="st">"Nov"</span>, <span class="st">"Jan"</span>, <span class="st">"Mar"</span>, <span class="st">"May"</span>, <span class="st">"Jul"</span>)) <span class="sc">+</span></span>
+<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a>    <span class="fu">facet_wrap</span>(<span class="sc">~</span> Variable, <span class="at">scales =</span> <span class="st">"free_y"</span>) <span class="sc">+</span></span>
+<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">strip.text =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">colour =</span> ev<span class="sc">$</span>ocean))</span>
+<span id="cb12-40"><a href="#cb12-40" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-41"><a href="#cb12-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-42"><a href="#cb12-42" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_cycle_correction</span>(hist_obs, histCNRM_MBCn_adj)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-biascorr_acycle" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-biascorr_acycle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="05-bias-correction_files/figure-html/fig-biascorr_acycle-1.png" class="img-fluid figure-img" width="1800">
+<img src="05-bias-correction_files/figure-html/fig-biascorr_acycle-1.png" class="img-fluid figure-img" width="1350">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-biascorr_acycle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2: Seasonal Cycle of Precipitation (top row) and PET (bottom row) over the Hydrological Year: observed (black), raw model (red), and bias-corrected (blue) simulations for historical and future scenarios. Bias correction is performed using the MBCn algorithm.
+Figure&nbsp;2: Mean seasonal cycle of precipitation (left) and PET (right) over the historical period, by hydrological year: observations, raw CNRM simulation and MBCn bias-corrected simulation.
 </figcaption>
 </figure>
 </div>
@@ -579,10 +527,10 @@ Hint: Target benchmarks
 <div id="fig-biascorr_hist_smhi" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-biascorr_hist_smhi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="05-bias-correction_files/figure-html/fig-biascorr_hist_smhi-1.png" class="img-fluid figure-img" width="1800">
+<img src="05-bias-correction_files/figure-html/fig-biascorr_hist_smhi-1.png" class="img-fluid figure-img" width="1350">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-biascorr_hist_smhi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;3: MBCn bias correction results: Q-Q plots comparing observed precipitation (Precip) and PET with raw and bias-corrected RCM (SMHI-MPI) using the MBCn algorithm over the historical period.
+Figure&nbsp;3: Q-Q plots of daily precipitation (wet days) and PET over the historical period: raw and bias-corrected SMHI-MPI simulations against observations. The dashed line is the 1:1 line.
 </figcaption>
 </figure>
 </div>
@@ -593,10 +541,10 @@ Figure&nbsp;3: MBCn bias correction results: Q-Q plots comparing observed precip
 <div id="fig-biascorr_acycle_smhi" class="quarto-figure quarto-figure-left quarto-float">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-biascorr_acycle_smhi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="05-bias-correction_files/figure-html/fig-biascorr_acycle_smhi-1.png" class="img-fluid figure-img" width="1800">
+<img src="05-bias-correction_files/figure-html/fig-biascorr_acycle_smhi-1.png" class="img-fluid figure-img" width="1350">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-biascorr_acycle_smhi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;4: Seasonal Cycle of Precipitation (top row) and PET (bottom row) over the Hydrological Year: observed (black), raw model (red), and bias-corrected (blue) simulations for historical and future scenarios. Bias correction is performed using the MBCn algorithm.
+Figure&nbsp;4: Mean seasonal cycle of precipitation (left) and PET (right) over the historical period, by hydrological year: observations, raw SMHI-MPI simulation and MBCn bias-corrected simulation.
 </figcaption>
 </figure>
 </div>
