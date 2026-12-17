@@ -1,4 +1,5 @@
 /* Keep the figures of the extreme value course compact in height */
 main.content .cell-output-display img,
-main.content figure img { max-height: 21rem; width: auto; max-width: 100%; }
+main.content figure img { max-height: 27rem; width: auto; max-width: 100%; }
 main.content .cell-output-display { margin-block: .5rem 1rem; }
+main.content #fig-calibgr4j img { max-height: 38rem; }

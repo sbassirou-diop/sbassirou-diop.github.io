@@ -267,8 +267,9 @@ Finally, we can vizualize the results of the GR4J model calibration. The **`airG
 #| eval: true
 #| message: false
 #| warning: false
-#| fig-width: 12
-#| fig-height: 5
+#| fig-width: 11
+#| fig-height: 8
+#| par: false
 #| label: fig-calibgr4j
 #| fig-cap: "GR4J model calibration results: top row shows the total precipitation time series; second row displays observed versus simulated discharge; third row (bottom-left) presents the interannual average of daily simulated and observed discharge; bottom-middle shows the cumulative frequency plot of simulated and observed discharge; and bottom-right illustrates the correlation between simulated and observed discharge."
 
@@ -446,18 +447,31 @@ Unlike the **`airGR package`**, which provides a dedicated **built-in plotting f
 ```{r}
 #| echo: true
 #| eval: true
-#| fig-width: 12
-#| fig-height: 5
+#| warning: false
+#| message: false
+#| code-fold: true
+#| code-summary: Show the code
+#| fig-width: 9
+#| fig-height: 4
 #| label: fig-calibihacres
-#| fig-cap: "IHACRES model calibration results: observed versus simulated discharge."
+#| fig-cap: "IHACRES model calibration results: observed and simulated daily discharge (mm/day)."
 
-library(lattice)
-library(latticeExtra)
+library(ggplot2)
 
-xyplot(fit_ihacres,
-       with.standard = TRUE,
-       xlab = "Time",
-       ylab = "Discharge (m3/s)")
+qsim = fitted(fit_ihacres, all = TRUE)
+qobs = ts_data[, "Q"]
+
+ihacres_plot = rbind(
+  data.frame(Date = index(qobs), Q = as.numeric(qobs), Series = "Observed"),
+  data.frame(Date = index(qsim), Q = as.numeric(qsim), Series = "IHACRES")
+)
+ihacres_plot$Series = factor(ihacres_plot$Series, levels = c("Observed", "IHACRES"))
+
+ggplot(ihacres_plot, aes(Date, Q, colour = Series)) +
+  geom_line(linewidth = .35, na.rm = TRUE) +
+  scale_colour_manual(values = c(Observed = ev$ocean, IHACRES = ev$rust)) +
+  scale_x_date(date_breaks = "5 years", date_labels = "%Y") +
+  labs(x = NULL, y = "Discharge (mm/day)")
 ```
 
 

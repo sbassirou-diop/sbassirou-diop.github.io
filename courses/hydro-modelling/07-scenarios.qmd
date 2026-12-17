@@ -122,46 +122,31 @@ Now we plot the **mean daily discharge** over the hydrological year to evaluate 
 #| eval: true
 #| warning: false
 #| message: false
-#| fig-width: 10
-#| fig-height: 6
 #| code-fold: true
 #| code-summary: Show the code
+#| fig-width: 9
+#| fig-height: 4
 #| label: fig-climate_sign_avg_mean_doyQ
-#| fig-cap: "Mean daily discharge simulated by GR4J using bias-corrected RCM data under historical, RCP4.5, and RCP8.5 scenarios."
+#| fig-cap: "Mean daily discharge (30-day moving average) simulated by GR4J with bias-corrected CNRM data: historical period (1977-2005) and end of the century (2070-2098) under RCP4.5 and RCP8.5."
 
-all_days = histGR4J_CNRM$HydroDOY
+library(ggplot2)
 
-hist_rm  = rollmean(histGR4J_CNRM$MeanDailyQ,  k = 20, align = "center", fill = NA)
-rcp45_rm = rollmean(rcp45GR4J_CNRM$MeanDailyQ, k = 20, align = "center", fill = NA)
-rcp85_rm = rollmean(rcp85GR4J_CNRM$MeanDailyQ, k = 20, align = "center", fill = NA)
+scen = c("Historical", "RCP4.5", "RCP8.5")
+scen_cols = setNames(c(ev$ocean, ev$river, ev$rust), scen)
 
-y_range = range(c(hist_rm, rcp45_rm, rcp85_rm), na.rm = TRUE)
+smooth30 = function(x) as.numeric(stats::filter(x, rep(1 / 30, 30), sides = 2, circular = TRUE))
 
-plot(histGR4J_CNRM$HydroDOY, hist_rm,
-     type = "l", lwd = 1.5,
-     lty = 3,
-     col = ev$ocean,
-     ylim = y_range,
-     cex.lab = 1.2, 
-     cex.axis = 1.2,
-     xlab = "Hydrological day",
-     ylab = "Mean daily discharge (m³/s)")
+cycle_data = bind_rows(Map(function(df, name) {
+  df = df %>% filter(HydroDOY >= 1, HydroDOY <= 365)
+  data.frame(Day = df$HydroDOY, Q = smooth30(df$MeanDailyQ), Scenario = name)
+}, list(histGR4J_CNRM, rcp45GR4J_CNRM, rcp85GR4J_CNRM), scen))
 
-lines(rcp45GR4J_CNRM$HydroDOY, rcp45_rm,
-      col = ev$river, lwd = 1.5, lty = 1)
-
-lines(rcp85GR4J_CNRM$HydroDOY, rcp85_rm,
-      col = ev$rust, lwd = 1.5, lty = 1)
-
-legend("topright",
-       legend = c("GR4J with Bias corrected RCM-HIST", 
-                  "GR4J with Bias corrected RCM-RCP4.5", 
-                  "GR4J with Bias corrected RCM-RCP8.5"),
-       col = c(ev$ocean, ev$river, ev$rust),
-       lty = c(3, 1, 1),
-       lwd = 2,
-       bty = "o")
-
+ggplot(cycle_data, aes(Day, Q, colour = Scenario)) +
+  geom_line(linewidth = .8) +
+  scale_colour_manual(values = scen_cols) +
+  scale_x_continuous(breaks = c(1, 31, 62, 92, 123, 154, 182, 213, 243, 274, 304, 335),
+                     labels = month.abb[c(9:12, 1:8)]) +
+  labs(x = NULL, y = "Mean daily discharge (m³/s)")
 ```
 
 
@@ -172,61 +157,40 @@ We also plot the **mean monthly discharge**
 #| eval: true
 #| warning: false
 #| message: false
-#| fig-width: 10
-#| fig-height: 4
 #| code-fold: true
 #| code-summary: Show the code
+#| fig-width: 9
+#| fig-height: 4
 #| label: fig-climate_sign_avg_mean_monthQ
-#| fig-cap: "Mean monthly discharge simulated by GR4J using bias-corrected RCM data under historical, RCP4.5, and RCP8.5 scenarios."
+#| fig-cap: "Mean monthly discharge simulated by GR4J with bias-corrected CNRM data: historical period (1977-2005) and end of the century (2070-2098) under RCP4.5 and RCP8.5."
 
-compute_monthly_mean = function(df, Q_col) {
+compute_monthly_mean = function(df, scenario, Q_col = "Qsim") {
   df %>%
     mutate(
-      Date = as.Date(Date),
-      Month = month(Date)
+      # GR4J returns mm/day: convert to m3/s (catchment area: 178 km2)
+      Q_val = (.data[[Q_col]] * 178) / 86.4,
+      Month = month(as.Date(Date))
     ) %>%
     group_by(Month) %>%
-    summarise(
-      MeanQ = mean(.data[[Q_col]], na.rm = TRUE),
-      .groups = "drop"
-    ) %>%
-    arrange(Month)
+    summarise(MeanQ = mean(Q_val, na.rm = TRUE), .groups = "drop") %>%
+    mutate(Scenario = scenario)
 }
 
-hist_mon  = compute_monthly_mean(gr4jsim_hist_CNRM,  "Qsim")
-rcp45_mon = compute_monthly_mean(gr4jsim_rcp45_CNRM, "Qsim")
-rcp85_mon = compute_monthly_mean(gr4jsim_rcp85_CNRM, "Qsim")
-
 hydro_months = c(9:12, 1:8)
-hydro_labels = month.abb[hydro_months]
 
-hist_mon  = hist_mon  %>% slice(match(hydro_months, Month))
-rcp45_mon = rcp45_mon %>% slice(match(hydro_months, Month))
-rcp85_mon = rcp85_mon %>% slice(match(hydro_months, Month))
+monthly_data = bind_rows(
+  compute_monthly_mean(gr4jsim_hist_CNRM,  "Historical"),
+  compute_monthly_mean(gr4jsim_rcp45_CNRM, "RCP4.5"),
+  compute_monthly_mean(gr4jsim_rcp85_CNRM, "RCP8.5")
+) %>%
+  mutate(Month = factor(Month, levels = hydro_months, labels = month.abb[hydro_months]))
 
-bar_mat = rbind(
-  HIST   = hist_mon$MeanQ,
-  RCP4.5 = rcp45_mon$MeanQ,
-  RCP8.5 = rcp85_mon$MeanQ
-)
-
-
-barplot(bar_mat,
-        beside = TRUE,
-        col = c(ev$ocean, ev$river, ev$rust),
-        border = ev$mute,
-        ylab = "Mean monthly discharge (m³/s)",
-        xlab = "",
-        cex.lab = 1.2, 
-        cex.axis = 1.2,
-        names.arg = hydro_labels,
-        legend.text = rownames(bar_mat),
-        args.legend = list(
-          x = "topright",
-          bty = "o",
-          cex = 1.5
-        ))
-
+ggplot(monthly_data, aes(Month, MeanQ, fill = Scenario)) +
+  geom_col(position = position_dodge(width = .8), width = .72) +
+  scale_fill_manual(values = scen_cols) +
+  scale_y_continuous(expand = expansion(mult = c(0, .06))) +
+  labs(x = NULL, y = "Mean monthly discharge (m³/s)") +
+  theme(panel.grid.major.x = element_blank())
 ```
 
 
@@ -239,19 +203,18 @@ To assess the impact of climate change on high flows, we performed an extreme va
 #| eval: true
 #| warning: false
 #| message: false
-#| fig-width: 10
-#| fig-height: 6
 #| code-fold: true
 #| code-summary: Show the code
+#| fig-width: 9
+#| fig-height: 4.5
 #| label: fig-climate_sign_rl
-#| fig-cap: "Return level plots for annual maximum flow (AMF) simulated by the GR4J model. Curves represent the GEV distribution fitted using the Generalized Maximum Likelihood Estimation (GMLE) for the historical (1970-2000) and future (2070-2100) periods under RCP4.5 and RCP8.5 scenarios."
+#| fig-cap: "Return levels of the annual maximum flow simulated by GR4J with bias-corrected CNRM data, for the historical period (1977-2005) and the end of the century (2070-2098) under RCP4.5 and RCP8.5. Lines: GEV distributions fitted by Generalized Maximum Likelihood (GMLE). Points: simulated annual maxima at their empirical return periods (Gringorten plotting position)."
 
-extract_amax = function(df, Q_col = "Qsim") 
+extract_amax = function(df, Q_col = "Qsim")
 {
   df %>%
     mutate(
-      # Revert selected Q from mm to m3/s (assuming area is 178 km2)
-      # .data[[...]] allows us to reference the column dynamically
+      # Convert from mm/day to m3/s (catchment area: 178 km2)
       Q_val = (.data[[Q_col]] * 178) / 86.4,
       Date = as.Date(Date),
       # Define Water Year (Sept 1st)
@@ -262,52 +225,39 @@ extract_amax = function(df, Q_col = "Qsim")
     pull(AMF)
 }
 
-# extract annual maximum flow
-amf_hist = extract_amax(gr4jsim_hist_CNRM)
-amf_rcp45 = extract_amax(gr4jsim_rcp45_CNRM)
-amf_rcp85 = extract_amax(gr4jsim_rcp85_CNRM)
+# annual maximum flows of each scenario
+amf = list(
+  "Historical" = extract_amax(gr4jsim_hist_CNRM),
+  "RCP4.5"     = extract_amax(gr4jsim_rcp45_CNRM),
+  "RCP8.5"     = extract_amax(gr4jsim_rcp85_CNRM)
+)
 
-# fit the GEV distribution using the L-moments
-fit_hist  = fevd(amf_hist, type = "GEV", method = "GMLE")
-fit_rcp45 = fevd(amf_rcp45, type = "GEV", method = "GMLE")
-fit_rcp85 = fevd(amf_rcp85, type = "GEV", method = "GMLE")
+# fit a GEV distribution to each sample (GMLE)
+fits = lapply(amf, fevd, type = "GEV", method = "GMLE")
 
-# Create a sequence of flow values (Annual Maxima)
-flow_range = seq(min(c(amf_hist, amf_rcp45, amf_rcp85)), 
-                  max(c(amf_hist, amf_rcp45, amf_rcp85)), 
-                  length.out = 200)
+# return level = quantile of non-exceedance probability 1 - 1/T
+periods = exp(seq(log(1.1), log(100), length.out = 200))
 
-# Calculate probabilities for each scenario using the fitted parameters
-p_hist  = extRemes::pevd(flow_range, loc = fit_hist$results$par[1], 
-                         scale = fit_hist$results$par[2], 
-                         shape = fit_hist$results$par[3])
+rl_curves = bind_rows(lapply(scen, function(s) {
+  p = fits[[s]]$results$par
+  data.frame(
+    Scenario = s, T = periods,
+    Q = extRemes::qevd(1 - 1 / periods, loc = p[1], scale = p[2], shape = p[3], type = "GEV")
+  )
+}))
 
-p_rcp45 = extRemes::pevd(flow_range, loc = fit_rcp45$results$par[1], 
-                         scale = fit_rcp45$results$par[2], 
-                         shape = fit_rcp45$results$par[3])
+rl_points = bind_rows(lapply(scen, function(s) {
+  x = sort(amf[[s]])
+  prob = (seq_along(x) - 0.44) / (length(x) + 0.12)
+  data.frame(Scenario = s, T = 1 / (1 - prob), Q = x)
+}))
 
-p_rcp85 = extRemes::pevd(flow_range, loc = fit_rcp85$results$par[1], 
-                         scale = fit_rcp85$results$par[2], 
-                         shape = fit_rcp85$results$par[3])
-
-
-# Plot the Probability (CDF)
-plot(flow_range, p_hist, type = "l", lwd = 2, col = ev$ocean, lty = 2,
-     xlab = "Annual Maximum Flow [m3.s]", 
-     ylab = "Probability")
-
-lines(flow_range, p_rcp45, col = ev$river, lwd = 2, lty = 2)
-lines(flow_range, p_rcp85, col = ev$rust, lwd = 2, lty = 2)
-
-legend("bottomright", 
-       legend = c("GR4J with Bias corrected RCM-HIST", 
-                  "GR4J with Bias corrected RCM-RCP4.5", 
-                  "GR4J with Bias corrected RCM-RCP8.5"),
-       col = c(ev$ocean, ev$river, ev$rust),
-       lty = c(2, 2, 2), 
-       lwd = 2,
-       bty = "o",
-       cex = .9)
+ggplot(rl_curves, aes(T, Q, colour = Scenario)) +
+  geom_line(linewidth = .8) +
+  geom_point(data = rl_points, size = 1.6, alpha = .65) +
+  scale_colour_manual(values = scen_cols) +
+  scale_x_log10(breaks = c(2, 5, 10, 20, 50, 100)) +
+  labs(x = "Return period (years)", y = "Annual maximum flow (m³/s)")
 ```
 
 

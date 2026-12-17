@@ -108,6 +108,8 @@ library(package_name)
 
 📦 [**`{tidyr}`**](https://tidyr.tidyverse.org/) — Help you create tidy data.
 
+📦 [**`{ggplot2}`**](https://ggplot2.tidyverse.org/) — Create graphics based on the grammar of graphics.
+
 📦 [**`{zoo}`**](https://cran.r-project.org/web/packages/zoo/index.html) — Tools and functions for time series analysis and manipulation.
 
 📦 [**`{trend}`**](https://cran.r-project.org/web/packages/trend/index.html) — Provides non-parametric tests for trend detection.

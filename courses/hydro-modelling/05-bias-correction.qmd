@@ -154,7 +154,7 @@ rcp85CNRM_MBCn_adj = MBCnSeasonalRCP85[['proj']]
 
 #### Visualizing bias correction results
 
-To visualize the bias correction results, we plot the **`Empirical Cumulative Distribution Functions (ECDFs)`** to validate the effectiveness of the **`MBCn algorithm`**.
+To visualize the bias correction results, we first compare the quantiles of the observed and simulated distributions with **Q-Q plots**, to check the effectiveness of the **`MBCn algorithm`**.
 
 ```{r}
 #| echo: true
@@ -163,62 +163,43 @@ To visualize the bias correction results, we plot the **`Empirical Cumulative Di
 #| message: false
 #| code-fold: true
 #| code-summary: Show the code
-#| fig-width: 12
-#| fig-height: 5
+#| fig-width: 9
+#| fig-height: 4.2
 #| label: fig-biascorr_hist
-#| fig-cap: "MBCn bias correction results: Q-Q plots comparing observed precipitation (Precip) and PET with raw and bias-corrected RCM using the MBCn algorithm over the historical period."
+#| fig-cap: "Q-Q plots of daily precipitation (wet days) and PET over the historical period: raw and bias-corrected CNRM simulations against observations. The dashed line is the 1:1 line."
 
-# variables to plot
-vars = c("PR", "PET")
+library(ggplot2)
 
-# plot layout
-par(mfrow = c(1, 2), mar = c(5, 4, 3, 2)) 
+# Q-Q plot of the raw and bias-corrected model against the observations
+plot_qq_correction = function(obs_df, mod_df, vars = c("PR", "PET")) {
+  labels = c(PR = "Precipitation, wet days (mm/day)", PET = "PET (mm/day)")
+  probs = seq(.001, .999, length.out = 400)
 
-for (v in vars) {
-  adj_v = paste0(v, "_adj")
+  qq = bind_rows(lapply(vars, function(v) {
+    keep = function(x) {
+      x = x[!is.na(x)]
+      if (v == "PR") x[x > 0.1] else x
+    }
+    q = function(x) as.numeric(quantile(keep(x), probs))
+    obs = q(obs_df[[v]])
+    rbind(
+      data.frame(Variable = labels[[v]], Obs = obs, Model = q(mod_df[[v]]), Series = "Raw RCM"),
+      data.frame(Variable = labels[[v]], Obs = obs, Model = q(mod_df[[paste0(v, "_adj")]]), Series = "Bias-corrected RCM")
+    )
+  }))
+  qq$Variable = factor(qq$Variable, levels = labels[vars])
+  qq$Series = factor(qq$Series, levels = c("Raw RCM", "Bias-corrected RCM"))
 
-  obs = na.omit(hist_obs[[v]])
-  raw = na.omit(histCNRM_MBCn_adj[[v]])
-  adj = na.omit(histCNRM_MBCn_adj[[adj_v]])
-
-  if (v == "PR") {
-    obs = obs[obs > 0.1]
-    raw = raw[raw > 0.1]
-    adj = adj[adj > 0.1]
-  }
-
-  lims = range(c(obs, raw, adj))
-
-  qqPlot(x = obs, y = raw,
-         plot.type = "Q-Q",
-         qq.line.type = "0-1", 
-         add.line = TRUE,
-         points.col = ev$rust,
-         line.col = ev$grey,
-         cex = 1.2,
-         pch = 1,
-         cex.main = 1.3,
-         cex.lab = 1.5,
-         cex.axis = 1.4,
-         xlim = lims, ylim = lims,
-         main = paste("MBCn - ", ifelse(v=="PR", "Precip.", "PET")),
-         xlab = "Observations [mm.d]",
-         ylab = "RCM data [mm.d]")
-
-  coords_adj = qqPlot(x = obs, y = adj, plot.it = FALSE)
-  points(coords_adj$x, coords_adj$y,
-         col = ev$river,
-         pch = 1, cex = 1.2)
-
-  legend("topleft", 
-         legend = c("Obs. vs Raw RCM", "Obs. vs  Bias-corrected RCM"),
-         col = c(ev$rust, ev$river),
-         pch = 1,
-         bty = "o",
-         cex = 1.3,
-         pt.lwd = 2,
-         pt.cex = 1.5)
+  ggplot(qq, aes(Obs, Model, colour = Series)) +
+    geom_abline(colour = ev$grey, linetype = 2) +
+    geom_point(size = 1.3, alpha = .75) +
+    scale_colour_manual(values = c("Raw RCM" = ev$rust, "Bias-corrected RCM" = ev$river)) +
+    facet_wrap(~ Variable, scales = "free") +
+    labs(x = "Observed quantiles", y = "Model quantiles") +
+    theme(strip.text = element_text(face = "bold", colour = ev$ocean))
 }
+
+plot_qq_correction(hist_obs, histCNRM_MBCn_adj)
 ```
 
 To better understand the seasonal patterns of precipitation and potential evapotranspiration, we compute the mean daily cycle over all years. Unlike a standard calendar year, we align the daily cycle with the hydrological year, starting on September 1st. This allows us to capture the seasonal dynamics of wet and dry periods consistently. To reduce day-to-day variability and highlight the underlying seasonal signal, the resulting daily series are further smoothed using a centered 30-day rolling mean before visualization.
@@ -226,90 +207,57 @@ To better understand the seasonal patterns of precipitation and potential evapot
 ```{r}
 #| echo: true
 #| eval: true
-#| code-fold: true
-#| code-summary: Show the code
 #| warning: false
 #| message: false
-#| fig-width: 12
-#| fig-height: 5
+#| code-fold: true
+#| code-summary: Show the code
+#| fig-width: 9
+#| fig-height: 3.8
 #| label: fig-biascorr_acycle
-#| fig-cap: "Seasonal Cycle of Precipitation (top row) and PET (bottom row) over the Hydrological Year: observed (black), raw model (red), and bias-corrected (blue) simulations for historical and future scenarios. Bias correction is performed using the MBCn algorithm."
+#| fig-cap: "Mean seasonal cycle of precipitation (left) and PET (right) over the historical period, by hydrological year: observations, raw CNRM simulation and MBCn bias-corrected simulation."
 
-# Helper: compute hydrological day of year (1 = 1 Sept)
-hydro_doy = function(dates)
-{
-  # Shift the year so that 1 Sept = day 1
-  doy = yday(dates - months(8))
-  return(doy)
+# Day of the hydrological year (1 = 1 September)
+hydro_doy = function(dates) {
+  start_year = year(dates) - (month(dates) < 9)
+  doy = as.integer(as.Date(dates) - as.Date(paste0(start_year, "-09-01"))) + 1
+  pmin(doy, 365)
 }
 
-
-# Daily climatology based on hydrological year
-daily_climatology_hydro = function(df, vars = c("PR_adj", "PET_adj")) 
-{
-  df %>%
-    mutate(HydroDOY = hydro_doy(Date)) %>%
-    group_by(HydroDOY) %>%
-    summarise(across(all_of(vars), ~mean(.x, na.rm = TRUE))) %>%
-    ungroup()
+# Mean daily cycle, smoothed with a centred 30-day moving average
+# (circular, so that the end of August connects to the start of September)
+daily_cycle = function(dates, x) {
+  clim = as.numeric(tapply(x, hydro_doy(dates), mean, na.rm = TRUE))
+  as.numeric(stats::filter(clim, rep(1 / 30, 30), sides = 2, circular = TRUE))
 }
 
-rollm = function(x) rollmean(x, k = 30, fill = NA, align = "right")
+plot_cycle_correction = function(obs_df, mod_df, vars = c("PR", "PET")) {
+  labels = c(PR = "Precipitation (mm/day)", PET = "PET (mm/day)")
+  series = c("Observed", "Raw RCM", "Bias-corrected RCM")
 
-par(mfcol = c(1,2), mar = c(5, 5, 2, 1))
+  cyc = bind_rows(lapply(vars, function(v) {
+    data.frame(
+      Variable = labels[[v]],
+      Day = rep(1:365, 3),
+      Value = c(daily_cycle(obs_df$Date, obs_df[[v]]),
+                daily_cycle(mod_df$Date, mod_df[[v]]),
+                daily_cycle(mod_df$Date, mod_df[[paste0(v, "_adj")]])),
+      Series = rep(series, each = 365)
+    )
+  }))
+  cyc$Variable = factor(cyc$Variable, levels = labels[vars])
+  cyc$Series = factor(cyc$Series, levels = series)
 
-# scenarios = c("Hist", "RCP4.5", "RCP8.5")
-scenarios = "Hist"
-vars = c("PR", "PET")
-cols = c(ev$ocean, ev$rust, ev$river)  # Observed, Raw, Bias-corrected
-
-raw_list = list(
-  "Hist"  = histCNRM_MBCn_adj
-  # "RCP4.5" = rcp45CNRM_MBCn_adj,
-  # "RCP8.5" = rcp85CNRM_MBCn_adj
-)
-
-obs_list = list(
-  "Hist" = hist_obs
-  # "RCP4.5" = hist_obs,
-  # "RCP8.5" = hist_obs
-)
-
-for(v in vars) {
-  for(scn in scenarios) {
-    
-    # Observed, Raw, Bias-corrected
-    obs_val = daily_climatology_hydro(obs_list[[scn]], vars = v)[[v]]
-    raw_val = daily_climatology_hydro(raw_list[[scn]], vars = v)[[v]]
-    adj_val = daily_climatology_hydro(raw_list[[scn]], vars = paste0(v, "_adj"))[[paste0(v, "_adj")]]
-    
-    # Apply rolling mean
-    obs_val  = rollm(obs_val)
-    raw_val  = rollm(raw_val)
-    adj_val  = rollm(adj_val)
-    
-    # Axis limits
-    x_lim = c(1, 365)
-    y_lim = range(c(obs_val, raw_val, adj_val), na.rm = TRUE)
-    
-    # Plot panel
-    plot(1:365, obs_val, type="l", lwd=2, col=cols[1], ylim=y_lim,
-         xlab="Hydro day of year", 
-         ylab=ifelse(v=="PR", "Precip", "PET"),
-         main=paste(ifelse(v=="PR", "Precip", "PET"), "-", scn),
-         cex.lab = 1.5,   # axis labels
-         cex.axis = 1.3,  # axis numbers
-         cex.main = 1.5)
-    lines(1:365, raw_val, col=cols[2], lwd=1, lty=2)
-    lines(1:365, adj_val, col=cols[3], lwd=1, lty=3)
-    
-    # Legend only for top-left panel (PR-Hist)
-    if(v == "PR" && scn == "Hist") {
-      legend("topright", legend=c("Observed", "Raw Model", "Bias-corrected"),
-             col=cols, lwd=c(2,1.5,1.5), lty=c(1,2,3), bty="o", cex=1.2)
-    }
-  }
+  ggplot(cyc, aes(Day, Value, colour = Series)) +
+    geom_line(linewidth = .8) +
+    scale_colour_manual(values = setNames(c(ev$ocean, ev$rust, ev$river), series)) +
+    scale_x_continuous(breaks = c(1, 62, 123, 182, 243, 304),
+                       labels = c("Sep", "Nov", "Jan", "Mar", "May", "Jul")) +
+    facet_wrap(~ Variable, scales = "free_y") +
+    labs(x = NULL, y = NULL) +
+    theme(strip.text = element_text(face = "bold", colour = ev$ocean))
 }
+
+plot_cycle_correction(hist_obs, histCNRM_MBCn_adj)
 ```
 
 As in the previous sections, the bias-corrected climate datasets are saved using the **`saveRDS()`** function. This approach preserves the internal structure of the **R objects** (lists and data frames) and facilitates efficient reloading and reuse in subsequent processing steps.
@@ -414,149 +362,32 @@ rcp85SMHI_MPI_MBCn_adj = MBCnSeasonalRCP85[['proj']]
 ```{r}
 #| echo: false
 #| eval: true
-#| code-fold: true
-#| code-summary: Show the code
 #| warning: false
 #| message: false
-#| fig-width: 12
-#| fig-height: 5
+#| code-fold: true
+#| code-summary: Show the code
+#| fig-width: 9
+#| fig-height: 4.2
 #| label: fig-biascorr_hist_smhi
-#| fig-cap: "MBCn bias correction results: Q-Q plots comparing observed precipitation (Precip) and PET with raw and bias-corrected RCM (SMHI-MPI) using the MBCn algorithm over the historical period."
+#| fig-cap: "Q-Q plots of daily precipitation (wet days) and PET over the historical period: raw and bias-corrected SMHI-MPI simulations against observations. The dashed line is the 1:1 line."
 
-vars = c("PR", "PET")
-
-par(mfrow = c(1, 2), mar = c(5, 4, 3, 2)) 
-
-for (v in vars) {
-  adj_v = paste0(v, "_adj")
-
-  obs = na.omit(hist_obs[[v]])
-  raw = na.omit(histSMHI_MPI_MBCn_adj[[v]])
-  adj = na.omit(histSMHI_MPI_MBCn_adj[[adj_v]])
-
-  if (v == "PR") {
-    obs = obs[obs > 0.1]
-    raw = raw[raw > 0.1]
-    adj = adj[adj > 0.1]
-  }
-
-  lims = range(c(obs, raw, adj))
-
-  qqPlot(x = obs, y = raw,
-         plot.type = "Q-Q",
-         qq.line.type = "0-1", 
-         add.line = TRUE,
-         points.col = ev$rust,
-         line.col = ev$grey,
-         cex = 1.2,
-         pch = 1,
-         cex.main = 1.3,
-         cex.lab = 1.5,
-         cex.axis = 1.4,
-         xlim = lims, ylim = lims,
-         main = paste("MBCn - ", ifelse(v=="PR", "Precip.", "PET")),
-         xlab = "Observations [mm.d]",
-         ylab = "RCM data [mm.d]")
-
-  coords_adj = qqPlot(x = obs, y = adj, plot.it = FALSE)
-  points(coords_adj$x, coords_adj$y,
-         col = ev$river,
-         pch = 1, cex = 1.2)
-
-  legend("bottomright", 
-         legend = c("Obs. vs Raw RCM", "Obs. vs  Bias-corrected RCM"),
-         col = c(ev$rust, ev$river),
-         pch = 1,
-         bty = "o",
-         cex = 1.3,
-         pt.lwd = 2,
-         pt.cex = 1.5)
-}
+plot_qq_correction(hist_obs, histSMHI_MPI_MBCn_adj)
 ```
 
 
 ```{r}
 #| echo: false
 #| eval: true
-#| code-fold: true
-#| code-summary: Show the code
 #| warning: false
 #| message: false
-#| fig-width: 12
-#| fig-height: 5
+#| code-fold: true
+#| code-summary: Show the code
+#| fig-width: 9
+#| fig-height: 3.8
 #| label: fig-biascorr_acycle_smhi
-#| fig-cap: "Seasonal Cycle of Precipitation (top row) and PET (bottom row) over the Hydrological Year: observed (black), raw model (red), and bias-corrected (blue) simulations for historical and future scenarios. Bias correction is performed using the MBCn algorithm."
+#| fig-cap: "Mean seasonal cycle of precipitation (left) and PET (right) over the historical period, by hydrological year: observations, raw SMHI-MPI simulation and MBCn bias-corrected simulation."
 
-# Helper: compute hydrological day of year (1 = 1 Sept)
-hydro_doy = function(dates)
-{
-  # Shift the year so that 1 Sept = day 1
-  doy = yday(dates - months(8))
-  return(doy)
-}
-
-
-# Daily climatology based on hydrological year
-daily_climatology_hydro = function(df, vars = c("PR_adj", "PET_adj")) 
-{
-  df %>%
-    mutate(HydroDOY = hydro_doy(Date)) %>%
-    group_by(HydroDOY) %>%
-    summarise(across(all_of(vars), ~mean(.x, na.rm = TRUE))) %>%
-    ungroup()
-}
-
-rollm = function(x) rollmean(x, k = 30, fill = NA, align = "center")
-
-par(mfcol = c(1,2), mar = c(5, 5, 2, 1))
-
-scenarios = "Hist"
-vars = c("PR", "PET")
-cols = c(ev$ocean, ev$rust, ev$river)  # Observed, Raw, Bias-corrected
-
-raw_list = list(
-  "Hist"  = histSMHI_MPI_MBCn_adj
-)
-
-obs_list = list(
-  "Hist" = hist_obs
-)
-
-for(v in vars) {
-  for(scn in scenarios) {
-    
-    # Observed, Raw, Bias-corrected
-    obs_val = daily_climatology_hydro(obs_list[[scn]], vars = v)[[v]]
-    raw_val = daily_climatology_hydro(raw_list[[scn]], vars = v)[[v]]
-    adj_val = daily_climatology_hydro(raw_list[[scn]], vars = paste0(v, "_adj"))[[paste0(v, "_adj")]]
-    
-    # Apply rolling mean
-    obs_val  = rollm(obs_val)
-    raw_val  = rollm(raw_val)
-    adj_val  = rollm(adj_val)
-    
-    # Axis limits
-    x_lim = c(1, 365)
-    y_lim = range(c(obs_val, raw_val, adj_val), na.rm = TRUE)
-    
-    # Plot panel
-    plot(1:365, obs_val, type="l", lwd=2, col=cols[1], ylim=y_lim,
-         xlab="Hydro day of year", 
-         ylab=ifelse(v=="PR", "Precip", "PET"),
-         main=paste(ifelse(v=="PR", "Precip", "PET"), "-", scn),
-         cex.lab = 1.5,   # axis labels
-         cex.axis = 1.3,  # axis numbers
-         cex.main = 1.5)
-    lines(1:365, raw_val, col=cols[2], lwd=1, lty=2)
-    lines(1:365, adj_val, col=cols[3], lwd=1, lty=3)
-    
-    # Legend only for top-left panel (PR-Hist)
-    if(v == "PR" && scn == "Hist") {
-      legend("topright", legend=c("Observed", "Raw Model", "Bias-corrected"),
-             col=cols, lwd=c(2,1.5,1.5), lty=c(1,2,3), bty="o", cex=1.2)
-    }
-  }
-}
+plot_cycle_correction(hist_obs, histSMHI_MPI_MBCn_adj)
 ```
 
 :::

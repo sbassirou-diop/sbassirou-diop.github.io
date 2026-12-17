@@ -25,7 +25,7 @@ if (requireNamespace("ggplot2", quietly = TRUE)) {
 
 # base R plots: light frame, horizontal labels, muted axes
 knitr::knit_hooks$set(par = function(before, options) {
-  if (before && options$fig.show != "none")
+  if (before && isTRUE(options$par) && options$fig.show != "none")
     par(mar = c(3.6, 3.9, .8, .8), las = 1, bty = "l", mgp = c(2.4, .7, 0), tck = -.02,
         col.axis = ev$mute, col.lab = ev$ocean, fg = ev$mute, cex.axis = .85, cex.lab = .95)
 })
