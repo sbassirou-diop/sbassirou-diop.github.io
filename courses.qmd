@@ -39,7 +39,7 @@ A practical tutorial introducing the statistical foundations and modelling of hy
 A step-by-step guide through a complete hydro-climatic modelling chain for extreme flood analysis under climate change. It covers software setup, hydrometeorological database preparation, rainfall–runoff model calibration and validation, statistical bias correction of climate projections, and future flood simulation.
 
 ::: {.go}
-[Open the course](https://sbdiop.quarto.pub/hydro-climatic-modelling-workflow-a-practical-guide/)
+[Open the course](courses/hydro-modelling/index.qmd)
 :::
 :::
 :::

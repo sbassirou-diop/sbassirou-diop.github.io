@@ -1,0 +1,22 @@
+# Settings shared by every page of the hydro-climatic course
+lang: en
+page-layout: full
+title-block-banner: false
+engine: knitr
+bibliography: references.bib
+csl: apa.csl
+execute:
+  echo: true
+  message: false
+  warning: false
+  cache: false
+  freeze: auto
+format:
+  html:
+    css: hydro.css
+    fig-align: left
+    fig-width: 8
+    fig-height: 3.3
+    fig-dpi: 150
+    code-copy: true
+    code-overflow: wrap

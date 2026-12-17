@@ -4,10 +4,12 @@ project:
   render:
     - "*.qmd"
     - "!tp_eva/"
+    - "!tp_modhydro/"
     - "!thesis/"
   resources:
     - assets/fonts/*.woff2
     - courses/remote-sensing/rs-course-data.zip
+    - courses/hydro-modelling/hydro-course-data.zip
 
 website:
   title: "S. Bassirou Diop"

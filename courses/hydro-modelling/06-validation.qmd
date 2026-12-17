@@ -1,0 +1,405 @@
+---
+pagetitle: "Hydrological validation | Hydro-climatic modelling course"
+description: "Drive GR4J with raw and bias-corrected simulations and check how well each reproduces the seasonal cycle, mean flows, floods and low flows."
+---
+
+::: {.course-top}
+[Hydro-climatic modelling course · Chapter 6 of 7]{.kicker}
+
+# Hydrological validation of bias-corrected climate data
+
+::: {.lead-in}
+Drive GR4J with raw and bias-corrected simulations and check how well each reproduces the seasonal cycle, mean flows, floods and low flows.
+:::
+:::
+
+```{r}
+#| include: false
+source("_theme.R")
+set.seed(42)
+```
+
+## Load necessary libraries
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+library(zoo)
+library(airGR)
+library(dplyr)
+library(tidyr)
+library(lubridate)
+library(EnvStats)
+```
+
+## Load preprocessed observational data
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+hist_obs = readRDS("output_preprocessed/processed_obsdata_lez.rds")
+head(hist_obs)
+```
+
+## Hydrological validation of the CNRM bias Correction using the GR4J model (historical period)
+
+In this section, we will run hydrological experiments or simulations using the calibrated GR4J model driven by observed hydroclimatic data and bias-corrected RCMs outputs. We first load CNRM data (raw and bias-corrected) and the optimized GR4J parameters derived in the [GR4J model calibration section](04-calibration.qmd#sec-gr4jcalib).
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+# climate data
+adjCNRM_MBCn = readRDS("output_biascorrection/biascorrectedCNRM-MBCn.rds")
+lapply(adjCNRM_MBCn, function(df) head(df, 5))
+
+# GR4J params
+gr4j_param = readRDS("output_modelcalibration/fittedGR4J_lez.rds")
+gr4j_param
+```
+
+
+Before running the GR4J simulations, we source the [**`run_gr4j_simulation(...)`**](https://github.com/diopBachir/tp_modhydroclimat/blob/main/helper_functions/run_gr4j_simulation.R) helper function that prepares all required input objects for the model using already calibrated parameters. This function streamlines the simulation workflow, avoids repeating the input preparation steps, and ensures consistency across all model runs.
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+source(file.path("helper_functions", "run_gr4j_simulation.R"))
+```
+
+Reference simulation (Benchmark using station data):
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+Qobs_data = hist_obs$Q
+gr4jsim_hist_obs = run_gr4j_simulation(
+  hist_obs, "P", "PET", Qobs_data, gr4j_param
+)
+head(gr4jsim_hist_obs)
+```
+
+Next, we run the GR4J over the historical raw and bias-corrected data.
+ 
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+gr4jsim_histCNRM_raw = run_gr4j_simulation(
+  na.omit(adjCNRM_MBCn[["histCNRM_adj"]]), "PR", "PET", Qobs_data, gr4j_param
+)
+head(gr4jsim_histCNRM_raw)
+
+gr4jsim_histCNRM_adj = run_gr4j_simulation(
+  adjCNRM_MBCn[["histCNRM_adj"]], "PR_adj", "PET_adj", Qobs_data, gr4j_param
+)
+head(gr4jsim_histCNRM_adj)
+```
+
+We define the **`hydrological year`** starting on **`September 1st`**. Once the hydrological year defined, we will compute the following statistics for the observations and for each climate model simulation:
+
+- **Mean annual discharge**:
+- **Annual Maximum**
+- **Annual Minimum 7-day Discharge (VCN7)**
+- **Mean daily hydrograph over the hydrological year**
+
+Below, we source two helper functions to compute these metrics (**`compute_mean_daily_cycle(...)`** and **`compute_hydro_indices(...)`**) from the `helper_functions/` folder.
+
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+source(file.path("helper_functions", "compute_mean_daily_cycle.R"))
+source(file.path("helper_functions", "compute_hydro_indices.R"))
+```
+
+
+We can apply these functions to compute the indices for the observed and climate-model-driven GR4J simulations:
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+# Mean daily streamflow data for GR4J with observed data
+ObsmeanDaily = compute_mean_daily_cycle(
+  gr4jsim_hist_obs, "Observed", "Qobs"
+)
+
+# Mean annual discharge, Annual Maximum, and VCN7 for GR4J with observed data
+histGR4JObsMetrics = compute_hydro_indices(
+  gr4jsim_hist_obs, "GR4J with observed", "Qsim"
+)
+# head(histGR4JObsMetrics)
+
+# Mean daily streamflow data for GR4J with observed data
+histGR4JObsmeanDaily = compute_mean_daily_cycle(
+  gr4jsim_hist_obs, "GR4J with observed", "Qsim"
+)
+# head(histGR4JObsmeanDaily)
+
+# Mean annual discharge, Annual Maximum, and VCN7 for GR4J with bias-corrected data
+RawhistGR4JclimAdjMetrics = compute_hydro_indices(
+  gr4jsim_histCNRM_raw, "GR4J with raw RCM data", "Qsim"
+)
+# head(RawhistGR4JclimAdjMetrics)
+
+# Mean daily streamflow for GR4J with observed data
+RawhistGR4JclimAdjmeanDaily = compute_mean_daily_cycle(
+  gr4jsim_histCNRM_raw, "GR4J with raw RCM data", "Qsim"
+)
+# head(RawhistGR4JclimAdjmeanDaily)
+
+
+# Mean annual discharge, Annual Maximum, and VCN7 for GR4J with bias-corrected data
+AdjhistGR4JclimAdjMetrics = compute_hydro_indices(
+  gr4jsim_histCNRM_adj, "GR4J with bias-corrected data", "Qsim"
+)
+# head(AdjhistGR4JclimAdjMetrics)
+
+# Mean daily streamflow for GR4J with observed data
+AdjhistGR4JclimAdjmeanDaily = compute_mean_daily_cycle(
+  gr4jsim_histCNRM_adj, "GR4J with bias-corrected data", "Qsim"
+)
+# head(AdjhistGR4JclimAdjmeanDaily)
+```
+
+We can now compare observed indices with their simulated counterparts. For **mean annual discharge**, **annual maximum discharge**, and **VCN7**, scatter plots against the 1:1 line (QQ-plot–style comparisons) are used, as they provide a direct visualization of model bias and dispersion. In contrast, a time-series representation of the **mean daily discharge** over the hydrological year is more appropriate for assessing the model’s ability to reproduce the seasonal streamflow cycle.
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+#| fig-width: 10
+#| fig-height: 6
+#| code-fold: true
+#| code-summary: Show the code
+#| label: fig-acyclegr4j
+#| fig-cap: "Mean daily discharge simulated by GR4J using observed data, raw RCM outputs, and bias-corrected RCM data."
+
+# Combine observed, raw, and adjusted mean daily cycles into a single data frame
+daily_cycle_plot = ObsmeanDaily %>%
+  select(HydroDOY, Obs = MeanDailyQ) %>%
+  left_join(histGR4JObsmeanDaily %>% select(HydroDOY, gr4jObs = MeanDailyQ), by = "HydroDOY") %>%
+  left_join(RawhistGR4JclimAdjmeanDaily %>% select(HydroDOY, gr4jRaw = MeanDailyQ), by = "HydroDOY") %>%
+  left_join(AdjhistGR4JclimAdjmeanDaily %>% select(HydroDOY, gr4jAdj = MeanDailyQ), by = "HydroDOY")
+
+# 5-day moving average to reduce noise and highlight the seasonal signal
+daily_cycle_plot$Obs_smooth = rollmean(daily_cycle_plot$Obs, k = 30, fill = "extend")
+daily_cycle_plot$gr4jObs_smooth = rollmean(daily_cycle_plot$gr4jObs, k = 30, fill = "extend")
+daily_cycle_plot$gr4jRaw_smooth = rollmean(daily_cycle_plot$gr4jRaw, k = 30, fill = "extend")
+daily_cycle_plot$gr4jAdj_smooth = rollmean(daily_cycle_plot$gr4jAdj, k = 30, fill = "extend")
+
+par(mfrow = c(1, 1), mar = c(5, 5, 2, 2))
+
+y_range = range(c(daily_cycle_plot$Obs_smooth, 
+                  daily_cycle_plot$gr4jObs_smooth, 
+                  daily_cycle_plot$gr4jRaw_smooth, 
+                  daily_cycle_plot$gr4jAdj_smooth), na.rm = TRUE)
+
+plot(daily_cycle_plot$HydroDOY, daily_cycle_plot$Obs_smooth, 
+     type = "l", 
+     lwd = 1.9, 
+     lty = 3,
+     col = ev$ocean,
+     ylim = y_range,
+     xlab = "Days of hydrological of year", 
+     ylab = "Mean daily discharge [m3.s]",
+     xaxt = "n",
+     cex.lab = 1, 
+     cex.axis = 1,
+     cex.main = 1)
+
+axis(1, at = seq(1, 365, 15))
+
+lines(daily_cycle_plot$HydroDOY, daily_cycle_plot$gr4jObs_smooth, 
+      col = ev$green, lwd = 1.8, lty = 1)
+
+lines(daily_cycle_plot$HydroDOY, daily_cycle_plot$gr4jRaw_smooth, 
+      col = ev$rust, lwd = 1.8, lty = 1)
+
+lines(daily_cycle_plot$HydroDOY, daily_cycle_plot$gr4jAdj_smooth, 
+      col = ev$river, lwd = 1.8, lty = 1)
+
+grid(nx = NULL, ny = NULL, col = "lightgray", lty = "dotted")
+
+legend("topright", 
+       legend = c("Observed", 
+                  "GR4J with observed data", 
+                  "GR4J with raw RCM data",
+                  "GR4J with bias-corrected RCM data"),
+       col = c(ev$ocean, ev$green, ev$rust, ev$river), 
+       lwd = rep(2.5, 4), 
+       lty = c(3, rep(1,3)), 
+       bty = "o", cex = 1.1)
+```
+
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+#| fig-width: 7
+#| fig-height: 5.5
+#| code-fold: true
+#| code-summary: Show the code
+#| label: fig-scatter_an_metrics
+#| fig-cap: "QQ plot comparing of observed and simulated annual discharge metrics before and after bias correction."
+
+# Prepare the data: Join everything by WaterYear
+# We use the 'Obs' metrics (GR4J with observed data) as our X-axis reference
+plot_data = histGR4JObsMetrics %>%
+  select(WaterYear, Obs_Mean = AnMean, Obs_Max = Amax, Obs_VCN7 = minVCN7) %>%
+  left_join(RawhistGR4JclimAdjMetrics %>% 
+              select(WaterYear, Raw_Mean = AnMean, Raw_Max = Amax, Raw_VCN7 = minVCN7), 
+            by = "WaterYear") %>%
+  left_join(AdjhistGR4JclimAdjMetrics %>% 
+              select(WaterYear, Adj_Mean = AnMean, Adj_Max = Amax, Adj_VCN7 = minVCN7), 
+            by = "WaterYear")
+
+metrics = list(
+  list(obs = "Obs_Mean", var = "_Mean", title = "Annual Mean Discharge"),
+  list(obs = "Obs_Max",  var = "_Max",  title = "Annual Max Discharge"),
+  list(obs = "Obs_VCN7", var = "_VCN7", title = "Low Flow VCN7")
+)
+
+rows = c("Raw", "Adj")
+
+par(mfrow = c(2, 3), pty = "s")
+
+for(r in rows) {
+  for(m in metrics) {
+    
+    obs_vals = na.omit(plot_data[[m$obs]])
+    sim_col  = paste0(r, m$var)
+    sim_vals = na.omit(plot_data[[sim_col]])
+
+    row_lab  = ifelse(r == "Raw", "Raw RCM", "Bias-Corrected RCM")
+
+    if (m$var == "_VCN7") { # enhance viz :)
+      obs_vals = obs_vals[obs_vals < 0.31]
+      sim_vals = sim_vals[sim_vals < 0.31]
+    } 
+
+    xlab = ifelse(r == "Raw", 
+                  "GR4J with raw RCM", 
+                  "GR4J with bias-corrected RCM")
+    
+    val_range = range(c(obs_vals, sim_vals), na.rm = TRUE)
+
+    qqPlot(x = obs_vals, 
+           y = sim_vals,
+           plot.type = "Q-Q",
+           qq.line.type = "least squares", 
+           add.line = TRUE,
+           points.col = ifelse(r == "Raw", ev$rust, ev$river),
+           line.col = ev$mute,
+           pch = 3, 
+           cex = .9,
+           cex.lab = 1.1,
+           cex.axis = 1.2,
+           xlim = val_range, 
+           ylim = val_range,
+           main = paste(m$title),
+           xlab = xlab,
+           ylab = "GR4J with observed data")
+
+    grid()
+  }
+}
+```
+
+
+
+## Exercises
+
+
+### Exercise 1: Validate the SMHI-MPI bias Correction using the GR4J model (historical period)
+
+**Objectives:**
+
+- Run GR4J simulations using raw and bias-corrected **`SMHI-MPI`** climate data.
+- Compute hydrological indices (Annual Mean, Max, and VCN7) for these simulations.
+- Compare the results with the reference simulation (GR4J driven by observed station data) using a visual comparison.
+
+**Data:**
+
+The SMHI-MPI data has been preprocessed and saved in your output folder.
+
+- Climate data path: **`output_biascorrection/biascorrectedSMHI-MPI.rds`** (previous exercise)
+- Catchment Area: 178 $km^2$ (use this for conversion from $mm$ to $m^3/s$).
+
+**Instructions:**
+
+- Load the **`SMHI-MPI`** data: Use readRDS() to load the bias-corrected SMHI-MPI dataset.
+- Simulate Discharge: Use the run_gr4j_simulation() function for both the raw and adjusted SMHI-MPI variables.
+- Calculate Metrics: Apply compute_hydro_indices() and compute_mean_daily_cycle() to your results.
+- Visualize: Create a multi-panel plot (similar to @fig-scatter_an_metrics) to see if the bias correction for **`SMHI-MPI`** improves the representation of low flows (VCN7) and peaks (Amax) compared to the raw data.
+
+
+### Exercise 2: Validate the bias correction of both climate models using the calibrated IHACRES hydrological model
+
+You are invited to repeat this validation with the **calibrated IHACRES model** from [calibration chapter](04-calibration.qmd#sec-ihacrescalib): a nice exercise for those who want to explore further!
+
+::: {.callout-tip title="Tip: Run the calibrated IHACRES model using historical RCM data (CNRM)"}
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+library(hydromad)
+
+# load the calibrated IHACRES object 
+fit_ihacres = readRDS("output_modelcalibration/fittedIHACRES_lez.rds")
+
+# prepare inputs
+histRCM = adjCNRM_MBCn[["histCNRM_adj"]]
+input_data = data.frame(
+  P = as.numeric(histRCM$PR), 
+  E = as.numeric(histRCM$PET)
+)
+input_data = zoo(input_data, order.by = as.Date(histRCM$Date))
+
+# run IHACRES prediction
+Qsim_ihacres = predict(fit_ihacres, newdata = input_data)
+
+# combine with dates for convenience
+ihacres_sim = data.frame(
+  Date = histRCM$Date,
+  Qobs = hist_obs$Q,
+  Qsim = Qsim_ihacres
+)
+
+tail(ihacres_sim)
+```
+
+:::
+
+::: {.course-nav}
+[[Previous]{.dir}[Chapter 5: Bias correction]{.ttl}](05-bias-correction.qmd){.prev}
+[[Next]{.dir}[Chapter 7: Climate scenarios]{.ttl}](07-scenarios.qmd){.next}
+:::

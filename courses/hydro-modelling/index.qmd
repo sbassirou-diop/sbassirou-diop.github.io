@@ -1,0 +1,169 @@
+---
+pagetitle: "Hydro-climatic modelling workflow | Course"
+description: "A practical guide to flood analysis under climate change in R: rainfall-runoff model calibration, bias correction of climate projections and future flood simulation."
+image: hero.webp
+page-layout: full
+---
+
+::: {.hero-split}
+::: {.course-hero}
+[Open course · Hydro-climatic modelling]{.kicker}
+
+# Hydro-climatic modelling workflow
+
+::: {.lead-in}
+A step-by-step guide to flood analysis under climate change. Starting from observed data on the Lez catchment and regional climate projections, you will calibrate a rainfall-runoff model in R, correct the biases of the climate model and simulate the floods of the end of the century.
+:::
+
+::: {.btn-cv}
+[Start with chapter 1](01-introduction.qmd) [Download the data](#data){.alt}
+:::
+
+::: {.hero-authors}
+**Yves Tramblay** ([ORCID](http://orcid.org/0000-0003-0481-5330){.orcid-icon aria-label="ORCID"}), research scientist at IRD\
+**S. Bassirou Diop** ([ORCID](https://orcid.org/0009-0002-8743-3660){.orcid-icon aria-label="ORCID"}), postdoctoral researcher at IMT Mines Alès
+:::
+:::
+
+::: {.hero-figure .compact}
+![From rainfall to runoff with a hydrological model.](hero.webp){fig-alt="Illustration of a rainfall-runoff model."}
+:::
+:::
+
+::: {.facts}
+::: {}
+**Format**\
+Practical work, 7 chapters
+:::
+::: {}
+**Tools**\
+R, RStudio, airGR, MBC
+:::
+::: {}
+**Data**\
+Daily observations and climate projections
+:::
+::: {}
+**Methods**\
+GR4J, MBCn, GEV
+:::
+:::
+
+## What you will learn
+
+::: {.cards}
+::: {.card}
+### Prepare hydro-climatic data
+Read daily observations and regional climate projections, align them on common periods and compute potential evapotranspiration.
+:::
+::: {.card}
+### Calibrate a rainfall-runoff model
+Calibrate the four parameters of GR4J against observed streamflow with the Kling-Gupta efficiency, and go further with IHACRES.
+:::
+::: {.card}
+### Correct climate model biases
+Apply the multivariate MBCn algorithm month by month, and evaluate the correction on the climate variables and on the simulated streamflow.
+:::
+::: {.card}
+### Assess future floods
+Simulate streamflow under RCP4.5 and RCP8.5, and compare the seasonal cycle and the distribution of annual maximum floods with the historical period.
+:::
+:::
+
+## The seven chapters
+
+::: {.chapters}
+::: {.chapter}
+[1]{.num}
+
+::: {}
+### [Hydrological modelling](01-introduction.qmd)
+The watershed, the main families of hydrological models, and the steps that lead from climate projections to future floods.
+
+[Watershed · model types · bias · PET]{.tags}
+:::
+:::
+::: {.chapter}
+[2]{.num}
+
+::: {}
+### [Data, software and setup](02-setup.qmd)
+Download the data, install R and RStudio and the packages used in the chapters.
+
+[R · RStudio · airGR · hydromad · MBC]{.tags}
+:::
+:::
+::: {.chapter}
+[3]{.num}
+
+::: {}
+### [Database description and data preparation](03-database.qmd)
+Discover the observations and the climate projections, set the historical and future periods, and save analysis-ready datasets.
+
+[Observations · CNRM · SMHI-MPI · RCP]{.tags}
+:::
+:::
+::: {.chapter}
+[4]{.num}
+
+::: {}
+### [Hydrological model calibration](04-calibration.qmd)
+Calibrate the GR4J rainfall-runoff model against observed streamflow with the KGE, then try the same with IHACRES.
+
+[GR4J · IHACRES · KGE]{.tags}
+:::
+:::
+::: {.chapter}
+[5]{.num}
+
+::: {}
+### [Bias correction of climate models](05-bias-correction.qmd)
+Compute potential evapotranspiration from the climate model outputs and correct precipitation and PET with the multivariate MBCn algorithm.
+
+[Hargreaves · MBCn · Q-Q plots]{.tags}
+:::
+:::
+::: {.chapter}
+[6]{.num}
+
+::: {}
+### [Hydrological validation](06-validation.qmd)
+Drive GR4J with raw and bias-corrected simulations and check how well each reproduces the seasonal cycle, mean flows, floods and low flows.
+
+[Seasonal cycle · annual maxima · VCN7]{.tags}
+:::
+:::
+::: {.chapter}
+[7]{.num}
+
+::: {}
+### [Climate scenarios](07-scenarios.qmd)
+Simulate future streamflow under RCP4.5 and RCP8.5 and compare mean flows and annual maximum floods with the historical period.
+
+[RCP4.5 · RCP8.5 · GEV]{.tags}
+:::
+:::
+:::
+
+## The data {#data}
+
+The practical uses daily precipitation, temperature, potential evapotranspiration and streamflow for the **Lez catchment** in France, and daily precipitation and temperature simulated by two regional climate models (CNRM and SMHI-MPI), for the historical period and under RCP4.5 and RCP8.5. The station is described on the [HydroPortail website](https://www.hydro.eaufrance.fr/stationhydro/Y320002001/fiche).
+
+::: {.btn-cv}
+[Download the data and helper functions (ZIP)](hydro-course-data.zip){download="hydro-course-data.zip"}
+:::
+
+Unzip the file in your working directory. It contains the CSV files in `data/` and the R functions used in the chapters in `helper_functions/`.
+
+## Before you start
+
+- A computer with Windows, macOS or Linux.
+- Basic notions of hydrology, statistics and R.
+- [R](https://www.r-project.org/) and [RStudio](https://posit.co/download/rstudio-desktop/), both free. Chapter 2 explains how to install them.
+
+Comments and corrections are welcome.
+
+::: {.course-nav}
+[[Previous]{.dir}[Courses & Guides]{.ttl}](../../courses.qmd){.prev}
+[[Next]{.dir}[Chapter 1: Introduction]{.ttl}](01-introduction.qmd){.next}
+:::

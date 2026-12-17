@@ -1,0 +1,347 @@
+---
+pagetitle: "Climate scenarios | Hydro-climatic modelling course"
+description: "Simulate future streamflow under RCP4.5 and RCP8.5 and compare mean flows and annual maximum floods with the historical period."
+---
+
+::: {.course-top}
+[Hydro-climatic modelling course · Chapter 7 of 7]{.kicker}
+
+# Climate scenarios
+
+::: {.lead-in}
+Simulate future streamflow under RCP4.5 and RCP8.5 and compare mean flows and annual maximum floods with the historical period.
+:::
+:::
+
+```{r}
+#| include: false
+source("_theme.R")
+set.seed(42)
+```
+
+## Load necessary libraries
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+library(zoo)
+library(airGR)
+library(dplyr)
+library(tidyr)
+library(extRemes)
+library(lubridate)
+```
+
+## Load bias corrected data and calibrated GR4J parameters
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+gr4j_param = readRDS("output_modelcalibration/fittedGR4J_lez.rds")
+str(gr4j_param)
+
+adjCNRM = readRDS("output_biascorrection/biascorrectedCNRM-MBCn.rds")
+lapply(adjCNRM, function(df) head(df, 5))
+```
+
+
+As in the previous sections, we source the [**`run_gr4j_simulation(...)`**](https://github.com/diopBachir/tp_modhydroclimat/blob/main/helper_functions/run_gr4j_simulation.R) helper function that prepares all required input objects for the GR4J model using already calibrated parameters.
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+source(file.path("helper_functions", "run_gr4j_simulation.R"))
+```
+
+
+Next, we run the GR4J with the historical, RCP45 and RCP85 bias-corrected data.
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+gr4jsim_hist_CNRM = run_gr4j_simulation(
+  adjCNRM[["histCNRM_adj"]], "PR_adj", "PET_adj", NA, gr4j_param
+)[,c("Date", "Qsim")]
+
+gr4jsim_rcp45_CNRM = run_gr4j_simulation(
+  adjCNRM[["rcp45CNRM_adj"]], "PR_adj", "PET_adj", NA, gr4j_param
+)[,c("Date", "Qsim")]
+
+gr4jsim_rcp85_CNRM = run_gr4j_simulation(
+  adjCNRM[["rcp85CNRM_adj"]], "PR_adj", "PET_adj", NA, gr4j_param
+)[,c("Date", "Qsim")]
+
+```
+
+
+## Comparison of historical and projected (RCP4.5 and RCP8.5) mean daily and monthly discharge
+
+
+Let's plot the mean daily and monthly  discharge for the historical, RCP4.5 and RCP8.5 simulations. We source, in the chunk below, the [**`compute_mean_daily_cycle(...)`**](https://github.com/diopBachir/tp_modhydroclimat/blob/main/helper_functions/compute_mean_daily_cycle.R) helper function.
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+source(file.path("helper_functions", "compute_mean_daily_cycle.R"))
+```
+
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+histGR4J_CNRM = compute_mean_daily_cycle(gr4jsim_hist_CNRM, "HIST", "Qsim")
+
+rcp45GR4J_CNRM = compute_mean_daily_cycle(gr4jsim_rcp45_CNRM, "RCP4.5", "Qsim")
+
+rcp85GR4J_CNRM = compute_mean_daily_cycle(gr4jsim_rcp85_CNRM, "RCP8.5", "Qsim")
+
+```
+
+Now we plot the **mean daily discharge** over the hydrological year to evaluate the climate signal.
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+#| fig-width: 10
+#| fig-height: 6
+#| code-fold: true
+#| code-summary: Show the code
+#| label: fig-climate_sign_avg_mean_doyQ
+#| fig-cap: "Mean daily discharge simulated by GR4J using bias-corrected RCM data under historical, RCP4.5, and RCP8.5 scenarios."
+
+all_days = histGR4J_CNRM$HydroDOY
+
+hist_rm  = rollmean(histGR4J_CNRM$MeanDailyQ,  k = 20, align = "center", fill = NA)
+rcp45_rm = rollmean(rcp45GR4J_CNRM$MeanDailyQ, k = 20, align = "center", fill = NA)
+rcp85_rm = rollmean(rcp85GR4J_CNRM$MeanDailyQ, k = 20, align = "center", fill = NA)
+
+y_range = range(c(hist_rm, rcp45_rm, rcp85_rm), na.rm = TRUE)
+
+plot(histGR4J_CNRM$HydroDOY, hist_rm,
+     type = "l", lwd = 1.5,
+     lty = 3,
+     col = ev$ocean,
+     ylim = y_range,
+     cex.lab = 1.2, 
+     cex.axis = 1.2,
+     xlab = "Hydrological day",
+     ylab = "Mean daily discharge (m³/s)")
+
+lines(rcp45GR4J_CNRM$HydroDOY, rcp45_rm,
+      col = ev$river, lwd = 1.5, lty = 1)
+
+lines(rcp85GR4J_CNRM$HydroDOY, rcp85_rm,
+      col = ev$rust, lwd = 1.5, lty = 1)
+
+legend("topright",
+       legend = c("GR4J with Bias corrected RCM-HIST", 
+                  "GR4J with Bias corrected RCM-RCP4.5", 
+                  "GR4J with Bias corrected RCM-RCP8.5"),
+       col = c(ev$ocean, ev$river, ev$rust),
+       lty = c(3, 1, 1),
+       lwd = 2,
+       bty = "o")
+
+```
+
+
+We also plot the **mean monthly discharge** 
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+#| fig-width: 10
+#| fig-height: 4
+#| code-fold: true
+#| code-summary: Show the code
+#| label: fig-climate_sign_avg_mean_monthQ
+#| fig-cap: "Mean monthly discharge simulated by GR4J using bias-corrected RCM data under historical, RCP4.5, and RCP8.5 scenarios."
+
+compute_monthly_mean = function(df, Q_col) {
+  df %>%
+    mutate(
+      Date = as.Date(Date),
+      Month = month(Date)
+    ) %>%
+    group_by(Month) %>%
+    summarise(
+      MeanQ = mean(.data[[Q_col]], na.rm = TRUE),
+      .groups = "drop"
+    ) %>%
+    arrange(Month)
+}
+
+hist_mon  = compute_monthly_mean(gr4jsim_hist_CNRM,  "Qsim")
+rcp45_mon = compute_monthly_mean(gr4jsim_rcp45_CNRM, "Qsim")
+rcp85_mon = compute_monthly_mean(gr4jsim_rcp85_CNRM, "Qsim")
+
+hydro_months = c(9:12, 1:8)
+hydro_labels = month.abb[hydro_months]
+
+hist_mon  = hist_mon  %>% slice(match(hydro_months, Month))
+rcp45_mon = rcp45_mon %>% slice(match(hydro_months, Month))
+rcp85_mon = rcp85_mon %>% slice(match(hydro_months, Month))
+
+bar_mat = rbind(
+  HIST   = hist_mon$MeanQ,
+  RCP4.5 = rcp45_mon$MeanQ,
+  RCP8.5 = rcp85_mon$MeanQ
+)
+
+
+barplot(bar_mat,
+        beside = TRUE,
+        col = c(ev$ocean, ev$river, ev$rust),
+        border = ev$mute,
+        ylab = "Mean monthly discharge (m³/s)",
+        xlab = "",
+        cex.lab = 1.2, 
+        cex.axis = 1.2,
+        names.arg = hydro_labels,
+        legend.text = rownames(bar_mat),
+        args.legend = list(
+          x = "topright",
+          bty = "o",
+          cex = 1.5
+        ))
+
+```
+
+
+## Extreme value analysis
+
+To assess the impact of climate change on high flows, we performed an extreme value analysis using the Annual Maximum Flood (AMF) method. Annual peak discharge values were extracted for each hydrological year (September to August) and a Generalized Extreme Value (GEV) distribution was fitted using the Generalized Maximum Likelihood Estimation (GMLE) method. This approach allows us to estimate the magnitude of rare events, which are critical for infrastructure design and flood risk management.
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+#| fig-width: 10
+#| fig-height: 6
+#| code-fold: true
+#| code-summary: Show the code
+#| label: fig-climate_sign_rl
+#| fig-cap: "Return level plots for annual maximum flow (AMF) simulated by the GR4J model. Curves represent the GEV distribution fitted using the Generalized Maximum Likelihood Estimation (GMLE) for the historical (1970-2000) and future (2070-2100) periods under RCP4.5 and RCP8.5 scenarios."
+
+extract_amax = function(df, Q_col = "Qsim") 
+{
+  df %>%
+    mutate(
+      # Revert selected Q from mm to m3/s (assuming area is 178 km2)
+      # .data[[...]] allows us to reference the column dynamically
+      Q_val = (.data[[Q_col]] * 178) / 86.4,
+      Date = as.Date(Date),
+      # Define Water Year (Sept 1st)
+      WaterYear = ifelse(month(Date) >= 9, year(Date) + 1, year(Date))
+    ) %>%
+    group_by(WaterYear) %>%
+    summarise(AMF   = max(Q_val, na.rm = TRUE), .groups = "drop") %>%
+    pull(AMF)
+}
+
+# extract annual maximum flow
+amf_hist = extract_amax(gr4jsim_hist_CNRM)
+amf_rcp45 = extract_amax(gr4jsim_rcp45_CNRM)
+amf_rcp85 = extract_amax(gr4jsim_rcp85_CNRM)
+
+# fit the GEV distribution using the L-moments
+fit_hist  = fevd(amf_hist, type = "GEV", method = "GMLE")
+fit_rcp45 = fevd(amf_rcp45, type = "GEV", method = "GMLE")
+fit_rcp85 = fevd(amf_rcp85, type = "GEV", method = "GMLE")
+
+# Create a sequence of flow values (Annual Maxima)
+flow_range = seq(min(c(amf_hist, amf_rcp45, amf_rcp85)), 
+                  max(c(amf_hist, amf_rcp45, amf_rcp85)), 
+                  length.out = 200)
+
+# Calculate probabilities for each scenario using the fitted parameters
+p_hist  = extRemes::pevd(flow_range, loc = fit_hist$results$par[1], 
+                         scale = fit_hist$results$par[2], 
+                         shape = fit_hist$results$par[3])
+
+p_rcp45 = extRemes::pevd(flow_range, loc = fit_rcp45$results$par[1], 
+                         scale = fit_rcp45$results$par[2], 
+                         shape = fit_rcp45$results$par[3])
+
+p_rcp85 = extRemes::pevd(flow_range, loc = fit_rcp85$results$par[1], 
+                         scale = fit_rcp85$results$par[2], 
+                         shape = fit_rcp85$results$par[3])
+
+
+# Plot the Probability (CDF)
+plot(flow_range, p_hist, type = "l", lwd = 2, col = ev$ocean, lty = 2,
+     xlab = "Annual Maximum Flow [m3.s]", 
+     ylab = "Probability")
+
+lines(flow_range, p_rcp45, col = ev$river, lwd = 2, lty = 2)
+lines(flow_range, p_rcp85, col = ev$rust, lwd = 2, lty = 2)
+
+legend("bottomright", 
+       legend = c("GR4J with Bias corrected RCM-HIST", 
+                  "GR4J with Bias corrected RCM-RCP4.5", 
+                  "GR4J with Bias corrected RCM-RCP8.5"),
+       col = c(ev$ocean, ev$river, ev$rust),
+       lty = c(2, 2, 2), 
+       lwd = 2,
+       bty = "o",
+       cex = .9)
+```
+
+
+## Exercises
+
+### Exercise 1: GR4J with SMHI-MPI
+
+Perform a climate change impact assessment using the calibrated **`GR4J model`**  driven by bias-corrected **`SMHI-MPI`** climate projections.
+
+Analyze and discuss the changes relative to the reference period using the same hydrological indicators as previously defined.
+
+
+### Exercise 2: IHACRES with CNRM
+
+Perform the same climate change impact assessment using the calibrated **`IHACRES model`** driven by bias-corrected **`CNRM`** climate projections.
+
+Compare the results with those obtained in Exercise 1 and discuss the differences.
+
+
+### Exercise 3: IHACRES with SMHI–MPI
+
+Perform the same climate change impact assessment using the calibrated **`IHACRES`** model driven by bias-corrected **`SMHI–MPI`** climate projections.
+
+Discuss the relative influence of the hydrological model and the climate model on the projected hydrological changes.
+
+
+### Exercise 4: Synthesis question
+
+Based on all exercises, discuss the sensitivity of climate change impact assessments to:
+
+- the choice of hydrological model,
+- the choice of climate model.
+
+::: {.course-nav}
+[[Previous]{.dir}[Chapter 6: Hydrological validation]{.ttl}](06-validation.qmd){.prev}
+[[Next]{.dir}[Courses & Guides]{.ttl}](../../courses.qmd){.next}
+:::
