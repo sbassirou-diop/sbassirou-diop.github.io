@@ -10,7 +10,6 @@ project:
     - assets/fonts/*.woff2
     - courses/remote-sensing/rs-course-data.zip
     - courses/hydro-modelling/hydro-course-data.zip
-    - courses/ffa-oa2c/data/bafing-makana.csv
 
 website:
   title: "S. Bassirou Diop"

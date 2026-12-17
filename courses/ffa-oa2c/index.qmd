@@ -918,7 +918,7 @@ knitr::kable(tab, col.names = c("", ""), align = "ll")
 ```
 
 ::: {.small}
-Nous utilisons l'**année civile** : la saison de crue tient entièrement dans l'année. Les années 2001 à 2004 sont **entièrement manquantes** et 2005 compte 13 % de jours manquants : nous les écartons. Données : base ROBIN. [Télécharger le CSV](data/bafing-makana.csv){download="bafing-makana.csv"}.
+Nous utilisons l'**année civile** : la saison de crue tient entièrement dans l'année. Les années 2001 à 2004 sont **entièrement manquantes** et 2005 compte 13 % de jours manquants : nous les écartons. Données : base ROBIN (station SN00001).
 :::
 
 ## Les maxima annuels

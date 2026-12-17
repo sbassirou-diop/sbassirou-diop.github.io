@@ -17,3 +17,6 @@
 # source copy of the hydro-climatic course (own repository)
 /tp_modhydro/
 /_hydro-pub/
+# ROBIN station data (restricted): used to render the slides, never published
+/courses/ffa-oa2c/data/
+/tmp/
