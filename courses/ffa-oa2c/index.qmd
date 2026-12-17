@@ -4,6 +4,7 @@ subtitle: "Théorie, méthodes et application aux débits du Bafing Makana"
 author: "S. Bassirou Diop"
 institute: "Master OA2C · UFR SAT · Université Gaston Berger, Saint-Louis<br>[09.bachir.diop.10@gmail.com](mailto:09.bachir.diop.10@gmail.com) · [https://sbassirou-diop.github.io](https://sbassirou-diop.github.io)"
 pagetitle: "Analyse fréquentielle des crues | Support de cours"
+image: preview.jpg
 lang: fr
 engine: knitr
 execute:

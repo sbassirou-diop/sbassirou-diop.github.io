@@ -7,7 +7,7 @@
 : Tramblay, Y., & Diop, S. B. [Introduction to Extreme Value Analysis](https://sbdiop.quarto.pub/introduction-to-extreme-value-analysis/)
 
 Master OA2C
-: [Extreme Value Analysis: Practical Guide](https://sbdiop.quarto.pub/tp-ffa-oa2c-sat-ugb/), Gaston Berger University
+: [Flood Frequency Analysis: Course Slides](https://sbassirou-diop.github.io/courses/ffa-oa2c/) (in French), Gaston Berger University
 
 ## Interactive tools
 

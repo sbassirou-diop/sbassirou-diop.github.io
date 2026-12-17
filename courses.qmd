@@ -1,6 +1,7 @@
 ---
 pagetitle: "Courses & Guides"
-description: "Open, hands-on courses on extreme value analysis and hydro-climatic modelling."
+description: "Open, hands-on courses and slides on extreme value analysis, flood frequency analysis, hydro-climatic modelling and remote sensing."
+image: assets/courses-preview.jpg
 page-layout: full
 ---
 
