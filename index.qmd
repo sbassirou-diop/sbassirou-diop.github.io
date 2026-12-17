@@ -1,6 +1,6 @@
 ---
 pagetitle: "S. Bassirou Diop, hydrologist"
-description: "Hydrologist and postdoctoral researcher at IMT Mines Alès. Hydrological modelling, water resources, extremes and climate change."
+description: "Hydrologist, research assistant at IMT Alès and Espace-Dev. Hydrological modelling, water resources, extremes and climate change."
 image: assets/share.jpg
 twitter-card:
   card-style: summary
@@ -11,7 +11,7 @@ page-layout: full
 ::: {}
 # I study water in a changing climate
 
-I'm Dr. S. Bassirou Diop, a hydrologist and postdoctoral researcher at IMT Mines Alès. I work on streamflow in gauged and ungauged catchments, evapotranspiration, hydrological extremes, and the impacts of climate change on water resources. My research combines hydrological modelling, statistics and machine learning, with the aim of producing results that can inform adaptation and water management. I am passionate about bridging physical process understanding and data-driven methods to tackle one of the most pressing challenges of a changing climate.
+I'm Dr. S. Bassirou Diop, a hydrologist and research assistant at IMT Alès and Espace-Dev. I work on streamflow in gauged and ungauged catchments, evapotranspiration, hydrological extremes, and the impacts of climate change on water resources. My research combines hydrological modelling, statistics and machine learning, with the aim of producing results that can inform adaptation and water management. I am passionate about bridging physical process understanding and data-driven methods to tackle one of the most pressing challenges of a changing climate.
 
 ::: {.profiles}
 [Google Scholar](https://scholar.google.com/citations?user=NmzPtpwAAAAJ)

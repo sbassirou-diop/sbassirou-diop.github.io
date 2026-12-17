@@ -28,7 +28,7 @@ format:
 #v(-0.9em)
 #text(size: 11pt)[#link("mailto:09.bachir.diop.10@gmail.com")[09.bachir.diop.10\@gmail.com]]
 #v(-0.3em)
-#text(size: 11.5pt, fill: mute)[Hydrologist, postdoctoral researcher at IMT Mines Alès (CREER), France]
+#text(size: 11.5pt, fill: mute)[Hydrologist, Research assistant (IMT Alès, Espace-Dev), France]
 #v(-0.3em)
 #link("https://orcid.org/0009-0002-8743-3660")[ORCID 0009-0002-8743-3660]
 #h(1.2em) #link("https://www.linkedin.com/in/s-bassirou-diop-b78961259/")[LinkedIn]

@@ -13,9 +13,9 @@ page-layout: full
 ::: {.body}
 ## Climate projections and bias correction {#previa}
 
-[Postdoctoral researcher, IMT Mines Alès (CREER), Nov 2026 – Present]{.when}
+[Research assistant, IMT Alès (CREER) and Espace-Dev, Nov 2026 – Present]{.when}
 
-As part of the [ADEME-funded PREV'IA research project](https://librairie.ademe.fr/societe-et-politiques-publiques/9322-previa-gestion-des-ressources-en-eau-assistee-par-intelligence-artificielle.html) at IMT Mines Alès, my postdoctoral work focuses on extracting and processing [CMIP6 climate simulations](https://wcrp-cmip.org/cmip-phases/cmip6/), and on implementing statistical and machine learning–based bias correction and downscaling methods for Southern France (Montpellier and Perpignan).
+As part of the [ADEME-funded PREV'IA research project](https://librairie.ademe.fr/societe-et-politiques-publiques/9322-previa-gestion-des-ressources-en-eau-assistee-par-intelligence-artificielle.html) at IMT Mines Alès, my work focuses on extracting and processing [CMIP6 climate simulations](https://wcrp-cmip.org/cmip-phases/cmip6/), and on implementing statistical and machine learning–based bias correction and downscaling methods for Southern France (Montpellier and Perpignan).
 :::
 :::
 

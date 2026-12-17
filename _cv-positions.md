@@ -1,7 +1,7 @@
 ## Employment
 
 Nov 2026 – Present
-: **Postdoctoral researcher**, IMT Mines Alès (CREER), France. Climate projections and bias correction in the ADEME-funded PREV'IA project, for Southern France (Montpellier and Perpignan).
+: **Research assistant**, IMT Alès (CREER) and Espace-Dev, France. Climate projections and bias correction in the ADEME-funded PREV'IA project, for Southern France (Montpellier and Perpignan).
 
 Apr – July 2026
 : **Postdoctoral researcher**, French National Research Institute for Sustainable Development (IRD). Updating hydrological design standards for hydraulic infrastructure across West Africa under climate change scenarios. Regional flood frequency analysis and flood quantile estimation in ungauged catchments using statistical regionalization and deep learning. Practical tools and guidelines for water resource management in data-scarce environments.

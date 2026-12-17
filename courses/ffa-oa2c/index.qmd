@@ -1592,7 +1592,7 @@ Questions et discussion.
 :::
 ::: {.column width="45%"}
 **S. Bassirou Diop**\
-Chercheur postdoctoral, IMT Mines Alès
+Hydrologue, assistant de recherche (IMT Alès, Espace-Dev)
 
 <span class="small">Cours du Master OA2C (Océan, Atmosphère, Climat et Chimie de l'eau), UFR SAT, Université Gaston Berger, Saint-Louis, Sénégal.</span>
 :::

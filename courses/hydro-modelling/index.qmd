@@ -21,7 +21,7 @@ A step-by-step guide to flood analysis under climate change. Starting from obser
 
 ::: {.hero-authors}
 **Yves Tramblay** ([ORCID](http://orcid.org/0000-0003-0481-5330){.orcid-icon aria-label="ORCID"}), research scientist at IRD\
-**S. Bassirou Diop** ([ORCID](https://orcid.org/0009-0002-8743-3660){.orcid-icon aria-label="ORCID"}), postdoctoral researcher at IMT Mines Alès
+**S. Bassirou Diop** ([ORCID](https://orcid.org/0009-0002-8743-3660){.orcid-icon aria-label="ORCID"}), research assistant (IMT Alès, Espace-Dev)
 :::
 :::
 
