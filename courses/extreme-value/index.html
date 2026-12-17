@@ -333,7 +333,7 @@ document.querySelectorAll("a[href]").forEach(function (a) {
 (function () {
   var ACCESS_KEY = "59d1888f-85e0-48f4-aeb3-9bd40a5980d0";
   var FALLBACK_TO = "09.bachir.diop.10@gmail.com";
-  var items = Array.prototype.filter.call(document.querySelectorAll(".pubs p"), function (p) { return p.querySelector(".req-here") && !p.closest("details"); });
+  var items = Array.prototype.filter.call(document.querySelectorAll(".pubs p, .entry .go p"), function (p) { return p.querySelector(".req-here") && !p.closest("details"); });
   if (!items.length) return;
 
   var dlg = document.createElement("dialog");
@@ -357,7 +357,7 @@ document.querySelectorAll("a[href]").forEach(function (a) {
   function kind0() { return kindNow; }
 
   function open(text, kind) {
-    kindNow = kind || "Request a copy"; current = text; title.textContent = kind === "Request presentation" ? "Request the presentation" : "Request a copy"; ref.textContent = text; status.textContent = ""; status.className = "req-status";
+    kindNow = kind || "Request a copy"; current = text; title.textContent = kind === "Request presentation" ? "Request the presentation" : kind === "Request report" ? "Request the report" : "Request a copy"; ref.textContent = text; status.textContent = ""; status.className = "req-status";
     send.disabled = false; send.textContent = "Send request";
     dlg.showModal();
   }
@@ -398,10 +398,11 @@ document.querySelectorAll("a[href]").forEach(function (a) {
   });
 
   items.forEach(function (p) {
-    var t = p.textContent.replace(/\s+/g, " ").trim();
+    var span = p.querySelector(".req-here");
+    var t = span.getAttribute("data-ref") || p.textContent.replace(/\s+/g, " ").trim();
     if (/\[Supplementary material\]/.test(t)) return;
     var b = document.createElement("button");
-    var label = p.querySelector(".req-here").getAttribute("data-label") || "Request a copy";
+    var label = span.getAttribute("data-label") || "Request a copy";
     b.type = "button"; b.className = "req-btn"; b.textContent = label;
     b.addEventListener("click", function () { open(t, label); });
     p.appendChild(document.createTextNode(" ")); p.appendChild(b);
