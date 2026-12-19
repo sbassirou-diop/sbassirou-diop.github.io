@@ -30,6 +30,23 @@ Un tutoriel pratique qui présente les fondements statistiques et la modélisati
 
 ::: {.entry}
 ::: {.shot}
+![](../assets/hydro-workflow.webp){fig-alt="Schéma du cycle de l'eau, des précipitations au débit"}
+:::
+::: {.body}
+## Chaîne de modélisation hydro-climatique : un guide pratique
+
+[Avec Y. Tramblay, 2026 · en français et en anglais]{.when}
+
+Un guide pas à pas d'une chaîne complète de modélisation hydro-climatique pour l'analyse des crues extrêmes sous changement climatique. Il couvre l'installation des logiciels, la préparation de la base de données hydrométéorologiques, le calage et la validation d'un modèle pluie-débit, la correction statistique de biais des projections climatiques et la simulation des crues futures.
+
+::: {.go}
+[Ouvrir le cours](../courses/hydro-modelling/index.fr.qmd){target="_blank"}
+:::
+:::
+:::
+
+::: {.entry}
+::: {.shot}
 ![](../assets/ffa-slides.webp){fig-alt="Courbes de niveaux de retour de quatre distributions ajustées sur les mêmes maxima annuels, divergeant au-delà de la plage observée (Bafing à Makana)"}
 :::
 ::: {.body}
@@ -43,23 +60,6 @@ Conçu pour les étudiants du master Océan, Atmosphère, Climat et Chimie de l'
 
 ::: {.go}
 [Ouvrir les diaporamas](../courses/ffa-oa2c/index.fr.qmd){target="_blank"}
-:::
-:::
-:::
-
-::: {.entry}
-::: {.shot}
-![](../assets/hydro-workflow.webp){fig-alt="Schéma du cycle de l'eau, des précipitations au débit"}
-:::
-::: {.body}
-## Chaîne de modélisation hydro-climatique : un guide pratique
-
-[Avec Y. Tramblay, 2026 · en français et en anglais]{.when}
-
-Un guide pas à pas d'une chaîne complète de modélisation hydro-climatique pour l'analyse des crues extrêmes sous changement climatique. Il couvre l'installation des logiciels, la préparation de la base de données hydrométéorologiques, le calage et la validation d'un modèle pluie-débit, la correction statistique de biais des projections climatiques et la simulation des crues futures.
-
-::: {.go}
-[Ouvrir le cours](../courses/hydro-modelling/index.fr.qmd){target="_blank"}
 :::
 :::
 :::

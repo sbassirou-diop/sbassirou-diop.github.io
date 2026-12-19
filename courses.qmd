@@ -30,6 +30,23 @@ A practical tutorial introducing the statistical foundations and modelling of hy
 
 ::: {.entry}
 ::: {.shot}
+![](assets/hydro-workflow.webp){fig-alt="Diagram of the water cycle, from precipitation to streamflow"}
+:::
+::: {.body}
+## Hydro-Climatic Modelling Workflow: A Practical Guide
+
+[With Y. Tramblay, 2026 · English and French]{.when}
+
+A step-by-step guide through a complete hydro-climatic modelling chain for extreme flood analysis under climate change. It covers software setup, hydrometeorological database preparation, rainfall–runoff model calibration and validation, statistical bias correction of climate projections, and future flood simulation.
+
+::: {.go}
+[Open the course](courses/hydro-modelling/index.qmd){target="_blank"}
+:::
+:::
+:::
+
+::: {.entry}
+::: {.shot}
 ![](assets/ffa-slides.webp){fig-alt="Return level curves of four fitted distributions on the same annual maxima, diverging beyond the observed range (Bafing at Makana)"}
 :::
 ::: {.body}
@@ -43,23 +60,6 @@ Designed for students in the Master's in Ocean, Atmosphere, Climate, and Water C
 
 ::: {.go}
 [Open the slides](courses/ffa-oa2c/index.qmd){target="_blank"}
-:::
-:::
-:::
-
-::: {.entry}
-::: {.shot}
-![](assets/hydro-workflow.webp){fig-alt="Diagram of the water cycle, from precipitation to streamflow"}
-:::
-::: {.body}
-## Hydro-Climatic Modelling Workflow: A Practical Guide
-
-[With Y. Tramblay, 2026 · English and French]{.when}
-
-A step-by-step guide through a complete hydro-climatic modelling chain for extreme flood analysis under climate change. It covers software setup, hydrometeorological database preparation, rainfall–runoff model calibration and validation, statistical bias correction of climate projections, and future flood simulation.
-
-::: {.go}
-[Open the course](courses/hydro-modelling/index.qmd){target="_blank"}
 :::
 :::
 :::
