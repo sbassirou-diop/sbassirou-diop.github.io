@@ -1,0 +1,2981 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.4.552">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Installer Python avec conda, configurer un éditeur et apprendre les bases nécessaires pour lire et cartographier des images satellite.">
+
+<title>Python pour le travail géospatial | Cours de télédétection</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js" integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==" crossorigin="anonymous"></script><script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark.min.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+<!-- English and French versions are written by hand: ask browsers and translation tools (Google, Edge, DeepL…) not to translate the pages -->
+<meta name="google" content="notranslate">
+<script>document.documentElement.setAttribute("translate", "no"); document.documentElement.classList.add("notranslate");</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" integrity="sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+
+<meta property="og:title" content="Python pour le travail géospatial | Cours de télédétection">
+<meta property="og:description" content="Installer Python avec conda, configurer un éditeur et apprendre les bases nécessaires pour lire et cartographier des images satellite.">
+<meta property="og:site_name" content="S. Bassirou Diop">
+</head>
+
+<body class="nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-md " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">S. Bassirou Diop</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../courses.html"> 
+<span class="menu-text">Courses &amp; Guides</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+          <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content column-page" id="quarto-document-content">
+
+
+
+
+<div style="text-align:right; margin:0 0 .5rem;">
+<p><a href="../../courses/remote-sensing/01-python.html" lang="en" hreflang="en">English</a></p>
+</div>
+<div class="course-top">
+<p><span class="kicker">Cours de télédétection · Chapitre 1 sur 5</span></p>
+<section id="python-pour-le-travail-géospatial" class="level1">
+<h1>Python pour le travail géospatial</h1>
+<div class="lead-in">
+<p>Mettre en place un environnement Python opérationnel, puis apprendre juste assez du langage pour lire, calculer et tracer des images satellite.</p>
+</div>
+</section>
+</div>
+<section id="pourquoi-python" class="level2">
+<h2 data-anchor-id="pourquoi-python">Pourquoi Python ?</h2>
+<p><strong>Python</strong> est un langage généraliste, facile à lire et rapide à apprendre. Il a été créé par Guido van Rossum et publié pour la première fois en 1991. Malgré le logo, son nom ne vient pas du serpent : Guido était fan de la série comique britannique <em>Monty Python’s Flying Circus</em> et voulait un nom court et un peu décalé.</p>
+<p>Python est aujourd’hui le principal langage du calcul scientifique. En télédétection, il donne accès en un seul endroit à tout ce dont nous avons besoin : des tableaux pour les bandes d’image, des bibliothèques pour lire les rasters géoréférencés, de l’apprentissage automatique, et un accès direct à Google Earth Engine.</p>
+<div class="callout callout-style-default callout-tip callout-titled" title="Comment l'apprendre">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Comment l’apprendre
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>N’essayez pas d’apprendre tout Python d’un coup. Pour ce cours, il suffit de devenir à l’aise, pas à pas, avec les variables, les listes, les fonctions, les bibliothèques, et la lecture et l’écriture de fichiers. Exercez-vous souvent sur de petits exemples.</p>
+<p>Ressources gratuites pour aller plus loin (en anglais) :</p>
+<ul>
+<li><a href="https://docs.python.org/3/tutorial/">Le tutoriel officiel de Python</a></li>
+<li><a href="https://realpython.com/">Real Python</a> : des tutoriels détaillés et de grande qualité</li>
+<li><a href="https://automatetheboringstuff.com/">Automate the Boring Stuff with Python</a> : un livre gratuit pour débutants</li>
+<li><a href="https://www.w3schools.com/python/">Tutoriel Python de W3Schools</a> : de courtes leçons interactives</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="installer-python-avec-conda" class="level2">
+<h2 data-anchor-id="installer-python-avec-conda">Installer Python avec conda</h2>
+<section id="distributions" class="level3">
+<h3 data-anchor-id="distributions">Distributions</h3>
+<p>Python peut s’installer de plusieurs façons, appelées <em>distributions</em>. Elles partagent le même langage mais regroupent des outils différents.</p>
+<table class="table">
+<thead>
+<tr class="header">
+<th>Distribution</th>
+<th>Ce que c’est</th>
+<th>Quand l’utiliser</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="https://www.python.org/downloads/">CPython</a></td>
+<td>L’implémentation de référence de python.org</td>
+<td>Usage général. Les bibliothèques s’installent avec <code>pip</code>.</td>
+</tr>
+<tr class="even">
+<td><a href="https://www.anaconda.com/download">Anaconda</a></td>
+<td>Python plus des centaines de paquets scientifiques et le gestionnaire <code>conda</code></td>
+<td>Pratique pour les débutants, mais lourde à télécharger et à installer.</td>
+</tr>
+<tr class="odd">
+<td><a href="https://www.anaconda.com/docs/getting-started/miniconda/install">Miniconda</a></td>
+<td>Python et <code>conda</code> seulement ; vous ajoutez ce dont vous avez besoin</td>
+<td>Légère, idéale pour ce cours.</td>
+</tr>
+<tr class="even">
+<td><a href="https://pypy.org/">PyPy</a></td>
+<td>Une implémentation plus rapide pour certains codes en Python pur</td>
+<td>Usage avancé. Souvent incompatible avec les bibliothèques scientifiques.</td>
+</tr>
+</tbody>
+</table>
+<p>Nous utilisons <strong>conda</strong>, car les bibliothèques géospatiales dépendent de bibliothèques C compilées (GDAL, PROJ) que conda installe proprement sous Windows, macOS et Linux. Anaconda comme Miniconda conviennent : les commandes ci-dessous sont identiques.</p>
+</section>
+<section id="quest-ce-quun-environnement" class="level3">
+<h3 data-anchor-id="quest-ce-quun-environnement">Qu’est-ce qu’un environnement ?</h3>
+<p>Un <em>environnement</em> est un espace de travail isolé, avec sa propre version de Python et ses propres bibliothèques. Il évite que les projets n’interfèrent entre eux.</p>
+<pre class="text"><code>base
+├── Python 3.12
+├── NumPy
+└── Pandas
+
+rs-course
+├── Python 3.11
+├── GeoPandas, Rasterio
+└── Scikit-learn, Matplotlib</code></pre>
+</section>
+<section id="pas-à-pas" class="level3">
+<h3 data-anchor-id="pas-à-pas">Pas à pas</h3>
+<ol type="1">
+<li>Téléchargez et lancez l’installateur depuis les liens ci-dessus. Choisissez <strong>Just Me</strong> (moi seul), gardez le dossier par défaut et terminez l’assistant. Si Windows affiche un avertissement de sécurité, cliquez sur <strong>Exécuter quand même</strong>.</li>
+<li>Ouvrez un terminal. Sous Windows, cherchez <strong>Anaconda Prompt</strong> dans le menu Démarrer. Sous macOS et Linux, utilisez le terminal habituel.</li>
+<li>Vérifiez l’installation :</li>
+</ol>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">--version</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> <span class="at">--version</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Les deux commandes doivent afficher un numéro de version.</p>
+<ol start="4" type="1">
+<li>Créez l’environnement du cours :</li>
+</ol>
+<div class="sourceCode" id="cb3"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> create <span class="at">-n</span> rs-course <span class="at">-c</span> conda-forge python=3.11 geopandas rasterio rioxarray xarray matplotlib seaborn scikit-learn spyndex geemap earthengine-api jupyterlab ipykernel</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<ol start="5" type="1">
+<li>Activez-le :</li>
+</ol>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">conda</span> activate rs-course</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>L’invite commence maintenant par <code>(rs-course)</code>, ce qui indique que l’environnement est actif. Activez-le chaque fois que vous ouvrez un nouveau terminal pour ce cours.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Ce que fait la commande">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Ce que fait la commande
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>-n rs-course</code> nomme l’environnement. <code>-c conda-forge</code> sélectionne le canal <em>conda-forge</em>, qui propose des paquets géospatiaux récents et compatibles entre eux. Viennent ensuite la version de Python, puis les bibliothèques :</p>
+<ul>
+<li><strong>pandas</strong> et <strong>geopandas</strong> : tableaux et données vectorielles</li>
+<li><strong>rasterio</strong>, <strong>rioxarray</strong> et <strong>xarray</strong> : données raster</li>
+<li><strong>matplotlib</strong> et <strong>seaborn</strong> : graphiques</li>
+<li><strong>scikit-learn</strong> : apprentissage automatique</li>
+<li><strong>spyndex</strong> : indices spectraux (chapitre 3)</li>
+<li><strong>geemap</strong> et <strong>earthengine-api</strong> : Google Earth Engine (chapitre 2)</li>
+<li><strong>jupyterlab</strong> et <strong>ipykernel</strong> : carnets (notebooks)</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="qgis" class="level3">
+<h3 data-anchor-id="qgis">QGIS</h3>
+<p>Le chapitre 5 utilise <a href="https://qgis.org/download/">QGIS</a> pour numériser des points d’entraînement. Installez la dernière version à support long depuis la page officielle. C’est un programme séparé, qui n’a pas besoin de l’environnement conda.</p>
+</section>
+</section>
+<section id="un-éditeur-de-code-vs-code" class="level2">
+<h2 data-anchor-id="un-éditeur-de-code-vs-code">Un éditeur de code : VS Code</h2>
+<p>Il vous faut un éditeur pour écrire et exécuter du code. <a href="https://code.visualstudio.com/">Visual Studio Code</a> est gratuit, léger et très répandu. Il offre la coloration syntaxique et l’autocomplétion, un terminal intégré, la prise en charge des carnets Jupyter et l’intégration de Git. C’est un éditeur, pas un langage : il lui faut une installation de Python, comme celle ci-dessus.</p>
+<ol type="1">
+<li>Ouvrez le panneau <strong>Extensions</strong> (<code>Ctrl+Shift+X</code>).</li>
+<li>Installez <strong>Python</strong> et <strong>Jupyter</strong>, tous deux publiés par Microsoft.</li>
+<li>Appuyez sur <code>Ctrl+Shift+P</code>, tapez <strong>Python: Select Interpreter</strong> et choisissez l’environnement <code>rs-course</code>. Les carnets et scripts utiliseront désormais les bibliothèques qui y sont installées.</li>
+</ol>
+<p>Cela fait, vous pouvez créer un carnet (un fichier <code>.ipynb</code>) et mélanger cellules de texte et de code. Cliquez sur <strong>Select Kernel</strong> en haut à droite et choisissez l’environnement <code>rs-course</code>, puis exécutez une cellule avec le bouton lecture ou <code>Maj+Entrée</code>. Le résultat s’affiche juste en dessous de la cellule.</p>
+<div class="quarto-figure quarto-figure-left">
+<figure class="figure">
+<p><img src="images/vscode-notebook.webp" class="img-fluid figure-img"></p>
+<figcaption>Un carnet Jupyter dans VS Code : une cellule Markdown avec un titre, une cellule de code et sa sortie imprimée en dessous.</figcaption>
+</figure>
+</div>
+</section>
+<section id="bases-de-python" class="level2">
+<h2 data-anchor-id="bases-de-python">Bases de Python</h2>
+<p>Le reste du chapitre est un court tour du langage. Chaque bloc de code peut être copié et exécuté dans un carnet ou un script. La sortie affichée sous chaque bloc provient d’une exécution réelle.</p>
+<section id="hello-world" class="level3">
+<h3 data-anchor-id="hello-world">Hello, world</h3>
+<p>Par tradition, le premier programme dans un nouveau langage affiche un message de bienvenue. La fonction <code>print()</code> affiche ce que vous placez entre ses parenthèses. Le texte se met entre guillemets.</p>
+<div id="feb2f7b3" class="cell" data-execution_count="1">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Bonjour, le monde !"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Bonjour, le monde !</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="À retenir">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+À retenir
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>print()</code> est une <strong>fonction</strong> : du code réutilisable qui effectue une action.</li>
+<li>Le texte entre guillemets est une <strong>chaîne de caractères</strong> (<code>str</code>).</li>
+<li>Plusieurs éléments séparés par des virgules sont affichés côte à côte : <code>print("Bonjour", "tout le monde")</code>.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="variables" class="level3">
+<h3 data-anchor-id="variables">Variables</h3>
+<p>Une <strong>variable</strong> est une boîte étiquetée dans laquelle on range une valeur pour la réutiliser plus tard. On en crée une avec un nom, un signe égal et une valeur.</p>
+<div id="98bea074" class="cell" data-execution_count="2">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>city <span class="op">=</span> <span class="st">"Saint-Louis"</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>year <span class="op">=</span> <span class="dv">2025</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(city)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(year)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Carte d'occupation du sol de"</span>, city, <span class="st">"en"</span>, year)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Saint-Louis
+2025
+Carte d'occupation du sol de Saint-Louis en 2025</code></pre>
+</div>
+</div>
+<p>Une variable peut être réutilisée, modifiée et utilisée dans des calculs :</p>
+<div id="b75b3541" class="cell" data-execution_count="3">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>year <span class="op">=</span> year <span class="op">+</span> <span class="dv">1</span>          <span class="co"># ajouter 1 à l'année</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Année suivante :"</span>, year)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Année suivante : 2026</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="Règles de nommage">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Règles de nommage
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Un nom commence par une lettre ou un tiret bas, ne contient pas d’espace et n’est pas un mot réservé.</li>
+<li>Choisissez des noms explicites : <code>pixel_size</code> plutôt que <code>p</code>.</li>
+<li>Par convention, les noms Python sont en minuscules avec des tirets bas : <code>study_area</code>, <code>max_depth</code>.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="types" class="level3">
+<h3 data-anchor-id="types">Types</h3>
+<p>Chaque valeur a un <strong>type</strong>. Les quatre types de base sont :</p>
+<table class="table">
+<thead>
+<tr class="header">
+<th>Type</th>
+<th>Nom Python</th>
+<th>Exemple</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Entier</td>
+<td><code>int</code></td>
+<td><code>20</code></td>
+<td>Un nombre entier</td>
+</tr>
+<tr class="even">
+<td>Décimal</td>
+<td><code>float</code></td>
+<td><code>1.75</code></td>
+<td>Un nombre avec une partie décimale</td>
+</tr>
+<tr class="odd">
+<td>Chaîne</td>
+<td><code>str</code></td>
+<td><code>"Landsat"</code></td>
+<td>Du texte</td>
+</tr>
+<tr class="even">
+<td>Booléen</td>
+<td><code>bool</code></td>
+<td><code>True</code> / <code>False</code></td>
+<td>Une valeur oui/non</td>
+</tr>
+</tbody>
+</table>
+<div id="e450808b" class="cell" data-execution_count="4">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>satellite <span class="op">=</span> <span class="st">"Landsat"</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>resolution <span class="op">=</span> <span class="dv">30</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>cloud_cover <span class="op">=</span> <span class="fl">12.5</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>is_free <span class="op">=</span> <span class="va">True</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">type</span>(satellite), <span class="bu">type</span>(resolution), <span class="bu">type</span>(cloud_cover), <span class="bu">type</span>(is_free))</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>&lt;class 'str'&gt; &lt;class 'int'&gt; &lt;class 'float'&gt; &lt;class 'bool'&gt;</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled" title="Les guillemets changent le type">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Les guillemets changent le type
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>20</code> est un entier, mais <code>"20"</code> est une chaîne même s’il ressemble à un nombre. Les débutants tombent souvent dans ce piège :</p>
+</div>
+</div>
+<div id="cf4dfa73" class="cell" data-execution_count="5">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>a <span class="op">=</span> <span class="dv">5</span>       <span class="co"># entier</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> <span class="st">"5"</span>     <span class="co"># chaîne</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(a <span class="op">+</span> a)    <span class="co"># addition : 10</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(b <span class="op">+</span> b)    <span class="co"># concaténation de texte : 55</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>10
+55</code></pre>
+</div>
+</div>
+<p>On peut convertir entre types avec <code>int()</code>, <code>float()</code> et <code>str()</code> :</p>
+<div id="ae8f7878" class="cell" data-execution_count="6">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>text <span class="op">=</span> <span class="st">"30"</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>number <span class="op">=</span> <span class="bu">int</span>(text)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(number <span class="op">*</span> <span class="dv">2</span>, <span class="bu">type</span>(number))</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>60 &lt;class 'int'&gt;</code></pre>
+</div>
+</div>
+</section>
+<section id="listes" class="level3">
+<h3 data-anchor-id="listes">Listes</h3>
+<p>Une <strong>liste</strong> regroupe plusieurs valeurs dans une seule variable. Elle s’écrit entre crochets. Chaque élément a une position appelée <strong>indice</strong>, et Python commence à compter à <strong>0</strong>.</p>
+<div id="f851b494" class="cell" data-execution_count="7">
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>cities <span class="op">=</span> [<span class="st">"Dakar"</span>, <span class="st">"Thies"</span>, <span class="st">"Saint-Louis"</span>, <span class="st">"Mbour"</span>]</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(cities)</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(cities[<span class="dv">0</span>])     <span class="co"># premier élément</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(cities[<span class="op">-</span><span class="dv">1</span>])    <span class="co"># dernier élément</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>['Dakar', 'Thies', 'Saint-Louis', 'Mbour']
+Dakar
+Mbour</code></pre>
+</div>
+</div>
+<p>Une liste peut être modifiée :</p>
+<div id="30dfb5d9" class="cell" data-execution_count="8">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>cities[<span class="dv">1</span>] <span class="op">=</span> <span class="st">"Kaolack"</span>        <span class="co"># remplacer le deuxième élément</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>cities.append(<span class="st">"Ziguinchor"</span>)  <span class="co"># en ajouter un à la fin</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(cities)</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Nombre de villes :"</span>, <span class="bu">len</span>(cities))</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>['Dakar', 'Kaolack', 'Saint-Louis', 'Mbour', 'Ziguinchor']
+Nombre de villes : 5</code></pre>
+</div>
+</div>
+</section>
+<section id="tuples" class="level3">
+<h3 data-anchor-id="tuples">Tuples</h3>
+<p>Un <strong>tuple</strong> ressemble à une liste mais s’écrit avec des parenthèses et est <strong>immuable</strong> : on ne peut pas le modifier après sa création. Utilisez-le pour des valeurs qui ne doivent pas changer, comme des coordonnées.</p>
+<div id="667c8bec" class="cell" data-execution_count="9">
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>saint_louis <span class="op">=</span> (<span class="fl">16.03</span>, <span class="op">-</span><span class="fl">16.49</span>)     <span class="co"># (latitude, longitude) en degrés</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Latitude :"</span>, saint_louis[<span class="dv">0</span>])</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Longitude :"</span>, saint_louis[<span class="dv">1</span>])</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Latitude : 16.03
+Longitude : -16.49</code></pre>
+</div>
+</div>
+<p>Essayer de modifier un tuple déclenche une erreur. Savoir lire les messages d’erreur est une compétence clé : ils disent en général exactement ce qui ne va pas.</p>
+<div id="038d519e" class="cell" data-execution_count="10">
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>saint_louis[<span class="dv">0</span>] <span class="op">=</span> <span class="fl">50.0</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-error">
+<pre><code>TypeError: 'tuple' object does not support item assignment</code></pre>
+</div>
+</div>
+</section>
+<section id="dictionnaires" class="level3">
+<h3 data-anchor-id="dictionnaires">Dictionnaires</h3>
+<p>Un <strong>dictionnaire</strong> stocke des paires <strong>clé : valeur</strong>, comme un dictionnaire relie un mot à sa définition. Il s’écrit avec des accolades. On lit une valeur par sa clé plutôt que par sa position.</p>
+<div id="c94542c9" class="cell" data-execution_count="11">
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>station <span class="op">=</span> {<span class="st">"name"</span>: <span class="st">"Saint-Louis"</span>, <span class="st">"river"</span>: <span class="st">"Senegal"</span>, <span class="st">"country"</span>: <span class="st">"Senegal"</span>}</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(station[<span class="st">"name"</span>])</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>station[<span class="st">"status"</span>] <span class="op">=</span> <span class="st">"active"</span>      <span class="co"># ajouter une nouvelle paire</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(station)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Saint-Louis
+{'name': 'Saint-Louis', 'river': 'Senegal', 'country': 'Senegal', 'status': 'active'}</code></pre>
+</div>
+</div>
+<p>Méthodes utiles : <code>.keys()</code>, <code>.values()</code> et <code>.items()</code>.</p>
+</section>
+<section id="conditions" class="level3">
+<h3 data-anchor-id="conditions">Conditions</h3>
+<p>Les conditions permettent à un programme de prendre des décisions avec <code>if</code>, <code>elif</code> (sinon si) et <code>else</code> (sinon). On compare les valeurs avec <code>==</code> (égal), <code>!=</code> (différent), <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code> et <code>&lt;=</code>.</p>
+<div id="a48218a7" class="cell" data-execution_count="12">
+<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>ndvi <span class="op">=</span> <span class="fl">0.42</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> ndvi <span class="op">&gt;=</span> <span class="fl">0.6</span>:</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Végétation dense"</span>)</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="cf">elif</span> ndvi <span class="op">&gt;=</span> <span class="fl">0.2</span>:</span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Végétation clairsemée à modérée"</span>)</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a><span class="cf">elif</span> ndvi <span class="op">&gt;=</span> <span class="dv">0</span>:</span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Surface nue"</span>)</span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:</span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Eau"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Végétation clairsemée à modérée</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled" title="L'indentation compte">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+L’indentation compte
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>En Python, les espaces au début d’une ligne font partie de la syntaxe. Le bloc sous <code>if</code>, <code>elif</code> ou <code>else</code> <strong>doit</strong> être indenté, en général de quatre espaces. Sinon Python déclenche une erreur.</p>
+</div>
+</div>
+</section>
+<section id="boucles" class="level3">
+<h3 data-anchor-id="boucles">Boucles</h3>
+<p>Une boucle <code>for</code> répète un bloc pour chaque élément d’une collection :</p>
+<div id="200161c3" class="cell" data-execution_count="13">
+<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> band <span class="kw">in</span> [<span class="st">"Bleu"</span>, <span class="st">"Vert"</span>, <span class="st">"Rouge"</span>, <span class="st">"PIR"</span>]:</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Bande :"</span>, band)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Bande : Bleu
+Bande : Vert
+Bande : Rouge
+Bande : PIR</code></pre>
+</div>
+</div>
+</section>
+<section id="fonctions" class="level3">
+<h3 data-anchor-id="fonctions">Fonctions</h3>
+<p>Une <strong>fonction</strong> est un bloc de code nommé que l’on peut appeler autant de fois que l’on veut. Vous avez déjà utilisé <code>print()</code>, <code>len()</code> et <code>type()</code>. On définit les siennes avec <code>def</code> ; <code>return</code> renvoie le résultat.</p>
+<div id="16711ed3" class="cell" data-execution_count="14">
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> ndvi(nir, red):</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Indice de végétation par différence normalisée de deux valeurs de réflectance."""</span></span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> (nir <span class="op">-</span> red) <span class="op">/</span> (nir <span class="op">+</span> red)</span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(ndvi(<span class="fl">0.45</span>, <span class="fl">0.10</span>), <span class="dv">2</span>))   <span class="co"># végétation dense</span></span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(ndvi(<span class="fl">0.02</span>, <span class="fl">0.03</span>), <span class="dv">2</span>))   <span class="co"># eau</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>0.64
+-0.2</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="À retenir">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+À retenir
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Une fonction est <strong>définie</strong> une fois et <strong>appelée</strong> plusieurs fois.</li>
+<li>Les valeurs entre parenthèses sont des <strong>paramètres</strong>.</li>
+<li>Sans <code>return</code>, une fonction ne renvoie rien.</li>
+<li>Les fonctions évitent de répéter du code, ce qui est un pilier de la bonne programmation.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="modules" class="level3">
+<h3 data-anchor-id="modules">Modules</h3>
+<p>Un <strong>module</strong> est un fichier de fonctions toutes faites que l’on importe au lieu de les réécrire. Python en fournit beaucoup (la <em>bibliothèque standard</em>), et l’on peut en installer d’autres, comme celles de votre environnement.</p>
+<div id="a2901d56" class="cell" data-execution_count="15">
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> math</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> random <span class="im">import</span> randint</span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(math.sqrt(<span class="dv">16</span>), math.pi)</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(randint(<span class="dv">1</span>, <span class="dv">100</span>))      <span class="co"># un entier aléatoire entre 1 et 100</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>4.0 3.141592653589793
+10</code></pre>
+</div>
+</div>
+<p>Les alias suivants sont des conventions que vous verrez partout :</p>
+<div class="sourceCode" id="cb35"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+</section>
+<section id="bibliothèques-scientifiques" class="level2">
+<h2 data-anchor-id="bibliothèques-scientifiques">Bibliothèques scientifiques</h2>
+<section id="tableaux-avec-pandas" class="level3">
+<h3 data-anchor-id="tableaux-avec-pandas">Tableaux avec pandas</h3>
+<p>Les données réelles se présentent le plus souvent sous forme de tableaux. <strong>pandas</strong> est construit autour du <strong>DataFrame</strong>, un tableau de lignes et de colonnes où chaque colonne a son propre type. On peut en construire un à partir d’un dictionnaire dont chaque clé devient une colonne.</p>
+<div id="36131e73" class="cell" data-execution_count="16">
+<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>rain <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"month"</span>: [<span class="st">"Juin"</span>, <span class="st">"Juil"</span>, <span class="st">"Août"</span>, <span class="st">"Sep"</span>, <span class="st">"Oct"</span>],</span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"rainfall_mm"</span>: [<span class="dv">12</span>, <span class="dv">55</span>, <span class="dv">130</span>, <span class="dv">90</span>, <span class="dv">18</span>],        <span class="co"># valeurs illustratives</span></span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"temperature_c"</span>: [<span class="fl">30.5</span>, <span class="fl">29.0</span>, <span class="fl">28.2</span>, <span class="fl">28.8</span>, <span class="fl">30.1</span>],</span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>rain</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="16">
+<div>
+<div>
+
+
+<table class="dataframe table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">month</th>
+<th data-quarto-table-cell-role="th">rainfall_mm</th>
+<th data-quarto-table-cell-role="th">temperature_c</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">0</td>
+<td>Juin</td>
+<td>12</td>
+<td>30.5</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">1</td>
+<td>Juil</td>
+<td>55</td>
+<td>29.0</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">2</td>
+<td>Août</td>
+<td>130</td>
+<td>28.2</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">3</td>
+<td>Sep</td>
+<td>90</td>
+<td>28.8</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">4</td>
+<td>Oct</td>
+<td>18</td>
+<td>30.1</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</div>
+<p>Quelques commandes pour explorer un tableau :</p>
+<div id="e38acfb4" class="cell" data-execution_count="17">
+<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(rain.columns.tolist())</span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(rain[<span class="st">"rainfall_mm"</span>].describe())</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>['month', 'rainfall_mm', 'temperature_c']
+count      5.000000
+mean      61.000000
+std       49.719212
+min       12.000000
+25%       18.000000
+50%       55.000000
+75%       90.000000
+max      130.000000
+Name: rainfall_mm, dtype: float64</code></pre>
+</div>
+</div>
+<p>Sélectionner des lignes avec une condition :</p>
+<div id="387340cc" class="cell" data-execution_count="18">
+<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>rain[rain[<span class="st">"rainfall_mm"</span>] <span class="op">&gt;</span> <span class="dv">50</span>]</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="18">
+<div>
+<div>
+
+
+<table class="dataframe table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">month</th>
+<th data-quarto-table-cell-role="th">rainfall_mm</th>
+<th data-quarto-table-cell-role="th">temperature_c</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">1</td>
+<td>Juil</td>
+<td>55</td>
+<td>29.0</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">2</td>
+<td>Août</td>
+<td>130</td>
+<td>28.2</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">3</td>
+<td>Sep</td>
+<td>90</td>
+<td>28.8</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</div>
+<p>GeoPandas, utilisé plus loin pour les données vectorielles, fonctionne de la même manière et ajoute une colonne de géométrie (points, lignes, polygones).</p>
+</section>
+<section id="tableaux-avec-numpy" class="level3">
+<h3 data-anchor-id="tableaux-avec-numpy">Tableaux avec NumPy</h3>
+<p><strong>NumPy</strong> est la base du calcul scientifique en Python. Son <strong>array</strong> (tableau) ressemble à une liste mais il est bien plus rapide et conçu pour calculer sur de nombreux nombres. Il sous-tend pandas, GeoPandas, Rasterio et Xarray, et <strong>une bande satellite n’est qu’un tableau 2D</strong>.</p>
+<div id="ff5d88cd" class="cell" data-execution_count="19">
+<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>temperatures <span class="op">=</span> np.array([<span class="fl">12.5</span>, <span class="fl">14.0</span>, <span class="fl">15.2</span>, <span class="fl">13.8</span>, <span class="fl">16.1</span>])</span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(temperatures <span class="op">*</span> <span class="dv">9</span> <span class="op">/</span> <span class="dv">5</span> <span class="op">+</span> <span class="dv">32</span>)     <span class="co"># convertir toutes les valeurs en Fahrenheit d'un coup</span></span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(temperatures.mean(), temperatures.<span class="bu">min</span>(), temperatures.<span class="bu">max</span>())</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[54.5  57.2  59.36 56.84 60.98]
+14.319999999999999 12.5 16.1</code></pre>
+</div>
+</div>
+<p>La force des tableaux est le <strong>calcul vectorisé</strong> : une opération s’applique à chaque élément sans boucle. Les tableaux peuvent avoir plusieurs dimensions, décrites par leur <strong>forme</strong> (<em>shape</em>) :</p>
+<div id="d1fceec2" class="cell" data-execution_count="20">
+<div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>grid <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>],</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>                 [<span class="dv">4</span>, <span class="dv">5</span>, <span class="dv">6</span>]])</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(grid)</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Forme (lignes, colonnes) :"</span>, grid.shape)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[[1 2 3]
+ [4 5 6]]
+Forme (lignes, colonnes) : (2, 3)</code></pre>
+</div>
+</div>
+<p>Une image satellite a la forme (bandes, lignes, colonnes).</p>
+</section>
+<section id="tableaux-étiquetés-avec-xarray" class="level3">
+<h3 data-anchor-id="tableaux-étiquetés-avec-xarray">Tableaux étiquetés avec Xarray</h3>
+<p><strong>Xarray</strong> ajoute des <strong>étiquettes</strong> aux tableaux. Au lieu de « ligne 3, colonne 5 », on sélectionne les données par de vraies coordonnées : une date, une latitude, une longitude. Cela convient aux données géospatiales et climatiques, qui ont souvent plusieurs dimensions (temps, y, x, bande).</p>
+<div id="2b2e7651" class="cell" data-execution_count="21">
+<div class="sourceCode cell-code" id="cb44"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> xarray <span class="im">as</span> xr</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>temperature <span class="op">=</span> xr.DataArray(</span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>    np.array([[[<span class="fl">12.5</span>, <span class="fl">13.0</span>], [<span class="fl">11.8</span>, <span class="fl">12.2</span>]],</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a>              [[<span class="fl">14.1</span>, <span class="fl">14.6</span>], [<span class="fl">13.5</span>, <span class="fl">13.9</span>]],</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a>              [[<span class="fl">15.0</span>, <span class="fl">15.4</span>], [<span class="fl">14.2</span>, <span class="fl">14.8</span>]]]),</span>
+<span id="cb44-7"><a href="#cb44-7" aria-hidden="true" tabindex="-1"></a>    dims<span class="op">=</span>[<span class="st">"time"</span>, <span class="st">"y"</span>, <span class="st">"x"</span>],</span>
+<span id="cb44-8"><a href="#cb44-8" aria-hidden="true" tabindex="-1"></a>    coords<span class="op">=</span>{<span class="st">"time"</span>: [<span class="st">"2026-06-01"</span>, <span class="st">"2026-06-02"</span>, <span class="st">"2026-06-03"</span>],</span>
+<span id="cb44-9"><a href="#cb44-9" aria-hidden="true" tabindex="-1"></a>            <span class="st">"y"</span>: [<span class="fl">16.0</span>, <span class="fl">16.1</span>], <span class="st">"x"</span>: [<span class="op">-</span><span class="fl">16.5</span>, <span class="op">-</span><span class="fl">16.4</span>]},</span>
+<span id="cb44-10"><a href="#cb44-10" aria-hidden="true" tabindex="-1"></a>    name<span class="op">=</span><span class="st">"temperature"</span>,</span>
+<span id="cb44-11"><a href="#cb44-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb44-12"><a href="#cb44-12" aria-hidden="true" tabindex="-1"></a>temperature</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="21">
+<div><svg style="position: absolute; width: 0; height: 0; overflow: hidden">
+<defs>
+<symbol id="icon-database" viewbox="0 0 32 32">
+<path d="M16 0c-8.837 0-16 2.239-16 5v4c0 2.761 7.163 5 16 5s16-2.239 16-5v-4c0-2.761-7.163-5-16-5z"></path>
+<path d="M16 17c-8.837 0-16-2.239-16-5v6c0 2.761 7.163 5 16 5s16-2.239 16-5v-6c0 2.761-7.163 5-16 5z"></path>
+<path d="M16 26c-8.837 0-16-2.239-16-5v6c0 2.761 7.163 5 16 5s16-2.239 16-5v-6c0 2.761-7.163 5-16 5z"></path>
+</symbol>
+<symbol id="icon-file-text2" viewbox="0 0 32 32">
+<path d="M28.681 7.159c-0.694-0.947-1.662-2.053-2.724-3.116s-2.169-2.030-3.116-2.724c-1.612-1.182-2.393-1.319-2.841-1.319h-15.5c-1.378 0-2.5 1.121-2.5 2.5v27c0 1.378 1.122 2.5 2.5 2.5h23c1.378 0 2.5-1.122 2.5-2.5v-19.5c0-0.448-0.137-1.23-1.319-2.841zM24.543 5.457c0.959 0.959 1.712 1.825 2.268 2.543h-4.811v-4.811c0.718 0.556 1.584 1.309 2.543 2.268zM28 29.5c0 0.271-0.229 0.5-0.5 0.5h-23c-0.271 0-0.5-0.229-0.5-0.5v-27c0-0.271 0.229-0.5 0.5-0.5 0 0 15.499-0 15.5 0v7c0 0.552 0.448 1 1 1h7v19.5z"></path>
+<path d="M23 26h-14c-0.552 0-1-0.448-1-1s0.448-1 1-1h14c0.552 0 1 0.448 1 1s-0.448 1-1 1z"></path>
+<path d="M23 22h-14c-0.552 0-1-0.448-1-1s0.448-1 1-1h14c0.552 0 1 0.448 1 1s-0.448 1-1 1z"></path>
+<path d="M23 18h-14c-0.552 0-1-0.448-1-1s0.448-1 1-1h14c0.552 0 1 0.448 1 1s-0.448 1-1 1z"></path>
+</symbol>
+</defs>
+</svg>
+<style>/* CSS stylesheet for displaying xarray objects in notebooks */
+
+:root {
+  --xr-font-color0: var(
+    --jp-content-font-color0,
+    var(--pst-color-text-base rgba(0, 0, 0, 1))
+  );
+  --xr-font-color2: var(
+    --jp-content-font-color2,
+    var(--pst-color-text-base, rgba(0, 0, 0, 0.54))
+  );
+  --xr-font-color3: var(
+    --jp-content-font-color3,
+    var(--pst-color-text-base, rgba(0, 0, 0, 0.38))
+  );
+  --xr-border-color: var(
+    --jp-border-color2,
+    hsl(from var(--pst-color-on-background, white) h s calc(l - 10))
+  );
+  --xr-disabled-color: var(
+    --jp-layout-color3,
+    hsl(from var(--pst-color-on-background, white) h s calc(l - 40))
+  );
+  --xr-background-color: var(
+    --jp-layout-color0,
+    var(--pst-color-on-background, white)
+  );
+  --xr-background-color-row-even: var(
+    --jp-layout-color1,
+    hsl(from var(--pst-color-on-background, white) h s calc(l - 5))
+  );
+  --xr-background-color-row-odd: var(
+    --jp-layout-color2,
+    hsl(from var(--pst-color-on-background, white) h s calc(l - 15))
+  );
+}
+
+html[theme="dark"],
+html[data-theme="dark"],
+body[data-theme="dark"],
+body.vscode-dark {
+  --xr-font-color0: var(
+    --jp-content-font-color0,
+    var(--pst-color-text-base, rgba(255, 255, 255, 1))
+  );
+  --xr-font-color2: var(
+    --jp-content-font-color2,
+    var(--pst-color-text-base, rgba(255, 255, 255, 0.54))
+  );
+  --xr-font-color3: var(
+    --jp-content-font-color3,
+    var(--pst-color-text-base, rgba(255, 255, 255, 0.38))
+  );
+  --xr-border-color: var(
+    --jp-border-color2,
+    hsl(from var(--pst-color-on-background, #111111) h s calc(l + 10))
+  );
+  --xr-disabled-color: var(
+    --jp-layout-color3,
+    hsl(from var(--pst-color-on-background, #111111) h s calc(l + 40))
+  );
+  --xr-background-color: var(
+    --jp-layout-color0,
+    var(--pst-color-on-background, #111111)
+  );
+  --xr-background-color-row-even: var(
+    --jp-layout-color1,
+    hsl(from var(--pst-color-on-background, #111111) h s calc(l + 5))
+  );
+  --xr-background-color-row-odd: var(
+    --jp-layout-color2,
+    hsl(from var(--pst-color-on-background, #111111) h s calc(l + 15))
+  );
+}
+
+.xr-wrap {
+  display: block !important;
+  min-width: 300px;
+  max-width: 700px;
+  line-height: 1.6;
+  padding-bottom: 4px;
+}
+
+.xr-text-repr-fallback {
+  /* fallback to plain text repr when CSS is not injected (untrusted notebook) */
+  display: none;
+}
+
+.xr-header {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.xr-header {
+  border-bottom: solid 1px var(--xr-border-color);
+  margin-bottom: 4px;
+}
+
+.xr-header > div,
+.xr-header > ul {
+  display: inline;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.xr-obj-type,
+.xr-obj-name {
+  margin-left: 2px;
+  margin-right: 10px;
+}
+
+.xr-obj-type,
+.xr-group-box-contents > label {
+  color: var(--xr-font-color2);
+  display: block;
+}
+
+.xr-sections {
+  padding-left: 0 !important;
+  display: grid;
+  grid-template-columns: 150px auto auto 1fr 0 20px 0 20px;
+  margin-block-start: 0;
+  margin-block-end: 0;
+}
+
+.xr-section-item {
+  display: contents;
+}
+
+.xr-section-item > input,
+.xr-group-box-contents > input,
+.xr-array-wrap > input {
+  display: block;
+  opacity: 0;
+  height: 0;
+  margin: 0;
+}
+
+.xr-section-item > input + label,
+.xr-var-item > input + label {
+  color: var(--xr-disabled-color);
+}
+
+.xr-section-item > input:enabled + label,
+.xr-var-item > input:enabled + label,
+.xr-array-wrap > input:enabled + label,
+.xr-group-box-contents > input:enabled + label {
+  cursor: pointer;
+  color: var(--xr-font-color2);
+}
+
+.xr-section-item > input:focus-visible + label,
+.xr-var-item > input:focus-visible + label,
+.xr-array-wrap > input:focus-visible + label,
+.xr-group-box-contents > input:focus-visible + label {
+  outline: auto;
+}
+
+.xr-section-item > input:enabled + label:hover,
+.xr-var-item > input:enabled + label:hover,
+.xr-array-wrap > input:enabled + label:hover,
+.xr-group-box-contents > input:enabled + label:hover {
+  color: var(--xr-font-color0);
+}
+
+.xr-section-summary {
+  grid-column: 1;
+  color: var(--xr-font-color2);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.xr-section-summary > em {
+  font-weight: normal;
+}
+
+.xr-span-grid {
+  grid-column-end: -1;
+}
+
+.xr-section-summary > span {
+  display: inline-block;
+  padding-left: 0.3em;
+}
+
+.xr-group-box-contents > input:checked + label > span {
+  display: inline-block;
+  padding-left: 0.6em;
+}
+
+.xr-section-summary-in:disabled + label {
+  color: var(--xr-font-color2);
+}
+
+.xr-section-summary-in + label:before {
+  display: inline-block;
+  content: "►";
+  font-size: 11px;
+  width: 15px;
+  text-align: center;
+}
+
+.xr-section-summary-in:disabled + label:before {
+  color: var(--xr-disabled-color);
+}
+
+.xr-section-summary-in:checked + label:before {
+  content: "▼";
+}
+
+.xr-section-summary-in:checked + label > span {
+  display: none;
+}
+
+.xr-section-summary,
+.xr-section-inline-details,
+.xr-group-box-contents > label {
+  padding-top: 4px;
+}
+
+.xr-section-inline-details {
+  grid-column: 2 / -1;
+}
+
+.xr-section-details {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  margin-bottom: 5px;
+}
+
+.xr-section-summary-in ~ .xr-section-details {
+  display: none;
+}
+
+.xr-section-summary-in:checked ~ .xr-section-details {
+  display: contents;
+}
+
+.xr-children {
+  display: inline-grid;
+  grid-template-columns: 100%;
+  grid-column: 1 / -1;
+  padding-top: 4px;
+}
+
+.xr-group-box {
+  display: inline-grid;
+  grid-template-columns: 0px 30px auto;
+}
+
+.xr-group-box-vline {
+  grid-column-start: 1;
+  border-right: 0.2em solid;
+  border-color: var(--xr-border-color);
+  width: 0px;
+}
+
+.xr-group-box-hline {
+  grid-column-start: 2;
+  grid-row-start: 1;
+  height: 1em;
+  width: 26px;
+  border-bottom: 0.2em solid;
+  border-color: var(--xr-border-color);
+}
+
+.xr-group-box-contents {
+  grid-column-start: 3;
+  padding-bottom: 4px;
+}
+
+.xr-group-box-contents > label::before {
+  content: "📂";
+  padding-right: 0.3em;
+}
+
+.xr-group-box-contents > input:checked + label::before {
+  content: "📁";
+}
+
+.xr-group-box-contents > input:checked + label {
+  padding-bottom: 0px;
+}
+
+.xr-group-box-contents > input:checked ~ .xr-sections {
+  display: none;
+}
+
+.xr-group-box-contents > input + label > span {
+  display: none;
+}
+
+.xr-group-box-ellipsis {
+  font-size: 1.4em;
+  font-weight: 900;
+  color: var(--xr-font-color2);
+  letter-spacing: 0.15em;
+  cursor: default;
+}
+
+.xr-array-wrap {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 20px auto;
+}
+
+.xr-array-wrap > label {
+  grid-column: 1;
+  vertical-align: top;
+}
+
+.xr-preview {
+  color: var(--xr-font-color3);
+}
+
+.xr-array-preview,
+.xr-array-data {
+  padding: 0 5px !important;
+  grid-column: 2;
+}
+
+.xr-array-data,
+.xr-array-in:checked ~ .xr-array-preview {
+  display: none;
+}
+
+.xr-array-in:checked ~ .xr-array-data,
+.xr-array-preview {
+  display: inline-block;
+}
+
+.xr-dim-list {
+  display: inline-block !important;
+  list-style: none;
+  padding: 0 !important;
+  margin: 0;
+}
+
+.xr-dim-list li {
+  display: inline-block;
+  padding: 0;
+  margin: 0;
+}
+
+.xr-dim-list:before {
+  content: "(";
+}
+
+.xr-dim-list:after {
+  content: ")";
+}
+
+.xr-dim-list li:not(:last-child):after {
+  content: ",";
+  padding-right: 5px;
+}
+
+.xr-has-index {
+  font-weight: bold;
+}
+
+.xr-var-list,
+.xr-var-item {
+  display: contents;
+}
+
+.xr-var-item > div,
+.xr-var-item label,
+.xr-var-item > .xr-var-name span {
+  background-color: var(--xr-background-color-row-even);
+  border-color: var(--xr-background-color-row-odd);
+  margin-bottom: 0;
+  padding-top: 2px;
+}
+
+.xr-var-item > .xr-var-name:hover span {
+  padding-right: 5px;
+}
+
+.xr-var-list > li:nth-child(odd) > div,
+.xr-var-list > li:nth-child(odd) > label,
+.xr-var-list > li:nth-child(odd) > .xr-var-name span {
+  background-color: var(--xr-background-color-row-odd);
+  border-color: var(--xr-background-color-row-even);
+}
+
+.xr-var-name {
+  grid-column: 1;
+}
+
+.xr-var-dims {
+  grid-column: 2;
+}
+
+.xr-var-dtype {
+  grid-column: 3;
+  text-align: right;
+  color: var(--xr-font-color2);
+}
+
+.xr-var-preview {
+  grid-column: 4;
+}
+
+.xr-index-preview {
+  grid-column: 2 / 5;
+  color: var(--xr-font-color2);
+}
+
+.xr-var-name,
+.xr-var-dims,
+.xr-var-dtype,
+.xr-preview,
+.xr-attrs dt {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-right: 10px;
+}
+
+.xr-var-name:hover,
+.xr-var-dims:hover,
+.xr-var-dtype:hover,
+.xr-attrs dt:hover {
+  overflow: visible;
+  width: auto;
+  z-index: 1;
+}
+
+.xr-var-attrs,
+.xr-var-data,
+.xr-index-data {
+  display: none;
+  border-top: 2px dotted var(--xr-background-color);
+  padding-bottom: 20px !important;
+  padding-top: 10px !important;
+}
+
+.xr-var-attrs-in + label,
+.xr-var-data-in + label,
+.xr-index-data-in + label {
+  padding: 0 1px;
+}
+
+.xr-var-attrs-in:checked ~ .xr-var-attrs,
+.xr-var-data-in:checked ~ .xr-var-data,
+.xr-index-data-in:checked ~ .xr-index-data {
+  display: block;
+}
+
+.xr-var-data > table {
+  float: right;
+}
+
+.xr-var-data > pre,
+.xr-index-data > pre,
+.xr-var-data > table > tbody > tr {
+  background-color: transparent !important;
+}
+
+.xr-var-name span,
+.xr-var-data,
+.xr-index-name div,
+.xr-index-data,
+.xr-attrs {
+  padding-left: 25px !important;
+}
+
+.xr-attrs,
+.xr-var-attrs,
+.xr-var-data,
+.xr-index-data {
+  grid-column: 1 / -1;
+}
+
+dl.xr-attrs {
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 125px auto;
+}
+
+.xr-attrs dt,
+.xr-attrs dd {
+  padding: 0;
+  margin: 0;
+  float: left;
+  padding-right: 10px;
+  width: auto;
+}
+
+.xr-attrs dt {
+  font-weight: normal;
+  grid-column: 1;
+}
+
+.xr-attrs dt:hover span {
+  display: inline-block;
+  background: var(--xr-background-color);
+  padding-right: 10px;
+}
+
+.xr-attrs dd {
+  grid-column: 2;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.xr-icon-database,
+.xr-icon-file-text2,
+.xr-no-icon {
+  display: inline-block;
+  vertical-align: middle;
+  width: 1em;
+  height: 1.5em !important;
+  stroke-width: 0;
+  stroke: currentColor;
+  fill: currentColor;
+}
+
+.xr-var-attrs-in:checked + label > .xr-icon-file-text2,
+.xr-var-data-in:checked + label > .xr-icon-database,
+.xr-index-data-in:checked + label > .xr-icon-database {
+  color: var(--xr-font-color0);
+  filter: drop-shadow(1px 1px 5px var(--xr-font-color2));
+  stroke-width: 0.8px;
+}
+</style><pre class="xr-text-repr-fallback">&lt;xarray.DataArray 'temperature' (time: 3, y: 2, x: 2)&gt; Size: 96B
+array([[[12.5, 13. ],
+        [11.8, 12.2]],
+
+       [[14.1, 14.6],
+        [13.5, 13.9]],
+
+       [[15. , 15.4],
+        [14.2, 14.8]]])
+Coordinates:
+  * time     (time) &lt;U10 120B '2026-06-01' '2026-06-02' '2026-06-03'
+  * y        (y) float64 16B 16.0 16.1
+  * x        (x) float64 16B -16.5 -16.4</pre><div class="xr-wrap" style="display:none"><div class="xr-header"><div class="xr-obj-type">xarray.DataArray</div><div class="xr-obj-name">'temperature'</div><ul class="xr-dim-list"><li><span class="xr-has-index">time</span>: 3</li><li><span class="xr-has-index">y</span>: 2</li><li><span class="xr-has-index">x</span>: 2</li></ul></div><ul class="xr-sections"><li class="xr-section-item"><div class="xr-array-wrap"><input id="section-4bfa952a-1db6-406c-9483-6a092a52fff6" class="xr-array-in" type="checkbox" checked=""><label for="section-4bfa952a-1db6-406c-9483-6a092a52fff6" title="Show/hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-array-preview xr-preview"><span>12.5 13.0 11.8 12.2 14.1 14.6 13.5 13.9 15.0 15.4 14.2 14.8</span></div><div class="xr-array-data"><pre>array([[[12.5, 13. ],
+        [11.8, 12.2]],
+
+       [[14.1, 14.6],
+        [13.5, 13.9]],
+
+       [[15. , 15.4],
+        [14.2, 14.8]]])</pre></div></div></li><li class="xr-section-item"><input id="section-b2bf5bba-d51a-48ab-96a7-32fc5378c535" class="xr-section-summary-in" type="checkbox" checked=""><label for="section-b2bf5bba-d51a-48ab-96a7-32fc5378c535" class="xr-section-summary" title="Expand/collapse section">Coordinates: <span>(3)</span></label><div class="xr-section-inline-details"></div><div class="xr-section-details"><ul class="xr-var-list"><li class="xr-var-item"><div class="xr-var-name"><span class="xr-has-index">time</span></div><div class="xr-var-dims">(time)</div><div class="xr-var-dtype">&lt;U10</div><div class="xr-var-preview xr-preview">'2026-06-01' ... '2026-06-03'</div><input id="attrs-bd023389-1e1d-4587-9280-d101e7d17845" class="xr-var-attrs-in" type="checkbox" disabled=""><label for="attrs-bd023389-1e1d-4587-9280-d101e7d17845" title="Show/Hide attributes"><svg class="icon xr-icon-file-text2"><use href="#icon-file-text2"></use></svg></label><input id="data-0cb65d51-2dc0-444a-a243-6bd520ea5b74" class="xr-var-data-in" type="checkbox"><label for="data-0cb65d51-2dc0-444a-a243-6bd520ea5b74" title="Show/Hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-var-attrs"><dl class="xr-attrs"></dl></div><div class="xr-var-data"><pre>array(['2026-06-01', '2026-06-02', '2026-06-03'], dtype='&lt;U10')</pre></div></li><li class="xr-var-item"><div class="xr-var-name"><span class="xr-has-index">y</span></div><div class="xr-var-dims">(y)</div><div class="xr-var-dtype">float64</div><div class="xr-var-preview xr-preview">16.0 16.1</div><input id="attrs-25b0487f-fe38-4c00-bc6d-e8516ad791e4" class="xr-var-attrs-in" type="checkbox" disabled=""><label for="attrs-25b0487f-fe38-4c00-bc6d-e8516ad791e4" title="Show/Hide attributes"><svg class="icon xr-icon-file-text2"><use href="#icon-file-text2"></use></svg></label><input id="data-bdac442f-02d7-44e5-bab1-60f3d074861c" class="xr-var-data-in" type="checkbox"><label for="data-bdac442f-02d7-44e5-bab1-60f3d074861c" title="Show/Hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-var-attrs"><dl class="xr-attrs"></dl></div><div class="xr-var-data"><pre>array([16. , 16.1])</pre></div></li><li class="xr-var-item"><div class="xr-var-name"><span class="xr-has-index">x</span></div><div class="xr-var-dims">(x)</div><div class="xr-var-dtype">float64</div><div class="xr-var-preview xr-preview">-16.5 -16.4</div><input id="attrs-a3404d3a-d42e-4ddf-83c2-7d5ab8446a6d" class="xr-var-attrs-in" type="checkbox" disabled=""><label for="attrs-a3404d3a-d42e-4ddf-83c2-7d5ab8446a6d" title="Show/Hide attributes"><svg class="icon xr-icon-file-text2"><use href="#icon-file-text2"></use></svg></label><input id="data-c03f412e-531f-4da2-a6d2-2dafeeee74df" class="xr-var-data-in" type="checkbox"><label for="data-c03f412e-531f-4da2-a6d2-2dafeeee74df" title="Show/Hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-var-attrs"><dl class="xr-attrs"></dl></div><div class="xr-var-data"><pre>array([-16.5, -16.4])</pre></div></li></ul></div></li></ul></div></div>
+</div>
+</div>
+<p>Sélectionner par étiquette, ou moyenner sur une dimension :</p>
+<div id="d06b602b" class="cell" data-execution_count="22">
+<div class="sourceCode cell-code" id="cb45"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(temperature.sel(time<span class="op">=</span><span class="st">"2026-06-01"</span>).values)</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(temperature.mean(dim<span class="op">=</span><span class="st">"time"</span>).values)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[[12.5 13. ]
+ [11.8 12.2]]
+[[13.86666667 14.33333333]
+ [13.16666667 13.63333333]]</code></pre>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="À retenir">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+À retenir
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li>Un <code>DataArray</code> est un tableau NumPy avec des <strong>dimensions</strong> et des <strong>coordonnées</strong> nommées.</li>
+<li>Un <code>Dataset</code> regroupe plusieurs <code>DataArray</code> sur les mêmes coordonnées (par exemple la température <em>et</em> les précipitations).</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="lire-un-raster-avec-rasterio" class="level3">
+<h3 data-anchor-id="lire-un-raster-avec-rasterio">Lire un raster avec Rasterio</h3>
+<p>Une image satellite est une grille de nombres plus un <strong>géoréférencement</strong> : où la grille se situe sur Terre, avec quelle résolution et dans quel système de coordonnées. <strong>Rasterio</strong> est la bibliothèque Python de référence pour lire, écrire et manipuler ces fichiers.</p>
+<p>Pour apprendre sans image réelle, nous créons d’abord un petit raster fictif : une grille de 10 × 10 valeurs croissantes, placée près de Saint-Louis dans la projection <strong>UTM zone 28N</strong> (<code>EPSG:32628</code>) avec des pixels de 30 m.</p>
+<div id="aef5fa7a" class="cell" data-execution_count="23">
+<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> rasterio</span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> rasterio.transform <span class="im">import</span> from_origin</span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>Path(<span class="st">"results"</span>).mkdir(exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>values <span class="op">=</span> np.arange(<span class="dv">100</span>, dtype<span class="op">=</span><span class="st">"float32"</span>).reshape(<span class="dv">10</span>, <span class="dv">10</span>)</span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a><span class="co"># coin supérieur gauche (x = ouest, y = nord), taille de pixel de 30 m</span></span>
+<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a>transform <span class="op">=</span> from_origin(west<span class="op">=</span><span class="dv">340000</span>, north<span class="op">=</span><span class="dv">1775000</span>, xsize<span class="op">=</span><span class="dv">30</span>, ysize<span class="op">=</span><span class="dv">30</span>)</span>
+<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-11"><a href="#cb47-11" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> rasterio.<span class="bu">open</span>(</span>
+<span id="cb47-12"><a href="#cb47-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"results/example_raster.tif"</span>, <span class="st">"w"</span>, driver<span class="op">=</span><span class="st">"GTiff"</span>,</span>
+<span id="cb47-13"><a href="#cb47-13" aria-hidden="true" tabindex="-1"></a>    height<span class="op">=</span><span class="dv">10</span>, width<span class="op">=</span><span class="dv">10</span>, count<span class="op">=</span><span class="dv">1</span>, dtype<span class="op">=</span>values.dtype,</span>
+<span id="cb47-14"><a href="#cb47-14" aria-hidden="true" tabindex="-1"></a>    crs<span class="op">=</span><span class="st">"EPSG:32628"</span>, transform<span class="op">=</span>transform,</span>
+<span id="cb47-15"><a href="#cb47-15" aria-hidden="true" tabindex="-1"></a>) <span class="im">as</span> <span class="bu">file</span>:</span>
+<span id="cb47-16"><a href="#cb47-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">file</span>.write(values, <span class="dv">1</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Ouvrons-le maintenant comme une image réelle :</p>
+<div id="34465fe0" class="cell" data-execution_count="24">
+<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> rasterio.<span class="bu">open</span>(<span class="st">"results/example_raster.tif"</span>) <span class="im">as</span> image:</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Taille (largeur x hauteur) :"</span>, image.width, <span class="st">"x"</span>, image.height)</span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Bandes :"</span>, image.count)</span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"CRS :"</span>, image.crs)</span>
+<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Limites :"</span>, image.bounds)</span>
+<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a>    band_1 <span class="op">=</span> image.read(<span class="dv">1</span>)       <span class="co"># première bande sous forme de tableau NumPy</span></span>
+<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Type :"</span>, <span class="bu">type</span>(band_1), <span class="st">" forme :"</span>, band_1.shape)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Taille (largeur x hauteur) : 10 x 10
+Bandes : 1
+CRS : EPSG:32628
+Limites : BoundingBox(left=340000.0, bottom=1774700.0, right=340300.0, top=1775000.0)
+Type : &lt;class 'numpy.ndarray'&gt;  forme : (10, 10)</code></pre>
+</div>
+</div>
+<div id="cell-fig-example-raster" class="cell" data-execution_count="25">
+<div class="sourceCode cell-code" id="cb50"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">4.2</span>, <span class="fl">3.6</span>))</span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>im <span class="op">=</span> ax.imshow(band_1, cmap<span class="op">=</span><span class="st">"terrain"</span>)</span>
+<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a>fig.colorbar(im, label<span class="op">=</span><span class="st">"Valeur"</span>)</span>
+<span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="st">"Raster fictif"</span>)</span>
+<span id="cb50-7"><a href="#cb50-7" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div id="fig-example-raster" class="quarto-figure quarto-figure-left quarto-float" alt="Une grille de 10 sur 10 dont les couleurs passent du sombre au clair du haut à gauche vers le bas à droite.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-example-raster-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="01-python.fr_files/figure-html/fig-example-raster-output-1.png" class="img-fluid figure-img" alt="Une grille de 10 sur 10 dont les couleurs passent du sombre au clair du haut à gauche vers le bas à droite.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-example-raster-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Le raster fictif, tracé avec Matplotlib.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="À retenir">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+À retenir
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>rasterio.open()</code> donne les <strong>métadonnées</strong> (taille, bandes, SCR, limites) et, via <code>.read()</code>, les <strong>valeurs</strong>.</li>
+<li><code>.read(1)</code> renvoie un <strong>tableau NumPy</strong> : tout ce que vous savez de NumPy s’applique aux images satellite.</li>
+<li>Écrire <code>with ... as ... :</code> ferme correctement le fichier après usage.</li>
+</ul>
+</div>
+</div>
+</section>
+<section id="lire-un-raster-avec-rioxarray" class="level3">
+<h3 data-anchor-id="lire-un-raster-avec-rioxarray">Lire un raster avec rioxarray</h3>
+<p><strong>rioxarray</strong> réunit les deux mondes. Il utilise Rasterio pour lire le fichier mais renvoie un objet Xarray avec dimensions nommées, coordonnées et géoréférencement inclus. C’est l’outil que nous utilisons le plus dans ce cours.</p>
+<div id="029ad04c" class="cell" data-execution_count="26">
+<div class="sourceCode cell-code" id="cb51"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> rioxarray</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>image <span class="op">=</span> rioxarray.open_rasterio(<span class="st">"results/example_raster.tif"</span>)</span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>image</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="26">
+<div><svg style="position: absolute; width: 0; height: 0; overflow: hidden">
+<defs>
+<symbol id="icon-database" viewbox="0 0 32 32">
+<path d="M16 0c-8.837 0-16 2.239-16 5v4c0 2.761 7.163 5 16 5s16-2.239 16-5v-4c0-2.761-7.163-5-16-5z"></path>
+<path d="M16 17c-8.837 0-16-2.239-16-5v6c0 2.761 7.163 5 16 5s16-2.239 16-5v-6c0 2.761-7.163 5-16 5z"></path>
+<path d="M16 26c-8.837 0-16-2.239-16-5v6c0 2.761 7.163 5 16 5s16-2.239 16-5v-6c0 2.761-7.163 5-16 5z"></path>
+</symbol>
+<symbol id="icon-file-text2" viewbox="0 0 32 32">
+<path d="M28.681 7.159c-0.694-0.947-1.662-2.053-2.724-3.116s-2.169-2.030-3.116-2.724c-1.612-1.182-2.393-1.319-2.841-1.319h-15.5c-1.378 0-2.5 1.121-2.5 2.5v27c0 1.378 1.122 2.5 2.5 2.5h23c1.378 0 2.5-1.122 2.5-2.5v-19.5c0-0.448-0.137-1.23-1.319-2.841zM24.543 5.457c0.959 0.959 1.712 1.825 2.268 2.543h-4.811v-4.811c0.718 0.556 1.584 1.309 2.543 2.268zM28 29.5c0 0.271-0.229 0.5-0.5 0.5h-23c-0.271 0-0.5-0.229-0.5-0.5v-27c0-0.271 0.229-0.5 0.5-0.5 0 0 15.499-0 15.5 0v7c0 0.552 0.448 1 1 1h7v19.5z"></path>
+<path d="M23 26h-14c-0.552 0-1-0.448-1-1s0.448-1 1-1h14c0.552 0 1 0.448 1 1s-0.448 1-1 1z"></path>
+<path d="M23 22h-14c-0.552 0-1-0.448-1-1s0.448-1 1-1h14c0.552 0 1 0.448 1 1s-0.448 1-1 1z"></path>
+<path d="M23 18h-14c-0.552 0-1-0.448-1-1s0.448-1 1-1h14c0.552 0 1 0.448 1 1s-0.448 1-1 1z"></path>
+</symbol>
+</defs>
+</svg>
+<style>/* CSS stylesheet for displaying xarray objects in notebooks */
+
+:root {
+  --xr-font-color0: var(
+    --jp-content-font-color0,
+    var(--pst-color-text-base rgba(0, 0, 0, 1))
+  );
+  --xr-font-color2: var(
+    --jp-content-font-color2,
+    var(--pst-color-text-base, rgba(0, 0, 0, 0.54))
+  );
+  --xr-font-color3: var(
+    --jp-content-font-color3,
+    var(--pst-color-text-base, rgba(0, 0, 0, 0.38))
+  );
+  --xr-border-color: var(
+    --jp-border-color2,
+    hsl(from var(--pst-color-on-background, white) h s calc(l - 10))
+  );
+  --xr-disabled-color: var(
+    --jp-layout-color3,
+    hsl(from var(--pst-color-on-background, white) h s calc(l - 40))
+  );
+  --xr-background-color: var(
+    --jp-layout-color0,
+    var(--pst-color-on-background, white)
+  );
+  --xr-background-color-row-even: var(
+    --jp-layout-color1,
+    hsl(from var(--pst-color-on-background, white) h s calc(l - 5))
+  );
+  --xr-background-color-row-odd: var(
+    --jp-layout-color2,
+    hsl(from var(--pst-color-on-background, white) h s calc(l - 15))
+  );
+}
+
+html[theme="dark"],
+html[data-theme="dark"],
+body[data-theme="dark"],
+body.vscode-dark {
+  --xr-font-color0: var(
+    --jp-content-font-color0,
+    var(--pst-color-text-base, rgba(255, 255, 255, 1))
+  );
+  --xr-font-color2: var(
+    --jp-content-font-color2,
+    var(--pst-color-text-base, rgba(255, 255, 255, 0.54))
+  );
+  --xr-font-color3: var(
+    --jp-content-font-color3,
+    var(--pst-color-text-base, rgba(255, 255, 255, 0.38))
+  );
+  --xr-border-color: var(
+    --jp-border-color2,
+    hsl(from var(--pst-color-on-background, #111111) h s calc(l + 10))
+  );
+  --xr-disabled-color: var(
+    --jp-layout-color3,
+    hsl(from var(--pst-color-on-background, #111111) h s calc(l + 40))
+  );
+  --xr-background-color: var(
+    --jp-layout-color0,
+    var(--pst-color-on-background, #111111)
+  );
+  --xr-background-color-row-even: var(
+    --jp-layout-color1,
+    hsl(from var(--pst-color-on-background, #111111) h s calc(l + 5))
+  );
+  --xr-background-color-row-odd: var(
+    --jp-layout-color2,
+    hsl(from var(--pst-color-on-background, #111111) h s calc(l + 15))
+  );
+}
+
+.xr-wrap {
+  display: block !important;
+  min-width: 300px;
+  max-width: 700px;
+  line-height: 1.6;
+  padding-bottom: 4px;
+}
+
+.xr-text-repr-fallback {
+  /* fallback to plain text repr when CSS is not injected (untrusted notebook) */
+  display: none;
+}
+
+.xr-header {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.xr-header {
+  border-bottom: solid 1px var(--xr-border-color);
+  margin-bottom: 4px;
+}
+
+.xr-header > div,
+.xr-header > ul {
+  display: inline;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.xr-obj-type,
+.xr-obj-name {
+  margin-left: 2px;
+  margin-right: 10px;
+}
+
+.xr-obj-type,
+.xr-group-box-contents > label {
+  color: var(--xr-font-color2);
+  display: block;
+}
+
+.xr-sections {
+  padding-left: 0 !important;
+  display: grid;
+  grid-template-columns: 150px auto auto 1fr 0 20px 0 20px;
+  margin-block-start: 0;
+  margin-block-end: 0;
+}
+
+.xr-section-item {
+  display: contents;
+}
+
+.xr-section-item > input,
+.xr-group-box-contents > input,
+.xr-array-wrap > input {
+  display: block;
+  opacity: 0;
+  height: 0;
+  margin: 0;
+}
+
+.xr-section-item > input + label,
+.xr-var-item > input + label {
+  color: var(--xr-disabled-color);
+}
+
+.xr-section-item > input:enabled + label,
+.xr-var-item > input:enabled + label,
+.xr-array-wrap > input:enabled + label,
+.xr-group-box-contents > input:enabled + label {
+  cursor: pointer;
+  color: var(--xr-font-color2);
+}
+
+.xr-section-item > input:focus-visible + label,
+.xr-var-item > input:focus-visible + label,
+.xr-array-wrap > input:focus-visible + label,
+.xr-group-box-contents > input:focus-visible + label {
+  outline: auto;
+}
+
+.xr-section-item > input:enabled + label:hover,
+.xr-var-item > input:enabled + label:hover,
+.xr-array-wrap > input:enabled + label:hover,
+.xr-group-box-contents > input:enabled + label:hover {
+  color: var(--xr-font-color0);
+}
+
+.xr-section-summary {
+  grid-column: 1;
+  color: var(--xr-font-color2);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.xr-section-summary > em {
+  font-weight: normal;
+}
+
+.xr-span-grid {
+  grid-column-end: -1;
+}
+
+.xr-section-summary > span {
+  display: inline-block;
+  padding-left: 0.3em;
+}
+
+.xr-group-box-contents > input:checked + label > span {
+  display: inline-block;
+  padding-left: 0.6em;
+}
+
+.xr-section-summary-in:disabled + label {
+  color: var(--xr-font-color2);
+}
+
+.xr-section-summary-in + label:before {
+  display: inline-block;
+  content: "►";
+  font-size: 11px;
+  width: 15px;
+  text-align: center;
+}
+
+.xr-section-summary-in:disabled + label:before {
+  color: var(--xr-disabled-color);
+}
+
+.xr-section-summary-in:checked + label:before {
+  content: "▼";
+}
+
+.xr-section-summary-in:checked + label > span {
+  display: none;
+}
+
+.xr-section-summary,
+.xr-section-inline-details,
+.xr-group-box-contents > label {
+  padding-top: 4px;
+}
+
+.xr-section-inline-details {
+  grid-column: 2 / -1;
+}
+
+.xr-section-details {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  margin-bottom: 5px;
+}
+
+.xr-section-summary-in ~ .xr-section-details {
+  display: none;
+}
+
+.xr-section-summary-in:checked ~ .xr-section-details {
+  display: contents;
+}
+
+.xr-children {
+  display: inline-grid;
+  grid-template-columns: 100%;
+  grid-column: 1 / -1;
+  padding-top: 4px;
+}
+
+.xr-group-box {
+  display: inline-grid;
+  grid-template-columns: 0px 30px auto;
+}
+
+.xr-group-box-vline {
+  grid-column-start: 1;
+  border-right: 0.2em solid;
+  border-color: var(--xr-border-color);
+  width: 0px;
+}
+
+.xr-group-box-hline {
+  grid-column-start: 2;
+  grid-row-start: 1;
+  height: 1em;
+  width: 26px;
+  border-bottom: 0.2em solid;
+  border-color: var(--xr-border-color);
+}
+
+.xr-group-box-contents {
+  grid-column-start: 3;
+  padding-bottom: 4px;
+}
+
+.xr-group-box-contents > label::before {
+  content: "📂";
+  padding-right: 0.3em;
+}
+
+.xr-group-box-contents > input:checked + label::before {
+  content: "📁";
+}
+
+.xr-group-box-contents > input:checked + label {
+  padding-bottom: 0px;
+}
+
+.xr-group-box-contents > input:checked ~ .xr-sections {
+  display: none;
+}
+
+.xr-group-box-contents > input + label > span {
+  display: none;
+}
+
+.xr-group-box-ellipsis {
+  font-size: 1.4em;
+  font-weight: 900;
+  color: var(--xr-font-color2);
+  letter-spacing: 0.15em;
+  cursor: default;
+}
+
+.xr-array-wrap {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 20px auto;
+}
+
+.xr-array-wrap > label {
+  grid-column: 1;
+  vertical-align: top;
+}
+
+.xr-preview {
+  color: var(--xr-font-color3);
+}
+
+.xr-array-preview,
+.xr-array-data {
+  padding: 0 5px !important;
+  grid-column: 2;
+}
+
+.xr-array-data,
+.xr-array-in:checked ~ .xr-array-preview {
+  display: none;
+}
+
+.xr-array-in:checked ~ .xr-array-data,
+.xr-array-preview {
+  display: inline-block;
+}
+
+.xr-dim-list {
+  display: inline-block !important;
+  list-style: none;
+  padding: 0 !important;
+  margin: 0;
+}
+
+.xr-dim-list li {
+  display: inline-block;
+  padding: 0;
+  margin: 0;
+}
+
+.xr-dim-list:before {
+  content: "(";
+}
+
+.xr-dim-list:after {
+  content: ")";
+}
+
+.xr-dim-list li:not(:last-child):after {
+  content: ",";
+  padding-right: 5px;
+}
+
+.xr-has-index {
+  font-weight: bold;
+}
+
+.xr-var-list,
+.xr-var-item {
+  display: contents;
+}
+
+.xr-var-item > div,
+.xr-var-item label,
+.xr-var-item > .xr-var-name span {
+  background-color: var(--xr-background-color-row-even);
+  border-color: var(--xr-background-color-row-odd);
+  margin-bottom: 0;
+  padding-top: 2px;
+}
+
+.xr-var-item > .xr-var-name:hover span {
+  padding-right: 5px;
+}
+
+.xr-var-list > li:nth-child(odd) > div,
+.xr-var-list > li:nth-child(odd) > label,
+.xr-var-list > li:nth-child(odd) > .xr-var-name span {
+  background-color: var(--xr-background-color-row-odd);
+  border-color: var(--xr-background-color-row-even);
+}
+
+.xr-var-name {
+  grid-column: 1;
+}
+
+.xr-var-dims {
+  grid-column: 2;
+}
+
+.xr-var-dtype {
+  grid-column: 3;
+  text-align: right;
+  color: var(--xr-font-color2);
+}
+
+.xr-var-preview {
+  grid-column: 4;
+}
+
+.xr-index-preview {
+  grid-column: 2 / 5;
+  color: var(--xr-font-color2);
+}
+
+.xr-var-name,
+.xr-var-dims,
+.xr-var-dtype,
+.xr-preview,
+.xr-attrs dt {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-right: 10px;
+}
+
+.xr-var-name:hover,
+.xr-var-dims:hover,
+.xr-var-dtype:hover,
+.xr-attrs dt:hover {
+  overflow: visible;
+  width: auto;
+  z-index: 1;
+}
+
+.xr-var-attrs,
+.xr-var-data,
+.xr-index-data {
+  display: none;
+  border-top: 2px dotted var(--xr-background-color);
+  padding-bottom: 20px !important;
+  padding-top: 10px !important;
+}
+
+.xr-var-attrs-in + label,
+.xr-var-data-in + label,
+.xr-index-data-in + label {
+  padding: 0 1px;
+}
+
+.xr-var-attrs-in:checked ~ .xr-var-attrs,
+.xr-var-data-in:checked ~ .xr-var-data,
+.xr-index-data-in:checked ~ .xr-index-data {
+  display: block;
+}
+
+.xr-var-data > table {
+  float: right;
+}
+
+.xr-var-data > pre,
+.xr-index-data > pre,
+.xr-var-data > table > tbody > tr {
+  background-color: transparent !important;
+}
+
+.xr-var-name span,
+.xr-var-data,
+.xr-index-name div,
+.xr-index-data,
+.xr-attrs {
+  padding-left: 25px !important;
+}
+
+.xr-attrs,
+.xr-var-attrs,
+.xr-var-data,
+.xr-index-data {
+  grid-column: 1 / -1;
+}
+
+dl.xr-attrs {
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: 125px auto;
+}
+
+.xr-attrs dt,
+.xr-attrs dd {
+  padding: 0;
+  margin: 0;
+  float: left;
+  padding-right: 10px;
+  width: auto;
+}
+
+.xr-attrs dt {
+  font-weight: normal;
+  grid-column: 1;
+}
+
+.xr-attrs dt:hover span {
+  display: inline-block;
+  background: var(--xr-background-color);
+  padding-right: 10px;
+}
+
+.xr-attrs dd {
+  grid-column: 2;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.xr-icon-database,
+.xr-icon-file-text2,
+.xr-no-icon {
+  display: inline-block;
+  vertical-align: middle;
+  width: 1em;
+  height: 1.5em !important;
+  stroke-width: 0;
+  stroke: currentColor;
+  fill: currentColor;
+}
+
+.xr-var-attrs-in:checked + label > .xr-icon-file-text2,
+.xr-var-data-in:checked + label > .xr-icon-database,
+.xr-index-data-in:checked + label > .xr-icon-database {
+  color: var(--xr-font-color0);
+  filter: drop-shadow(1px 1px 5px var(--xr-font-color2));
+  stroke-width: 0.8px;
+}
+</style><pre class="xr-text-repr-fallback">&lt;xarray.DataArray (band: 1, y: 10, x: 10)&gt; Size: 400B
+[100 values with dtype=float32]
+Coordinates:
+  * band         (band) int64 8B 1
+  * y            (y) float64 80B 1.775e+06 1.775e+06 ... 1.775e+06 1.775e+06
+  * x            (x) float64 80B 3.4e+05 3.4e+05 ... 3.403e+05 3.403e+05
+    spatial_ref  int64 8B 0
+Attributes:
+    AREA_OR_POINT:  Area
+    scale_factor:   1.0
+    add_offset:     0.0</pre><div class="xr-wrap" style="display:none"><div class="xr-header"><div class="xr-obj-type">xarray.DataArray</div><div class="xr-obj-name"></div><ul class="xr-dim-list"><li><span class="xr-has-index">band</span>: 1</li><li><span class="xr-has-index">y</span>: 10</li><li><span class="xr-has-index">x</span>: 10</li></ul></div><ul class="xr-sections"><li class="xr-section-item"><div class="xr-array-wrap"><input id="section-a2d81e87-4eb2-4591-8e04-fea0b29d8a7c" class="xr-array-in" type="checkbox" checked=""><label for="section-a2d81e87-4eb2-4591-8e04-fea0b29d8a7c" title="Show/hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-array-preview xr-preview"><span>...</span></div><div class="xr-array-data"><pre>[100 values with dtype=float32]</pre></div></div></li><li class="xr-section-item"><input id="section-b6e54aa4-2992-4cd9-a669-edd09541f23a" class="xr-section-summary-in" type="checkbox" checked=""><label for="section-b6e54aa4-2992-4cd9-a669-edd09541f23a" class="xr-section-summary" title="Expand/collapse section">Coordinates: <span>(4)</span></label><div class="xr-section-inline-details"></div><div class="xr-section-details"><ul class="xr-var-list"><li class="xr-var-item"><div class="xr-var-name"><span class="xr-has-index">band</span></div><div class="xr-var-dims">(band)</div><div class="xr-var-dtype">int64</div><div class="xr-var-preview xr-preview">1</div><input id="attrs-26a43be4-2f46-428c-a953-7e03556c8267" class="xr-var-attrs-in" type="checkbox" disabled=""><label for="attrs-26a43be4-2f46-428c-a953-7e03556c8267" title="Show/Hide attributes"><svg class="icon xr-icon-file-text2"><use href="#icon-file-text2"></use></svg></label><input id="data-e6cbb4fe-6b5a-4e86-b43a-2a3e043b5281" class="xr-var-data-in" type="checkbox"><label for="data-e6cbb4fe-6b5a-4e86-b43a-2a3e043b5281" title="Show/Hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-var-attrs"><dl class="xr-attrs"></dl></div><div class="xr-var-data"><pre>array([1])</pre></div></li><li class="xr-var-item"><div class="xr-var-name"><span class="xr-has-index">y</span></div><div class="xr-var-dims">(y)</div><div class="xr-var-dtype">float64</div><div class="xr-var-preview xr-preview">1.775e+06 1.775e+06 ... 1.775e+06</div><input id="attrs-0704fcd9-d6c3-44ed-9c75-8081f7a30f02" class="xr-var-attrs-in" type="checkbox" disabled=""><label for="attrs-0704fcd9-d6c3-44ed-9c75-8081f7a30f02" title="Show/Hide attributes"><svg class="icon xr-icon-file-text2"><use href="#icon-file-text2"></use></svg></label><input id="data-13699c32-339b-42f8-9bdd-8be3f234b43d" class="xr-var-data-in" type="checkbox"><label for="data-13699c32-339b-42f8-9bdd-8be3f234b43d" title="Show/Hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-var-attrs"><dl class="xr-attrs"></dl></div><div class="xr-var-data"><pre>array([1774985., 1774955., 1774925., 1774895., 1774865., 1774835., 1774805.,
+       1774775., 1774745., 1774715.])</pre></div></li><li class="xr-var-item"><div class="xr-var-name"><span class="xr-has-index">x</span></div><div class="xr-var-dims">(x)</div><div class="xr-var-dtype">float64</div><div class="xr-var-preview xr-preview">3.4e+05 3.4e+05 ... 3.403e+05</div><input id="attrs-0ed0c0da-2b81-4120-a012-a5bcfc79ca1e" class="xr-var-attrs-in" type="checkbox" disabled=""><label for="attrs-0ed0c0da-2b81-4120-a012-a5bcfc79ca1e" title="Show/Hide attributes"><svg class="icon xr-icon-file-text2"><use href="#icon-file-text2"></use></svg></label><input id="data-43d871bf-9eb8-421e-a4fc-ca6b7b0a0b31" class="xr-var-data-in" type="checkbox"><label for="data-43d871bf-9eb8-421e-a4fc-ca6b7b0a0b31" title="Show/Hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-var-attrs"><dl class="xr-attrs"></dl></div><div class="xr-var-data"><pre>array([340015., 340045., 340075., 340105., 340135., 340165., 340195., 340225.,
+       340255., 340285.])</pre></div></li><li class="xr-var-item"><div class="xr-var-name"><span>spatial_ref</span></div><div class="xr-var-dims">()</div><div class="xr-var-dtype">int64</div><div class="xr-var-preview xr-preview">0</div><input id="attrs-62fff6fb-317d-47d6-96fd-c1827fa6135a" class="xr-var-attrs-in" type="checkbox"><label for="attrs-62fff6fb-317d-47d6-96fd-c1827fa6135a" title="Show/Hide attributes"><svg class="icon xr-icon-file-text2"><use href="#icon-file-text2"></use></svg></label><input id="data-4a78448e-019a-4773-886b-3f9cd38881f0" class="xr-var-data-in" type="checkbox"><label for="data-4a78448e-019a-4773-886b-3f9cd38881f0" title="Show/Hide data repr"><svg class="icon xr-icon-database"><use href="#icon-database"></use></svg></label><div class="xr-var-attrs"><dl class="xr-attrs"><dt><span>crs_wkt :</span></dt><dd>PROJCS["WGS 84 / UTM zone 28N",GEOGCS["WGS 84",DATUM["WGS_1984",SPHEROID["WGS 84",6378137,298.257223563,AUTHORITY["EPSG","7030"]],AUTHORITY["EPSG","6326"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AUTHORITY["EPSG","4326"]],PROJECTION["Transverse_Mercator"],PARAMETER["latitude_of_origin",0],PARAMETER["central_meridian",-15],PARAMETER["scale_factor",0.9996],PARAMETER["false_easting",500000],PARAMETER["false_northing",0],UNIT["metre",1,AUTHORITY["EPSG","9001"]],AXIS["Easting",EAST],AXIS["Northing",NORTH],AUTHORITY["EPSG","32628"]]</dd><dt><span>semi_major_axis :</span></dt><dd>6378137.0</dd><dt><span>semi_minor_axis :</span></dt><dd>6356752.314245179</dd><dt><span>inverse_flattening :</span></dt><dd>298.257223563</dd><dt><span>reference_ellipsoid_name :</span></dt><dd>WGS 84</dd><dt><span>longitude_of_prime_meridian :</span></dt><dd>0.0</dd><dt><span>prime_meridian_name :</span></dt><dd>Greenwich</dd><dt><span>geographic_crs_name :</span></dt><dd>WGS 84</dd><dt><span>horizontal_datum_name :</span></dt><dd>World Geodetic System 1984</dd><dt><span>projected_crs_name :</span></dt><dd>WGS 84 / UTM zone 28N</dd><dt><span>grid_mapping_name :</span></dt><dd>transverse_mercator</dd><dt><span>latitude_of_projection_origin :</span></dt><dd>0.0</dd><dt><span>longitude_of_central_meridian :</span></dt><dd>-15.0</dd><dt><span>false_easting :</span></dt><dd>500000.0</dd><dt><span>false_northing :</span></dt><dd>0.0</dd><dt><span>scale_factor_at_central_meridian :</span></dt><dd>0.9996</dd><dt><span>spatial_ref :</span></dt><dd>PROJCS["WGS 84 / UTM zone 28N",GEOGCS["WGS 84",DATUM["WGS_1984",SPHEROID["WGS 84",6378137,298.257223563,AUTHORITY["EPSG","7030"]],AUTHORITY["EPSG","6326"]],PRIMEM["Greenwich",0,AUTHORITY["EPSG","8901"]],UNIT["degree",0.0174532925199433,AUTHORITY["EPSG","9122"]],AUTHORITY["EPSG","4326"]],PROJECTION["Transverse_Mercator"],PARAMETER["latitude_of_origin",0],PARAMETER["central_meridian",-15],PARAMETER["scale_factor",0.9996],PARAMETER["false_easting",500000],PARAMETER["false_northing",0],UNIT["metre",1,AUTHORITY["EPSG","9001"]],AXIS["Easting",EAST],AXIS["Northing",NORTH],AUTHORITY["EPSG","32628"]]</dd><dt><span>GeoTransform :</span></dt><dd>340000.0 30.0 0.0 1775000.0 0.0 -30.0</dd></dl></div><div class="xr-var-data"><pre>array(0)</pre></div></li></ul></div></li><li class="xr-section-item"><input id="section-8b6487cc-4537-408a-9bb4-f4571a37a37b" class="xr-section-summary-in" type="checkbox" checked=""><label for="section-8b6487cc-4537-408a-9bb4-f4571a37a37b" class="xr-section-summary" title="Expand/collapse section">Attributes: <span>(3)</span></label><div class="xr-section-inline-details"></div><div class="xr-section-details"><dl class="xr-attrs"><dt><span>AREA_OR_POINT :</span></dt><dd>Area</dd><dt><span>scale_factor :</span></dt><dd>1.0</dd><dt><span>add_offset :</span></dt><dd>0.0</dd></dl></div></li></ul></div></div>
+</div>
+</div>
+<p>Le géoréférencement est accessible via l’accesseur <code>.rio</code> :</p>
+<div id="79e8cf96" class="cell" data-execution_count="27">
+<div class="sourceCode cell-code" id="cb52"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Dimensions :"</span>, image.dims)</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"CRS :"</span>, image.rio.crs)</span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Résolution :"</span>, image.rio.resolution())</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Dimensions : ('band', 'y', 'x')
+CRS : EPSG:32628
+Résolution : (30.0, -30.0)</code></pre>
+</div>
+</div>
+<div id="cell-fig-example-rioxarray" class="cell" data-execution_count="28">
+<div class="sourceCode cell-code" id="cb54"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">4.6</span>, <span class="fl">3.6</span>))</span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>image.plot(cmap<span class="op">=</span><span class="st">"terrain"</span>, ax<span class="op">=</span>ax)</span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(title<span class="op">=</span><span class="st">""</span>, aspect<span class="op">=</span><span class="st">"equal"</span>)</span>
+<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a>ax.ticklabel_format(useOffset<span class="op">=</span><span class="va">False</span>, style<span class="op">=</span><span class="st">"plain"</span>)</span>
+<span id="cb54-5"><a href="#cb54-5" aria-hidden="true" tabindex="-1"></a>ax.tick_params(axis<span class="op">=</span><span class="st">"x"</span>, rotation<span class="op">=</span><span class="dv">30</span>)</span>
+<span id="cb54-6"><a href="#cb54-6" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb54-7"><a href="#cb54-7" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div id="fig-example-rioxarray" class="quarto-figure quarto-figure-left quarto-float" alt="La même grille de 10 sur 10, avec des coordonnées UTM sur les deux axes.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-example-rioxarray-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="01-python.fr_files/figure-html/fig-example-rioxarray-output-1.png" class="img-fluid figure-img" alt="La même grille de 10 sur 10, avec des coordonnées UTM sur les deux axes.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-example-rioxarray-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Le même raster, tracé avec la méthode plot de Xarray. Les axes sont des coordonnées UTM en mètres.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="À retenir">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+À retenir
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>rioxarray.open_rasterio()</code> ouvre directement un raster comme un <strong>objet Xarray géoréférencé</strong>.</li>
+<li>Les opérations spatiales se trouvent sous <code>.rio</code> : <code>.rio.crs</code>, <code>.rio.resolution()</code>, <code>.rio.reproject()</code>, <code>.rio.clip()</code>.</li>
+<li>Utilisez <strong>Rasterio</strong> pour une lecture et une écriture rapides et de bas niveau, et <strong>rioxarray</strong> pour un travail de haut niveau avec étiquettes.</li>
+</ul>
+</div>
+</div>
+</section>
+</section>
+<section id="exercices" class="level2">
+<h2 data-anchor-id="exercices">Exercices</h2>
+<div class="callout callout-style-default callout-important callout-titled" title="À vous de jouer">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+À vous de jouer
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Créez trois variables : <code>city</code> (une chaîne), <code>population</code> (un entier) et <code>area_km2</code> (un nombre décimal). Affichez une phrase qui utilise les trois.</li>
+<li>Écrivez une fonction <code>mean_ndvi(values)</code> qui prend une liste de valeurs de NDVI et renvoie leur moyenne. Testez-la sur <code>[0.2, 0.5, 0.7]</code>.</li>
+<li>Mettez les valeurs de NDVI <code>[0.35, -0.10, 0.62, 0.05, 0.48]</code> dans un tableau NumPy et n’affichez que les valeurs supérieures à 0,3.</li>
+</ol>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled" title="Solutions">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solutions
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="1189c91f" class="cell" data-execution_count="29">
+<div class="sourceCode cell-code" id="cb55"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Valeurs illustratives : utilisez votre propre ville</span></span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>city <span class="op">=</span> <span class="st">"Saint-Louis"</span></span>
+<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>population <span class="op">=</span> <span class="dv">250000</span></span>
+<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>area_km2 <span class="op">=</span> <span class="fl">24.5</span></span>
+<span id="cb55-5"><a href="#cb55-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>city<span class="sc">}</span><span class="ss"> compte environ </span><span class="sc">{</span>population<span class="sc">}</span><span class="ss"> habitants sur </span><span class="sc">{</span>area_km2<span class="sc">}</span><span class="ss"> km²."</span>)</span>
+<span id="cb55-6"><a href="#cb55-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb55-7"><a href="#cb55-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 2.</span></span>
+<span id="cb55-8"><a href="#cb55-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> mean_ndvi(values):</span>
+<span id="cb55-9"><a href="#cb55-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">sum</span>(values) <span class="op">/</span> <span class="bu">len</span>(values)</span>
+<span id="cb55-10"><a href="#cb55-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb55-11"><a href="#cb55-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(mean_ndvi([<span class="fl">0.2</span>, <span class="fl">0.5</span>, <span class="fl">0.7</span>]))</span>
+<span id="cb55-12"><a href="#cb55-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb55-13"><a href="#cb55-13" aria-hidden="true" tabindex="-1"></a><span class="co"># 3.</span></span>
+<span id="cb55-14"><a href="#cb55-14" aria-hidden="true" tabindex="-1"></a>ndvi_values <span class="op">=</span> np.array([<span class="fl">0.35</span>, <span class="op">-</span><span class="fl">0.10</span>, <span class="fl">0.62</span>, <span class="fl">0.05</span>, <span class="fl">0.48</span>])</span>
+<span id="cb55-15"><a href="#cb55-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(ndvi_values[ndvi_values <span class="op">&gt;</span> <span class="fl">0.3</span>])</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Saint-Louis compte environ 250000 habitants sur 24.5 km².
+0.4666666666666666
+[0.35 0.62 0.48]</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<p>Vous avez maintenant les bases pour explorer et manipuler des données, y compris des images satellite. Dans le chapitre suivant, vous téléchargerez de vraies images Landsat.</p>
+<div class="course-nav">
+<p><a href="../../courses/remote-sensing/index.fr.html" class="prev"><span class="dir">Précédent</span><span class="ttl">Présentation du cours</span></a> <a href="../../courses/remote-sensing/02-landsat-gee.fr.html" class="next"><span class="dir">Suivant</span><span class="ttl">Chapitre 2 : Images Landsat avec Google Earth Engine</span></a></p>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+// English / French: language switch in the navbar, and French labels for the navbar and footer on /fr/ pages
+// (Quarto cannot give a sub-folder its own navbar). English is the default; the browser language is ignored.
+(function () {
+  var fr = document.documentElement.lang === "fr";
+  var off = document.querySelector('meta[name="quarto:offset"]');
+  var base = new URL(off ? off.content : "./", location.href);          // site root
+  var rel = decodeURIComponent(location.pathname).slice(base.pathname.length);
+  if (rel === "" || rel.slice(-1) === "/") rel += "index.html";
+  if (!/\.[a-z]+$/i.test(rel)) rel += ".html";                           // /publications -> publications.html
+  var inFr = rel.indexOf("fr/") === 0, name = inFr ? rel.slice(3) : rel;
+  var PAGES = { "index.html": "Accueil", "publications.html": "Publications", "projects.html": "Projets", "courses.html": "Cours et guides", "cv.html": "CV" };
+  function page(n, french) { return new URL((french ? "fr/" : "") + n, base).href; }
+
+  if (fr) {
+    document.querySelectorAll(".navbar a[href]").forEach(function (a) {
+      var n = a.getAttribute("href").split("#")[0].split("/").pop() || "index.html";
+      if (n === "") n = "index.html";
+      var label = a.querySelector(".menu-text");
+      if (PAGES[n] && (label || a.classList.contains("navbar-brand"))) {
+        a.href = page(n, true);
+        if (label) label.textContent = PAGES[n];
+      }
+    });
+    document.querySelectorAll(".nav-footer a").forEach(function (a) {
+      if (a.textContent.trim() === "Email") a.textContent = "E-mail";
+    });
+  }
+
+  if (PAGES[name]) {                                                     // pages that exist in both languages
+    var list = document.querySelector(".navbar-nav");
+    if (list) {
+      var li = document.createElement("li"), a = document.createElement("a");
+      li.className = "nav-item"; a.className = "nav-link lang-switch";
+      a.href = page(name, !inFr);
+      a.lang = inFr ? "en" : "fr"; a.hreflang = a.lang;
+      a.title = inFr ? "English version" : "Version française";
+      a.innerHTML = '<span class="menu-text">' + (inFr ? "EN" : "FR") + "</span>";
+      a.addEventListener("click", function () { try { localStorage.setItem("siteLang", inFr ? "en" : "fr"); } catch (e) {} });
+      li.appendChild(a); list.appendChild(li);
+    }
+  }
+})();
+</script>
+<script>
+(function () {
+  var main = document.querySelector("main.content"), wrap = document.getElementById("quarto-content");
+  if (!main || !wrap || main.querySelector(".intro")) return;
+  var heads = Array.prototype.slice.call(main.querySelectorAll("h2")).filter(function (h) {
+    var s = h.closest("section"); return (h.id || (s && s.id));
+  });
+  if (heads.length < 2) return;
+
+  var KEY = "side-nav-collapsed", FR = document.documentElement.lang === "fr";
+  var T_PAGE = FR ? "Sur cette page" : "On this page", T_SHOW = FR ? "Afficher les sections" : "Show sections", T_HIDE = FR ? "Masquer les sections" : "Hide sections";
+  var nav = document.createElement("nav");
+  nav.id = "side-nav"; nav.setAttribute("aria-label", T_PAGE);
+  nav.innerHTML = '<button type="button" class="side-toggle" aria-controls="side-list" aria-expanded="true">' +
+    '<span class="side-chevron" aria-hidden="true"></span><span class="side-title">' + T_PAGE + '</span></button>' +
+    '<ul id="side-list"></ul>';
+  var list = nav.querySelector("ul"), links = {};
+  heads.forEach(function (h) {
+    var id = h.id || h.closest("section").id, li = document.createElement("li"), a = document.createElement("a");
+    a.href = "#" + id; a.textContent = h.textContent.replace(/^\s*[\d.]+\s+/, "");
+    li.appendChild(a); list.appendChild(li); links[id] = a; h.dataset.sideId = id;
+  });
+  wrap.insertBefore(nav, main);
+  document.body.classList.add("has-side-nav");
+
+  var btn = nav.querySelector("button");
+  function set(collapsed) {
+    document.body.classList.toggle("side-collapsed", collapsed);
+    btn.setAttribute("aria-expanded", String(!collapsed));
+    btn.title = collapsed ? T_SHOW : T_HIDE;
+    try { localStorage.setItem(KEY, collapsed ? "1" : "0"); } catch (e) {}
+  }
+  var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+  set(saved === "1");
+  btn.addEventListener("click", function () { set(!document.body.classList.contains("side-collapsed")); });
+
+  var current = null;
+  function mark() {
+    var y = window.scrollY + 120, active = heads[0];
+    heads.forEach(function (h) { if (h.getBoundingClientRect().top + window.scrollY <= y) active = h; });
+    if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) active = heads[heads.length - 1];
+    var id = active.dataset.sideId;
+    if (id === current) return;
+    current = id;
+    Object.keys(links).forEach(function (k) {
+      if (k === id) links[k].setAttribute("aria-current", "true"); else links[k].removeAttribute("aria-current");
+    });
+  }
+  window.addEventListener("scroll", mark, { passive: true }); window.addEventListener("resize", mark); mark();
+})();
+</script>
+<script>
+// Open every link that leaves the site in a new tab.
+document.querySelectorAll("a[href]").forEach(function (a) {
+  if (/^(https?:)?\/\//.test(a.getAttribute("href")) && a.hostname !== location.hostname) {
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+  }
+});
+</script>
+<script>
+// "Request a copy" buttons on items marked with an empty []{.req-here} span, and the form they open.
+// The form is sent through Web3Forms; paste the public access key below.
+// While the key is empty, the form falls back to the visitor's mail client.
+(function () {
+  var FR = document.documentElement.lang === "fr";
+  // display strings (the message sent to the site owner stays in English)
+  var TXT = FR ? {
+    copy: "Demander une copie", presentation: "Demander la présentation", report: "Demander le rapport",
+    name: "Nom", email: "E-mail", inst: "Institution", opt: "(facultatif)", msg: "Message", ph: "Pour quel usage ?",
+    close: "Fermer", send: "Envoyer la demande", sending: "Envoi…", sent: "Envoyé",
+    invalid: "Merci d’indiquer votre nom et une adresse e-mail valide.", ok: "Merci. Votre demande a été envoyée.", fail: "Échec de l’envoi. Merci de réessayer plus tard."
+  } : {
+    copy: "Request a copy", presentation: "Request the presentation", report: "Request the report",
+    name: "Name", email: "Email", inst: "Institution", opt: "(optional)", msg: "Message", ph: "What would you like to use it for?",
+    close: "Close", send: "Send request", sending: "Sending...", sent: "Sent",
+    invalid: "Please enter your name and a valid email address.", ok: "Thank you. Your request has been sent.", fail: "Sending failed. Please try again later."
+  };
+  var LABELS = { "Request a copy": TXT.copy, "Request presentation": TXT.presentation, "Request report": TXT.report };
+  var ACCESS_KEY = "59d1888f-85e0-48f4-aeb3-9bd40a5980d0";
+  var FALLBACK_TO = "09.bachir.diop.10@gmail.com";
+  var items = Array.prototype.filter.call(document.querySelectorAll(".pubs p, .entry .go p"), function (p) { return p.querySelector(".req-here") && !p.closest("details"); });
+  if (!items.length) return;
+
+  var dlg = document.createElement("dialog");
+  dlg.className = "req";
+  dlg.innerHTML =
+    '<form method="dialog" class="req-form" novalidate>' +
+    '<h3 class="req-title">' + TXT.copy + '</h3>' +
+    '<p class="req-ref"></p>' +
+    '<label>' + TXT.name + '<input name="name" required autocomplete="name"></label>' +
+    '<label>' + TXT.email + '<input name="email" type="email" required autocomplete="email"></label>' +
+    '<label>' + TXT.inst + ' <span>' + TXT.opt + '</span><input name="institution" autocomplete="organization"></label>' +
+    '<label>' + TXT.msg + ' <span>' + TXT.opt + '</span><textarea name="message" rows="3" placeholder="' + TXT.ph + '"></textarea></label>' +
+    '<input type="checkbox" name="botcheck" class="req-trap" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+    '<p class="req-status" role="status"></p>' +
+    '<div class="req-actions"><button type="button" class="req-cancel">' + TXT.close + '</button><button type="submit" class="req-send">' + TXT.send + '</button></div>' +
+    '</form>';
+  document.body.appendChild(dlg);
+
+  var form = dlg.querySelector("form"), ref = dlg.querySelector(".req-ref"),
+      status = dlg.querySelector(".req-status"), title = dlg.querySelector(".req-title"), send = dlg.querySelector(".req-send"), current = "", kindNow = "Request a copy";
+  function kind0() { return kindNow; }
+
+  function open(text, kind) {
+    kindNow = kind || "Request a copy"; current = text; title.textContent = LABELS[kind] || TXT.copy; ref.textContent = text; status.textContent = ""; status.className = "req-status";
+    send.disabled = false; send.textContent = TXT.send;
+    dlg.showModal();
+  }
+  dlg.querySelector(".req-cancel").addEventListener("click", function () { dlg.close(); });
+  dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = form.elements;
+    if (!f.name.value.trim() || !/^\S+@\S+\.\S+$/.test(f.email.value.trim())) {
+      status.className = "req-status err"; status.textContent = TXT.invalid; return;
+    }
+    var body = kind0() + " for: " + current + "\n\nName: " + f.name.value.trim() +
+      "\nEmail: " + f.email.value.trim() + "\nInstitution: " + f.institution.value.trim() +
+      "\n\n" + f.message.value.trim();
+    if (!ACCESS_KEY) {
+      location.href = "mailto:" + FALLBACK_TO + "?subject=" + encodeURIComponent(kind0() + ": " + current.slice(0, 90)) + "&body=" + encodeURIComponent(body);
+      return;
+    }
+    send.disabled = true; send.textContent = TXT.sending;
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        access_key: ACCESS_KEY, subject: kind0() + ": " + current.slice(0, 90),
+        from_name: f.name.value.trim(), email: f.email.value.trim(),
+        message: body, botcheck: f.botcheck.checked
+      })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.success) throw new Error();
+      status.className = "req-status ok"; status.textContent = TXT.ok;
+      send.textContent = TXT.sent; form.reset();
+      setTimeout(function () { dlg.close(); }, 1500);
+    }).catch(function () {
+      send.disabled = false; send.textContent = TXT.send;
+      status.className = "req-status err"; status.textContent = TXT.fail;
+    });
+  });
+
+  items.forEach(function (p) {
+    var span = p.querySelector(".req-here");
+    var t = span.getAttribute("data-ref") || p.textContent.replace(/\s+/g, " ").trim();
+    if (/\[Supplementary material\]/.test(t)) return;
+    var b = document.createElement("button");
+    var label = span.getAttribute("data-label") || "Request a copy";
+    b.type = "button"; b.className = "req-btn"; b.textContent = LABELS[label] || label;
+    b.addEventListener("click", function () { open(t, label); });
+    p.appendChild(document.createTextNode(" ")); p.appendChild(b);
+  });
+})();
+</script>
+<script>
+// Discussion thread (giscus) at the bottom of each course page.
+// Stored in the GitHub Discussions of the site repository.
+// Nothing is shown until CATEGORY_ID is filled in (see giscus.app).
+(function () {
+  var REPO = "sbassirou-diop/sbassirou-diop.github.io";
+  var REPO_ID = "R_kgDOWTOTAw";
+  var CATEGORY = "Course questions";
+  var CATEGORY_ID = "DIC_kwDOWTOTA84DNogR";
+  if (!CATEGORY_ID) return;
+  var nav = document.querySelector(".course-nav");
+  if (!nav) return;
+
+  var sec = document.createElement("section");
+  sec.className = "discussion";
+  sec.innerHTML = "<h2>Questions and discussion</h2>" +
+    "<p>Ask a question or share a remark about this page. You need a free GitHub account to post; everyone can read.</p>";
+  nav.parentNode.insertBefore(sec, nav);
+
+  function theme() { return document.body.classList.contains("quarto-dark") ? "dark" : "light"; }
+  var s = document.createElement("script");
+  s.src = "https://giscus.app/client.js";
+  s.async = true; s.crossOrigin = "anonymous";
+  var attrs = {
+    "data-repo": REPO, "data-repo-id": REPO_ID, "data-category": CATEGORY, "data-category-id": CATEGORY_ID,
+    "data-mapping": "pathname", "data-strict": "0", "data-reactions-enabled": "1", "data-emit-metadata": "0",
+    "data-input-position": "top", "data-theme": theme(), "data-lang": "en", "data-loading": "lazy"
+  };
+  Object.keys(attrs).forEach(function (k) { s.setAttribute(k, attrs[k]); });
+  sec.appendChild(s);
+
+  // Follow the light/dark toggle of the site.
+  new MutationObserver(function () {
+    var f = document.querySelector("iframe.giscus-frame");
+    if (f) f.contentWindow.postMessage({ giscus: { setConfig: { theme: theme() } } }, "https://giscus.app");
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = false;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button', {
+    text: function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+  });
+  clipboard.on('success', function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copié");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copié");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  });
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/sbassirou-diop\.github\.io");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+          // target, if specified
+          link.setAttribute("target", "_blank");
+          if (link.getAttribute("rel") === null) {
+            link.setAttribute("rel", "noopener");
+          }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 S. Bassirou Diop</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p><a href="mailto:09.bachir.diop.10@gmail.com" class="email">Email</a> <a href="https://scholar.google.com/citations?user=NmzPtpwAAAAJ">Google Scholar</a> <a href="https://orcid.org/0009-0002-8743-3660">ORCID</a> <a href="https://www.researchgate.net/profile/Serigne-Bassirou-Diop">ResearchGate</a> <a href="https://www.linkedin.com/in/s-bassirou-diop-b78961259/">LinkedIn</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

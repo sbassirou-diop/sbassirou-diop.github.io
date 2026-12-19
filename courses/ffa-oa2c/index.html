@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr"><head>
+<html lang="en"><head>
 <script src="../../site_libs/clipboard/clipboard.min.js"></script>
 <script src="../../site_libs/quarto-html/tabby.min.js"></script>
 <script src="../../site_libs/quarto-html/popper.min.js"></script>
@@ -11,7 +11,7 @@
   <meta name="generator" content="quarto-1.4.552">
 
   <meta name="author" content="S. Bassirou Diop">
-  <title>Analyse fréquentielle des crues | Support de cours</title>
+  <title>Flood Frequency Analysis | Course slides</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
@@ -385,8 +385,8 @@
       margin-right: 0; 
     }
   </style>
-<meta property="og:title" content="Analyse fréquentielle des crues | Support de cours">
-<meta property="og:description" content="Théorie, méthodes et application aux débits du Bafing Makana">
+<meta property="og:title" content="Flood Frequency Analysis | Course slides">
+<meta property="og:description" content="Theory, methods and application to the Bafing Makana discharge series">
 <meta property="og:image" content="https://sbassirou-diop.github.io/courses/ffa-oa2c/preview.jpg">
 <meta property="og:site_name" content="S. Bassirou Diop">
 </head>
@@ -395,8 +395,8 @@
     <div class="slides">
 
 <section id="title-slide" data-background-image="img/hero.png" data-background-size="cover" class="quarto-title-block center">
-  <h1 class="title">Analyse fréquentielle des crues</h1>
-  <p class="subtitle">Théorie, méthodes et application aux débits du Bafing Makana</p>
+  <h1 class="title">Flood Frequency Analysis</h1>
+  <p class="subtitle">Theory, methods and application to the Bafing Makana discharge series</p>
 
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
@@ -404,118 +404,118 @@
 S. Bassirou Diop 
 </div>
         <p class="quarto-title-affiliation">
-            Master OA2C · UFR SAT · Université Gaston Berger, Saint-Louis<br><a href="mailto:09.bachir.diop.10@gmail.com">09.bachir.diop.10@gmail.com</a> · <a href="https://sbassirou-diop.github.io">https://sbassirou-diop.github.io</a>
+            Master OA2C · UFR SAT · Gaston Berger University, Saint-Louis<br><a href="index.fr.html">Français</a> · <a href="mailto:09.bachir.diop.10@gmail.com">09.bachir.diop.10@gmail.com</a> · <a href="https://sbassirou-diop.github.io">https://sbassirou-diop.github.io</a>
           </p>
     </div>
 </div>
 
 </section>
-<section id="pourquoi-une-analyse-fréquentielle" class="slide level2">
-<h2>Pourquoi une analyse fréquentielle ?</h2>
+<section id="why-a-frequency-analysis" class="slide level2">
+<h2>Why a frequency analysis?</h2>
 <div class="kicker">
-<p>La question</p>
+<p>The question</p>
 </div>
-<p>Le dimensionnement d’un ouvrage hydraulique repose sur <strong>une valeur de référence</strong> : le débit dépassé avec une probabilité donnée, par exemple une année sur cent. Sous-estimée, elle met l’ouvrage en danger ; surestimée, elle en augmente inutilement le coût.</p>
+<p>Designing a hydraulic structure relies on <strong>one reference value</strong>: the discharge exceeded with a given probability, for example once in a hundred years. If it is underestimated, the structure is at risk; if it is overestimated, its cost increases for nothing.</p>
 <div class="cards" style="--cols:3">
 <div class="card">
-<p><span class="ct">Dimensionner</span></p>
-<p>Ponts, buses, évacuateurs de crue, drainage : l’écoulement doit passer <strong>sans endommager l’ouvrage</strong>.</p>
+<p><span class="ct">Design</span></p>
+<p>Bridges, culverts, spillways, drainage: the flow must pass <strong>without damaging the structure</strong>.</p>
 </div>
 <div class="card">
-<p><span class="ct">Gérer le risque</span></p>
-<p>Cartographier l’aléa inondation, orienter l’urbanisation et établir les primes d’assurance.</p>
+<p><span class="ct">Manage risk</span></p>
+<p>Map flood hazard, guide urban planning and set insurance premiums.</p>
 </div>
 <div class="card">
-<p><span class="ct">S’adapter</span></p>
-<p>Le climat et l’occupation des sols évoluent : les crues futures peuvent différer de celles de la chronique.</p>
+<p><span class="ct">Adapt</span></p>
+<p>Climate and land use are changing: future floods may differ from those of the record.</p>
 </div>
 </div>
 <div class="key">
-<p>Le problème : les chroniques couvrent quelques décennies, alors que l’on cherche une crue <strong>centennale</strong>. L’analyse fréquentielle permet d’extrapoler, en quantifiant l’incertitude qui en résulte.</p>
+<p>The problem: records cover a few decades, while we look for a <strong>100-year</strong> flood. Frequency analysis lets us extrapolate, while quantifying the resulting uncertainty.</p>
 </div>
 </section>
-<section id="cas-détude-le-bafing-makana" class="slide level2">
-<h2>Cas d’étude : le Bafing Makana</h2>
+<section id="case-study-the-bafing-at-makana" class="slide level2">
+<h2>Case study: the Bafing at Makana</h2>
 
 <img data-src="index_files/figure-revealjs/f-series-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><div class="columns">
 <div class="column" style="width:62%;">
-<p><span class="small">Débits journaliers du <strong>Bafing Makana</strong>, haut bassin du fleuve Sénégal (22 420 km², base ROBIN, station SN00001), 1961 à 2005. <span class="rust">Points rouges</span> : le plus fort débit de chaque année complète. Une crue, d’août à octobre, domine chaque année. Les trous : des années sans mesure.</span></p>
+<p><span class="small">Daily discharge of the <strong>Bafing at Makana</strong>, upper Senegal River basin (22,420 km², ROBIN database, station SN00001), 1961 to 2005. <span class="rust">Red dots</span>: the largest discharge of each complete year. One flood, from August to October, dominates each year. The gaps: years without measurements.</span></p>
 </div><div class="column" style="width:38%;">
 <div class="key warn">
-<p><strong>Objectif :</strong> estimer le débit centennal à partir de <strong>40 ans</strong> de mesures, sachant que le régime de la rivière a évolué au cours de la période.</p>
+<p><strong>Goal:</strong> estimate the 100-year discharge from <strong>40 years</strong> of measurements, knowing that the river regime changed over the period.</p>
 </div>
 </div>
 </div>
 </section>
-<section id="plan-du-cours" class="slide level2">
-<h2>Plan du cours</h2>
+<section id="course-outline" class="slide level2">
+<h2>Course outline</h2>
 <div class="cards" style="--cols:2">
 <div class="card">
-<p><span class="ct">Bloc I · Les fondements</span></p>
-<p><strong>Partie 1</strong> Probabilités et période de retour<br> <strong>Partie 2</strong> Les données : hypothèses et échantillonnage<br> <strong>Partie 3</strong> La théorie des valeurs extrêmes<br> <strong>Partie 4</strong> L’estimation des paramètres<br> <strong>Partie 5</strong> Adéquation, incertitude et non-stationnarité</p>
+<p><span class="ct">Block I · The foundations</span></p>
+<p><strong>Part 1</strong> Probabilities and return period<br> <strong>Part 2</strong> The data: assumptions and sampling<br> <strong>Part 3</strong> Extreme value theory<br> <strong>Part 4</strong> Parameter estimation<br> <strong>Part 5</strong> Goodness of fit, uncertainty and non-stationarity</p>
 </div>
 <div class="card">
-<p><span class="ct">Bloc II · Le TD</span></p>
-<p><strong>Partie 6</strong> Les données : contrôle et maxima annuels<br> <strong>Partie 7</strong> Ajustement et diagnostics<br> <strong>Partie 8</strong> Incertitude et dimensionnement<br> <strong>Partie 9</strong> Pics au-dessus d’un seuil<br> <strong>Partie 10</strong> Tendance et non-stationnarité<br> <strong>Partie 11</strong> Conclusion</p>
+<p><span class="ct">Block II · The practical</span></p>
+<p><strong>Part 6</strong> The data: checks and annual maxima<br> <strong>Part 7</strong> Fitting and diagnostics<br> <strong>Part 8</strong> Uncertainty and design<br> <strong>Part 9</strong> Peaks over a threshold<br> <strong>Part 10</strong> Trend and non-stationarity<br> <strong>Part 11</strong> Conclusion</p>
 </div>
 </div>
 <div class="key">
-<p><strong>Bloc I :</strong> les concepts et les formules. <strong>Bloc II :</strong> leur application à la série du Bafing, des données brutes au débit de projet.</p>
+<p><strong>Block I:</strong> the concepts and the formulas. <strong>Block II:</strong> their application to the Bafing series, from raw data to the design flood.</p>
 </div>
 </section>
-<section id="ce-que-vous-saurez-faire" class="slide level2">
-<h2>Ce que vous saurez faire</h2>
+<section id="what-you-will-be-able-to-do" class="slide level2">
+<h2>What you will be able to do</h2>
 <div class="cards" style="--cols:2">
 <div class="card">
-<p><span class="ct">1 · Comprendre</span></p>
-<p>Définir probabilité de dépassement, période de retour et risque, et expliquer pourquoi les maxima suivent une loi des valeurs extrêmes.</p>
+<p><span class="ct">1 · Understand</span></p>
+<p>Define exceedance probability, return period and risk, and explain why maxima follow an extreme value distribution.</p>
 </div>
 <div class="card">
-<p><span class="ct">2 · Échantillonner et vérifier</span></p>
-<p>Extraire maxima annuels et pics au-dessus d’un seuil, puis tester l’indépendance et la stationnarité sur lesquelles ils reposent.</p>
+<p><span class="ct">2 · Sample and check</span></p>
+<p>Extract annual maxima and peaks over a threshold, then test the independence and stationarity they rely on.</p>
 </div>
 <div class="card">
-<p><span class="ct">3 · Ajuster et diagnostiquer</span></p>
-<p>Estimer Gumbel, GEV et Pareto par L-moments et vraisemblance, puis juger l’ajustement avec diagrammes, tests et critères d’information.</p>
+<p><span class="ct">3 · Fit and diagnose</span></p>
+<p>Estimate Gumbel, GEV and Pareto distributions by L-moments and likelihood, then judge the fit with plots, tests and information criteria.</p>
 </div>
 <div class="card">
-<p><span class="ct">4 · Quantifier et communiquer</span></p>
-<p>Donner un débit de projet avec son intervalle de confiance et expliquer comment méthode et modèle s’y répercutent.</p>
+<p><span class="ct">4 · Quantify and communicate</span></p>
+<p>Give a design discharge with its confidence interval and explain how method and model affect it.</p>
 </div>
 </div>
 </section>
 <section>
-<section id="bloc-i-partie-1-probabilités-et-période-de-retour" class="title-slide slide level1 part center" data-background-color="#0f2a43">
-<h1><span class="num">Bloc I · Partie 1</span> Probabilités et période de retour</h1>
-<p>Du débit mesuré à la variable aléatoire, puis à la période de retour.</p>
+<section id="block-i-part-1-probabilities-and-return-period" class="title-slide slide level1 part center" data-background-color="#0f2a43">
+<h1><span class="num">Block I · Part 1</span> Probabilities and return period</h1>
+<p>From the measured discharge to the random variable, then to the return period.</p>
 </section>
-<section id="du-débit-à-la-variable-aléatoire" class="slide level2">
-<h2>Du débit à la variable aléatoire</h2>
+<section id="from-discharge-to-random-variable" class="slide level2">
+<h2>From discharge to random variable</h2>
 
 <img data-src="index_files/figure-revealjs/f-pop-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><div class="columns">
 <div class="column" style="width:55%;">
-<p><span class="small">On ne modélise pas les débits de tous les jours, mais le <strong>maximum annuel</strong> <span class="math inline">\(X\)</span> : une variable aléatoire de loi <span class="math inline">\(F\)</span> <strong>inconnue</strong> (la <em>population</em>). La chronique n’en fournit que <span class="math inline">\(n\)</span> réalisations (l’<em>échantillon</em>).</span></p>
+<p><span class="small">We do not model the discharge of every day, but the <strong>annual maximum</strong> <span class="math inline">\(X\)</span>: a random variable with an <strong>unknown</strong> distribution <span class="math inline">\(F\)</span> (the <em>population</em>). The record only provides <span class="math inline">\(n\)</span> realisations of it (the <em>sample</em>).</span></p>
 </div><div class="column" style="width:45%;">
 <div class="key">
-<p><strong>Inférer</strong> = remonter de l’échantillon à <span class="math inline">\(F\)</span>, puis lire dans <span class="math inline">\(F\)</span> les quantiles rares.</p>
+<p><strong>Inferring</strong> = going back from the sample to <span class="math inline">\(F\)</span>, then reading the rare quantiles from <span class="math inline">\(F\)</span>.</p>
 </div>
 </div>
 </div>
 </section>
-<section id="fonction-de-répartition-densité-quantile" class="slide level2">
-<h2>Fonction de répartition, densité, quantile</h2>
+<section id="distribution-function-density-quantile" class="slide level2">
+<h2>Distribution function, density, quantile</h2>
 
-<img data-src="index_files/figure-revealjs/f-cdf-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small"><strong>Répartition</strong> <span class="math inline">\(F(x) = P(X \le x)\)</span> ; <strong>densité</strong> <span class="math inline">\(f = F'\)</span> ; <strong>quantile</strong> d’ordre <span class="math inline">\(p\)</span> : <span class="math inline">\(x_p = F^{-1}(p)\)</span>, le débit non dépassé avec la probabilité <span class="math inline">\(p\)</span>. La crue de période de retour <span class="math inline">\(T\)</span> est le quantile <span class="math inline">\(x_{1-1/T}\)</span>.</span></p>
+<img data-src="index_files/figure-revealjs/f-cdf-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small"><strong>Distribution function</strong> <span class="math inline">\(F(x) = P(X \le x)\)</span>; <strong>density</strong> <span class="math inline">\(f = F'\)</span>; <strong>quantile</strong> of order <span class="math inline">\(p\)</span>: <span class="math inline">\(x_p = F^{-1}(p)\)</span>, the discharge not exceeded with probability <span class="math inline">\(p\)</span>. The flood with return period <span class="math inline">\(T\)</span> is the quantile <span class="math inline">\(x_{1-1/T}\)</span>.</span></p>
 </section>
-<section id="ce-que-signifie-une-période-de-retour" class="slide level2">
-<h2>Ce que signifie une période de retour</h2>
+<section id="what-a-return-period-means" class="slide level2">
+<h2>What a return period means</h2>
 <div class="columns">
 <div class="column" style="width:46%;">
-<p>La <strong>période de retour</strong> <span class="math inline">\(T\)</span> est le temps moyen entre deux crues au moins égales à <span class="math inline">\(Q_T\)</span>.</p>
+<p>The <strong>return period</strong> <span class="math inline">\(T\)</span> is the mean time between two floods at least equal to <span class="math inline">\(Q_T\)</span>.</p>
 <p><span class="math display">\[P(X &gt; Q_T) = 1 - F(Q_T) = \frac{1}{T}\]</span></p>
 <div class="key">
-<p><strong>Pourquoi « moyen » ?</strong> Avec <span class="math inline">\(p = 1/T\)</span> par an et des années indépendantes, l’attente <span class="math inline">\(N\)</span> de la première crue <span class="math inline">\(\ge Q_T\)</span> est géométrique :</p>
-<p><span class="math inline">\(P(N = k) = (1-p)^{k-1}p\)</span>, d’où <span class="math inline">\(E[N] = \dfrac{1}{p} = T\)</span>.</p>
+<p><strong>Why “mean”?</strong> With <span class="math inline">\(p = 1/T\)</span> per year and independent years, the waiting time <span class="math inline">\(N\)</span> for the first flood <span class="math inline">\(\ge Q_T\)</span> is geometric:</p>
+<p><span class="math inline">\(P(N = k) = (1-p)^{k-1}p\)</span>, hence <span class="math inline">\(E[N] = \dfrac{1}{p} = T\)</span>.</p>
 </div>
 </div><div class="column" style="width:54%;">
 <div class="cell" data-layout-align="center">
@@ -530,39 +530,36 @@ S. Bassirou Diop
 </div>
 </div>
 </section>
-<section id="période-de-retour-et-risque-sur-la-durée-de-vie" class="slide level2">
-<h2>Période de retour et risque sur la durée de vie</h2>
-<p>La probabilité d’avoir <strong>au moins une</strong> crue de période de retour <span class="math inline">\(T\)</span> en <span class="math inline">\(n\)</span> années est</p>
+<section id="return-period-and-risk-over-the-lifetime" class="slide level2">
+<h2>Return period and risk over the lifetime</h2>
+<p>The probability of having <strong>at least one</strong> flood with return period <span class="math inline">\(T\)</span> in <span class="math inline">\(n\)</span> years is</p>
 <p><span class="math display">\[R = 1 - \left(1 - \frac{1}{T}\right)^{n}\]</span></p>
 
-<img data-src="index_files/figure-revealjs/f-risk-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><div class="key warn">
-<p>Un ouvrage dimensionné pour la crue centennale a <strong>26 % de chances</strong> d’être sollicité par une telle crue en 30 ans, soit environ une chance sur quatre.</p>
-</div>
-</section>
-<section id="trois-idées-reçues" class="slide level2">
-<h2>Trois idées reçues</h2>
+<img data-src="index_files/figure-revealjs/f-risk-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"></section>
+<section id="three-misconceptions" class="slide level2">
+<h2>Three misconceptions</h2>
 <div class="cards" style="--cols:3">
 <div class="card">
-<p><span class="ct">« Elle arrive tous les 100 ans »</span></p>
-<p>Non. C’est une fréquence <strong>moyenne</strong>. Deux crues centennales peuvent survenir deux années de suite, ou aucune en 300 ans.</p>
+<p><span class="ct">“It happens every 100 years”</span></p>
+<p>No.&nbsp;It is a <strong>mean</strong> frequency. Two 100-year floods can occur in two consecutive years, or none in 300 years.</p>
 </div>
 <div class="card">
-<p><span class="ct">« On vient d’en avoir une, c’est fini »</span></p>
-<p>Non. Sous l’hypothèse d’indépendance, la crue de l’an dernier <strong>ne modifie pas</strong> la probabilité de cette année.</p>
+<p><span class="ct">“We just had one, so it’s over”</span></p>
+<p>No.&nbsp;Under the independence assumption, last year’s flood <strong>does not change</strong> this year’s probability.</p>
 </div>
 <div class="card">
-<p><span class="ct">« Q100 est un nombre fixe »</span></p>
-<p>Non. C’est une <strong>estimation</strong> : elle varie avec la chronique, le modèle et la méthode. Son incertitude fait partie du résultat.</p>
+<p><span class="ct">“Q100 is a fixed number”</span></p>
+<p>No.&nbsp;It is an <strong>estimate</strong>: it varies with the record, the model and the method. Its uncertainty is part of the result.</p>
 </div>
 </div>
 </section></section>
 <section>
-<section id="bloc-i-partie-2-les-données-hypothèses-et-échantillonnage" class="title-slide slide level1 part center" data-background-color="#0f2a43">
-<h1><span class="num">Bloc I · Partie 2</span> Les données : hypothèses et échantillonnage</h1>
-<p>Ce que l’on doit supposer, et comment on extrait des événements extrêmes.</p>
+<section id="block-i-part-2-the-data-assumptions-and-sampling" class="title-slide slide level1 part center" data-background-color="#0f2a43">
+<h1><span class="num">Block I · Part 2</span> The data: assumptions and sampling</h1>
+<p>What we must assume, and how we extract extreme events.</p>
 </section>
-<section id="les-quatre-hypothèses-de-lanalyse-fréquentielle" class="slide level2">
-<h2>Les quatre hypothèses de l’analyse fréquentielle</h2>
+<section id="the-four-assumptions-of-frequency-analysis" class="slide level2">
+<h2>The four assumptions of frequency analysis</h2>
 <table>
 <colgroup>
 <col style="width: 25%">
@@ -572,50 +569,50 @@ S. Bassirou Diop
 </colgroup>
 <thead>
 <tr class="header">
-<th style="text-align: left;">Hypothèse</th>
-<th style="text-align: left;">Ce qu’elle dit</th>
-<th style="text-align: left;">Si elle est violée</th>
-<th style="text-align: left;">Comment la vérifier</th>
+<th style="text-align: left;">Assumption</th>
+<th style="text-align: left;">What it says</th>
+<th style="text-align: left;">If violated</th>
+<th style="text-align: left;">How to check</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><strong>Indépendance</strong></td>
-<td style="text-align: left;">Une crue n’influence pas la suivante</td>
-<td style="text-align: left;">Intervalles trop étroits</td>
-<td style="text-align: left;">Autocorrélation, Ljung-Box</td>
+<td style="text-align: left;"><strong>Independence</strong></td>
+<td style="text-align: left;">One flood does not influence the next</td>
+<td style="text-align: left;">Intervals too narrow</td>
+<td style="text-align: left;">Autocorrelation, Ljung-Box</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong>Homogénéité (stationnarité)</strong></td>
-<td style="text-align: left;">Même loi d’une année à l’autre</td>
-<td style="text-align: left;">Q100 faux, ou sans sens</td>
+<td style="text-align: left;"><strong>Homogeneity (stationarity)</strong></td>
+<td style="text-align: left;">Same distribution from one year to the next</td>
+<td style="text-align: left;">Wrong or meaningless Q100</td>
 <td style="text-align: left;">Mann-Kendall, Pettitt</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><strong>Représentativité</strong></td>
-<td style="text-align: left;">La chronique couvre la variabilité du régime</td>
-<td style="text-align: left;">Extrapolation hasardeuse</td>
-<td style="text-align: left;">Longueur, lacunes, régime</td>
+<td style="text-align: left;"><strong>Representativeness</strong></td>
+<td style="text-align: left;">The record covers the variability of the regime</td>
+<td style="text-align: left;">Risky extrapolation</td>
+<td style="text-align: left;">Length, gaps, regime</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong>Exactitude des mesures</strong></td>
-<td style="text-align: left;">Les débits sont fiables, y compris en crue</td>
-<td style="text-align: left;">Biais sur les extrêmes</td>
-<td style="text-align: left;">Courbe de tarage, jaugeages</td>
+<td style="text-align: left;"><strong>Measurement accuracy</strong></td>
+<td style="text-align: left;">Discharges are reliable, including in flood</td>
+<td style="text-align: left;">Bias on the extremes</td>
+<td style="text-align: left;">Rating curve, gaugings</td>
 </tr>
 </tbody>
 </table>
 <div class="key warn">
-<p>Les débits de crue sont <strong>extrapolés</strong> à partir de jaugeages peu nombreux : un débit extrême peut être entaché de 10 à 30 % d’incertitude. Elle s’ajoute à celle de l’échantillonnage.</p>
+<p>Flood discharges are <strong>extrapolated</strong> from a few gaugings: an extreme discharge can carry 10 to 30% uncertainty. It adds to the sampling uncertainty.</p>
 </div>
 </section>
-<section id="deux-façons-déchantillonner-les-extrêmes" class="slide level2">
-<h2>Deux façons d’échantillonner les extrêmes</h2>
+<section id="two-ways-of-sampling-extremes" class="slide level2">
+<h2>Two ways of sampling extremes</h2>
 
-<img data-src="index_files/figure-revealjs/f-sampling-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">Les mêmes vingt premières années de débits journaliers (m³/s). Les maxima par blocs gardent 20 événements, les pics au-dessus d’un seuil en gardent <strong>20</strong>.</span></p>
+<img data-src="index_files/figure-revealjs/f-sampling-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">The same first twenty years of daily discharge (m³/s). Block maxima keep 20 events, peaks over a threshold keep <strong>20</strong>.</span></p>
 </section>
-<section id="maxima-annuels-ou-pics-au-dessus-dun-seuil" class="slide level2">
-<h2>Maxima annuels ou pics au-dessus d’un seuil ?</h2>
+<section id="annual-maxima-or-peaks-over-a-threshold" class="slide level2">
+<h2>Annual maxima or peaks over a threshold?</h2>
 <table>
 <colgroup>
 <col style="width: 33%">
@@ -625,116 +622,116 @@ S. Bassirou Diop
 <thead>
 <tr class="header">
 <th style="text-align: left;"></th>
-<th style="text-align: left;"><strong>Maxima annuels (AMAX)</strong></th>
-<th style="text-align: left;"><strong>Pics au-dessus d’un seuil (POT)</strong></th>
+<th style="text-align: left;"><strong>Annual maxima (AMAX)</strong></th>
+<th style="text-align: left;"><strong>Peaks over a threshold (POT)</strong></th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><strong>Modèle</strong></td>
-<td style="text-align: left;">GEV (ou Gumbel)</td>
-<td style="text-align: left;">Pareto généralisée (GPD)</td>
+<td style="text-align: left;"><strong>Model</strong></td>
+<td style="text-align: left;">GEV (or Gumbel)</td>
+<td style="text-align: left;">Generalized Pareto (GPD)</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong>Échantillon</strong></td>
-<td style="text-align: left;">Une valeur par an</td>
-<td style="text-align: left;">Tous les pics indépendants au-dessus de <span class="math inline">\(u\)</span></td>
+<td style="text-align: left;"><strong>Sample</strong></td>
+<td style="text-align: left;">One value per year</td>
+<td style="text-align: left;">All independent peaks above <span class="math inline">\(u\)</span></td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><strong>Atout</strong></td>
-<td style="text-align: left;">Simple, robuste, sans réglage ; pratique standard</td>
-<td style="text-align: left;">Utilise plus de données quand les crues sont fréquentes</td>
+<td style="text-align: left;"><strong>Strength</strong></td>
+<td style="text-align: left;">Simple, robust, no tuning; standard practice</td>
+<td style="text-align: left;">Uses more data when floods are frequent</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;"><strong>Limite</strong></td>
-<td style="text-align: left;">Ignore la deuxième crue d’une année humide</td>
-<td style="text-align: left;">Demande un seuil et une règle de déclustering</td>
+<td style="text-align: left;"><strong>Limit</strong></td>
+<td style="text-align: left;">Ignores the second flood of a wet year</td>
+<td style="text-align: left;">Needs a threshold and a declustering rule</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><strong>Idéal quand</strong></td>
-<td style="text-align: left;">Séries de 30 ans ou plus</td>
-<td style="text-align: left;">Séries courtes, plusieurs crues par an</td>
+<td style="text-align: left;"><strong>Ideal when</strong></td>
+<td style="text-align: left;">Records of 30 years or more</td>
+<td style="text-align: left;">Short records, several floods per year</td>
 </tr>
 </tbody>
 </table>
 <div class="key">
-<p>Les deux visent les <strong>mêmes</strong> quantiles de crue. Dans un régime à <strong>une seule saison de crue</strong> par an, comme celui du TD, le POT apporte peu de pics en plus : nous le verrons en partie 9.</p>
+<p>Both target the <strong>same</strong> flood quantiles. In a regime with <strong>a single flood season</strong> per year, like the one in the practical, POT brings few extra peaks: we will see it in part 9.</p>
 </div>
 </section>
-<section id="fréquences-empiriques" class="slide level2">
-<h2>Fréquences empiriques</h2>
-<p>On classe les <span class="math inline">\(n\)</span> maxima, <span class="math inline">\(x_{(1)} \le \dots \le x_{(n)}\)</span>, et on attribue à <span class="math inline">\(x_{(i)}\)</span> une fréquence de non-dépassement</p>
+<section id="empirical-frequencies" class="slide level2">
+<h2>Empirical frequencies</h2>
+<p>We rank the <span class="math inline">\(n\)</span> maxima, <span class="math inline">\(x_{(1)} \le \dots \le x_{(n)}\)</span>, and give <span class="math inline">\(x_{(i)}\)</span> a non-exceedance frequency</p>
 <p><span class="math display">\[F_i = \frac{i - a}{n + 1 - 2a}, \qquad T_i = \frac{1}{1 - F_i}\]</span></p>
 <table>
 <thead>
 <tr class="header">
-<th style="text-align: left;">Formule</th>
+<th style="text-align: left;">Formula</th>
 <th style="text-align: center;"><span class="math inline">\(a\)</span></th>
-<th style="text-align: left;">Pour quelle loi ?</th>
+<th style="text-align: left;">For which distribution?</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Weibull</td>
 <td style="text-align: center;">0</td>
-<td style="text-align: left;">Non biaisée pour <span class="math inline">\(F\)</span> (toute loi)</td>
+<td style="text-align: left;">Unbiased for <span class="math inline">\(F\)</span> (any distribution)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Blom</td>
-<td style="text-align: center;">0,375</td>
-<td style="text-align: left;">Loi normale</td>
+<td style="text-align: center;">0.375</td>
+<td style="text-align: left;">Normal distribution</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Cunnane</td>
-<td style="text-align: center;">0,40</td>
-<td style="text-align: left;">Compromis (toutes lois)</td>
+<td style="text-align: center;">0.40</td>
+<td style="text-align: left;">Compromise (all distributions)</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Gringorten</td>
-<td style="text-align: center;">0,44</td>
-<td style="text-align: left;">Loi de Gumbel</td>
+<td style="text-align: center;">0.44</td>
+<td style="text-align: left;">Gumbel distribution</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Hazen</td>
-<td style="text-align: center;">0,50</td>
-<td style="text-align: left;">Usage historique</td>
+<td style="text-align: center;">0.50</td>
+<td style="text-align: left;">Historical use</td>
 </tr>
 </tbody>
 </table>
-<p><span class="small">Elles servent à <strong>tracer</strong> les points, jamais à estimer les paramètres.</span></p>
+<p><span class="small">They are used to <strong>plot</strong> the points, never to estimate the parameters.</span></p>
 </section>
-<section id="le-papier-de-gumbel-une-droite-si-la-loi-est-gumbel" class="slide level2">
-<h2>Le papier de Gumbel : une droite si la loi est Gumbel</h2>
-<p>Si <span class="math inline">\(X\)</span> suit une Gumbel, <span class="math inline">\(F(x) = \exp\{-e^{-(x-\mu)/\sigma}\}\)</span>, donc avec la <strong>variable réduite</strong> <span class="math inline">\(u = -\ln(-\ln F)\)</span> :</p>
+<section id="gumbel-paper-a-straight-line-if-the-distribution-is-gumbel" class="slide level2">
+<h2>Gumbel paper: a straight line if the distribution is Gumbel</h2>
+<p>If <span class="math inline">\(X\)</span> follows a Gumbel distribution, <span class="math inline">\(F(x) = \exp\{-e^{-(x-\mu)/\sigma}\}\)</span>, so with the <strong>reduced variable</strong> <span class="math inline">\(u = -\ln(-\ln F)\)</span>:</p>
 <p><span class="math display">\[x = \mu + \sigma\, u\]</span></p>
 
-<img data-src="index_files/figure-revealjs/f-gumbelpaper-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">Les points s’infléchissent <strong>vers le bas</strong> : la droite de Gumbel surestime les grosses crues, la courbe (GEV) s’aplatit.</span></p>
+<img data-src="index_files/figure-revealjs/f-gumbelpaper-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">The points bend <strong>downwards</strong>: the Gumbel line overestimates the large floods, the (GEV) curve flattens.</span></p>
 </section></section>
 <section>
-<section id="bloc-i-partie-3-la-théorie-des-valeurs-extrêmes" class="title-slide slide level1 part center" data-background-color="#0f2a43">
-<h1><span class="num">Bloc I · Partie 3</span> La théorie des valeurs extrêmes</h1>
-<p>Pourquoi le maximum de nombreuses valeurs a sa propre famille de lois.</p>
+<section id="block-i-part-3-extreme-value-theory" class="title-slide slide level1 part center" data-background-color="#0f2a43">
+<h1><span class="num">Block I · Part 3</span> Extreme value theory</h1>
+<p>Why the maximum of many values has its own family of distributions.</p>
 </section>
-<section id="le-maximum-de-n-variables" class="slide level2">
-<h2>Le maximum de <span class="math inline">\(n\)</span> variables</h2>
-<p>Soit <span class="math inline">\(X_1, \dots, X_n\)</span> indépendantes de même loi <span class="math inline">\(F\)</span>, et <span class="math inline">\(M_n = \max(X_1, \dots, X_n)\)</span>. Alors</p>
+<section id="the-maximum-of-n-variables" class="slide level2">
+<h2>The maximum of <span class="math inline">\(n\)</span> variables</h2>
+<p>Let <span class="math inline">\(X_1, \dots, X_n\)</span> be independent with the same distribution <span class="math inline">\(F\)</span>, and <span class="math inline">\(M_n = \max(X_1, \dots, X_n)\)</span>. Then</p>
 <p><span class="math display">\[P(M_n \le x) = P(X_1 \le x, \dots, X_n \le x) = F(x)^n\]</span></p>
 <div class="columns">
 <div class="column" style="width:52%;">
-<p><strong>Problème :</strong> quand <span class="math inline">\(n \to \infty\)</span>, <span class="math inline">\(F^n\)</span> tend vers 0 ou 1 : la loi <strong>dégénère</strong>. Comme pour la moyenne et le théorème central limite, il faut <strong>normaliser</strong> : chercher <span class="math inline">\(a_n &gt; 0\)</span> et <span class="math inline">\(b_n\)</span> tels que</p>
+<p><strong>Problem:</strong> when <span class="math inline">\(n \to \infty\)</span>, <span class="math inline">\(F^n\)</span> tends to 0 or 1: the distribution <strong>degenerates</strong>. As with the mean and the central limit theorem, we must <strong>normalise</strong>: look for <span class="math inline">\(a_n &gt; 0\)</span> and <span class="math inline">\(b_n\)</span> such that</p>
 <p><span class="math display">\[P\left(\frac{M_n - b_n}{a_n} \le z\right) = F(a_n z + b_n)^n \to G(z)\]</span></p>
-<p>avec <span class="math inline">\(G\)</span> non dégénérée.</p>
+<p>with <span class="math inline">\(G\)</span> non-degenerate.</p>
 </div><div class="column" style="width:48%;">
 <div class="key">
-<p><strong>Application hydrologique.</strong> Un maximum annuel est le maximum de <span class="math inline">\(n = 365\)</span> débits journaliers : <span class="math inline">\(n\)</span> est grand, mais les débits ne sont ni indépendants ni de même loi. La théorie reste valable sous des conditions faibles de dépendance.</p>
+<p><strong>Hydrological application.</strong> An annual maximum is the maximum of <span class="math inline">\(n = 365\)</span> daily discharges: <span class="math inline">\(n\)</span> is large, but the discharges are neither independent nor identically distributed. The theory remains valid under weak dependence conditions.</p>
 </div>
 </div>
 </div>
 </section>
-<section id="le-théorème-de-fisher-tippett-gnedenko" class="slide level2">
-<h2>Le théorème de Fisher-Tippett-Gnedenko</h2>
+<section id="the-fisher-tippett-gnedenko-theorem" class="slide level2">
+<h2>The Fisher-Tippett-Gnedenko theorem</h2>
 <div class="key">
-<p>Si la limite <span class="math inline">\(G\)</span> existe, elle appartient à <strong>une seule famille</strong> : la loi des valeurs extrêmes généralisée (GEV)</p>
+<p>If the limit <span class="math inline">\(G\)</span> exists, it belongs to <strong>a single family</strong>: the generalized extreme value (GEV) distribution</p>
 <p><span class="math display">\[G(z) = \exp\left\{-\left[1 + \xi\,\frac{z - \mu}{\sigma}\right]^{-1/\xi}\right\}, \qquad 1 + \xi\,\frac{z - \mu}{\sigma} &gt; 0\]</span></p>
 </div>
 <div class="columns">
@@ -742,14 +739,14 @@ S. Bassirou Diop
 <table>
 <thead>
 <tr class="header">
-<th style="text-align: left;">Loi parente <span class="math inline">\(F\)</span></th>
-<th style="text-align: left;">Domaine</th>
+<th style="text-align: left;">Parent distribution <span class="math inline">\(F\)</span></th>
+<th style="text-align: left;">Domain</th>
 <th style="text-align: center;"><span class="math inline">\(\xi\)</span></th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">Exponentielle, normale, gamma, log-normale</td>
+<td style="text-align: left;">Exponential, normal, gamma, log-normal</td>
 <td style="text-align: left;"><strong>Gumbel</strong> (type I)</td>
 <td style="text-align: center;">0</td>
 </tr>
@@ -759,94 +756,94 @@ S. Bassirou Diop
 <td style="text-align: center;"><span class="math inline">\(&gt; 0\)</span></td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Uniforme, Beta</td>
+<td style="text-align: left;">Uniform, Beta</td>
 <td style="text-align: left;"><strong>Weibull</strong> (type III)</td>
 <td style="text-align: center;"><span class="math inline">\(&lt; 0\)</span></td>
 </tr>
 </tbody>
 </table>
 </div><div class="column" style="width:45%;">
-<p><span class="small">Le type est fixé par la <strong>queue</strong> de la loi parente : exponentielle (Gumbel), en puissance (Fréchet) ou <strong>bornée</strong> (Weibull). Quand <span class="math inline">\(\xi \to 0\)</span>, la GEV devient la loi de Gumbel <span class="math inline">\(\exp\{-e^{-(z-\mu)/\sigma}\}\)</span>.</span></p>
+<p><span class="small">The type is set by the <strong>tail</strong> of the parent distribution: exponential (Gumbel), power-law (Fréchet) or <strong>bounded</strong> (Weibull). When <span class="math inline">\(\xi \to 0\)</span>, the GEV becomes the Gumbel distribution <span class="math inline">\(\exp\{-e^{-(z-\mu)/\sigma}\}\)</span>.</span></p>
 </div>
 </div>
 </section>
-<section id="vérification-par-simulation" class="slide level2">
-<h2>Vérification par simulation</h2>
+<section id="checking-by-simulation" class="slide level2">
+<h2>Checking by simulation</h2>
 
-<img data-src="index_files/figure-revealjs/f-ftg-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">Maximum de 365 tirages, répété 2000 fois, pour trois lois parentes. Courbes : GEV ajustée, avec <span class="math inline">\(\hat\xi =\)</span> -0,02, 0,33 et -0,48 : on retrouve le type prévu par la théorie.</span></p>
+<img data-src="index_files/figure-revealjs/f-ftg-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">Maximum of 365 draws, repeated 2000 times, for three parent distributions. Curves: fitted GEV, with <span class="math inline">\(\hat\xi =\)</span> -0.02, 0.33 and -0.48: we recover the type predicted by the theory.</span></p>
 </section>
-<section id="la-gev-et-ses-trois-types" class="slide level2">
-<h2>La GEV et ses trois types</h2>
+<section id="the-gev-and-its-three-types" class="slide level2">
+<h2>The GEV and its three types</h2>
 
-<img data-src="index_files/figure-revealjs/f-gev-shape-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">Sur l’échelle de Gumbel, la courbe <span class="math inline">\(\xi = 0\)</span> est une droite ; une queue lourde se courbe <strong>vers le haut</strong>, une queue bornée <strong>vers le bas</strong>. Extrapoler une droite quand la queue est lourde sous-estime les grosses crues.</span></p>
+<img data-src="index_files/figure-revealjs/f-gev-shape-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">On the Gumbel scale, the <span class="math inline">\(\xi = 0\)</span> curve is a straight line; a heavy tail curves <strong>upwards</strong>, a bounded tail <strong>downwards</strong>. Extrapolating a line when the tail is heavy underestimates the large floods.</span></p>
 </section>
-<section id="quantiles-et-facteur-de-fréquence" class="slide level2">
-<h2>Quantiles et facteur de fréquence</h2>
+<section id="quantiles-and-frequency-factor" class="slide level2">
+<h2>Quantiles and frequency factor</h2>
 <div class="columns">
 <div class="column" style="width:55%;">
-<p><strong>GEV.</strong> La crue de période de retour <span class="math inline">\(T\)</span> est le quantile d’ordre <span class="math inline">\(1 - 1/T\)</span> :</p>
+<p><strong>GEV.</strong> The flood with return period <span class="math inline">\(T\)</span> is the quantile of order <span class="math inline">\(1 - 1/T\)</span>:</p>
 <p><span class="math display">\[Q_T = \mu + \frac{\sigma}{\xi}\left[\left(-\ln\left(1 - \tfrac{1}{T}\right)\right)^{-\xi} - 1\right]\]</span></p>
-<p><strong>Gumbel</strong> (<span class="math inline">\(\xi = 0\)</span>), avec le <strong>facteur de fréquence</strong> <span class="math inline">\(K_T\)</span> de Chow :</p>
+<p><strong>Gumbel</strong> (<span class="math inline">\(\xi = 0\)</span>), with Chow’s <strong>frequency factor</strong> <span class="math inline">\(K_T\)</span>:</p>
 <p><span class="math display">\[Q_T = \bar x + K_T\, s\]</span></p>
-<p><span class="math display">\[K_T = -\frac{\sqrt{6}}{\pi}\left\{0{,}5772 + \ln\ln\frac{T}{T-1}\right\}\]</span></p>
+<p><span class="math display">\[K_T = -\frac{\sqrt{6}}{\pi}\left\{0.5772 + \ln\ln\frac{T}{T-1}\right\}\]</span></p>
 </div><div class="column" style="width:45%;">
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <table>
 <thead>
 <tr class="header">
-<th style="text-align: center;">T (années)</th>
+<th style="text-align: center;">T (years)</th>
 <th style="text-align: center;">K_T (Gumbel)</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: center;">2</td>
-<td style="text-align: center;">-0,164</td>
+<td style="text-align: center;">-0.164</td>
 </tr>
 <tr class="even">
 <td style="text-align: center;">10</td>
-<td style="text-align: center;">1,305</td>
+<td style="text-align: center;">1.305</td>
 </tr>
 <tr class="odd">
 <td style="text-align: center;">50</td>
-<td style="text-align: center;">2,592</td>
+<td style="text-align: center;">2.592</td>
 </tr>
 <tr class="even">
 <td style="text-align: center;">100</td>
-<td style="text-align: center;">3,137</td>
+<td style="text-align: center;">3.137</td>
 </tr>
 <tr class="odd">
 <td style="text-align: center;">1000</td>
-<td style="text-align: center;">4,936</td>
+<td style="text-align: center;">4.936</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p><span class="small">Pour Gumbel, tout se réduit à la moyenne <span class="math inline">\(\bar x\)</span> et à l’écart-type <span class="math inline">\(s\)</span> de l’échantillon.</span></p>
+<p><span class="small">For Gumbel, everything comes down to the sample mean <span class="math inline">\(\bar x\)</span> and standard deviation <span class="math inline">\(s\)</span>.</span></p>
 </div>
 </div>
 </section>
-<section id="les-excès-au-dessus-dun-seuil" class="slide level2">
-<h2>Les excès au-dessus d’un seuil</h2>
+<section id="excesses-over-a-threshold" class="slide level2">
+<h2>Excesses over a threshold</h2>
 <div class="key">
-<p><strong>Théorème de Pickands-Balkema-de Haan.</strong> Pour un seuil <span class="math inline">\(u\)</span> assez élevé, les excès <span class="math inline">\(Y = X - u\)</span> (sachant <span class="math inline">\(X &gt; u\)</span>) suivent approximativement une <strong>loi de Pareto généralisée</strong> :</p>
+<p><strong>Pickands-Balkema-de Haan theorem.</strong> For a high enough threshold <span class="math inline">\(u\)</span>, the excesses <span class="math inline">\(Y = X - u\)</span> (given <span class="math inline">\(X &gt; u\)</span>) approximately follow a <strong>generalized Pareto distribution</strong>:</p>
 <p><span class="math display">\[H(y) = 1 - \left(1 + \frac{\xi\,y}{\sigma_u}\right)^{-1/\xi}, \qquad y &gt; 0\]</span></p>
 </div>
 <div class="columns">
 <div class="column" style="width:52%;">
 <ul>
-<li><strong>Même forme <span class="math inline">\(\xi\)</span></strong> que la GEV des maxima : une seule queue, deux échantillonnages.</li>
-<li><strong>Stabilité au seuil</strong> : si <span class="math inline">\(u' &gt; u\)</span>, <span class="math inline">\(\sigma_{u'} = \sigma_u + \xi\,(u' - u)\)</span> et <span class="math inline">\(\xi\)</span> ne change pas.</li>
+<li><strong>Same shape <span class="math inline">\(\xi\)</span></strong> as the GEV of the maxima: one tail, two samplings.</li>
+<li><strong>Threshold stability</strong>: if <span class="math inline">\(u' &gt; u\)</span>, <span class="math inline">\(\sigma_{u'} = \sigma_u + \xi\,(u' - u)\)</span> and <span class="math inline">\(\xi\)</span> does not change.</li>
 </ul>
 </div><div class="column" style="width:48%;">
-<p>Si les dépassements surviennent selon un processus de Poisson de taux <span class="math inline">\(\lambda\)</span> par an, le <strong>maximum annuel</strong> suit une GEV de même <span class="math inline">\(\xi\)</span>, avec <span class="math inline">\(\sigma = \sigma_u\,\lambda^{\xi}\)</span> et <span class="math inline">\(\mu = u + \sigma_u\,(\lambda^{\xi} - 1)/\xi\)</span>.</p>
+<p>If exceedances occur as a Poisson process with rate <span class="math inline">\(\lambda\)</span> per year, the <strong>annual maximum</strong> follows a GEV with the same <span class="math inline">\(\xi\)</span>, with <span class="math inline">\(\sigma = \sigma_u\,\lambda^{\xi}\)</span> and <span class="math inline">\(\mu = u + \sigma_u\,(\lambda^{\xi} - 1)/\xi\)</span>.</p>
 </div>
 </div>
 </section>
-<section id="lois-candidates-en-hydrologie" class="slide level2">
-<h2>Lois candidates en hydrologie</h2>
+<section id="candidate-distributions-in-hydrology" class="slide level2">
+<h2>Candidate distributions in hydrology</h2>
 <table>
 <colgroup>
 <col style="width: 25%">
@@ -856,161 +853,161 @@ S. Bassirou Diop
 </colgroup>
 <thead>
 <tr class="header">
-<th style="text-align: left;">Loi</th>
-<th style="text-align: center;">Paramètres</th>
-<th style="text-align: left;">Queue</th>
-<th style="text-align: left;">Usage typique</th>
+<th style="text-align: left;">Distribution</th>
+<th style="text-align: center;">Parameters</th>
+<th style="text-align: left;">Tail</th>
+<th style="text-align: left;">Typical use</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;"><strong>Gumbel</strong> (EV1)</td>
 <td style="text-align: center;">2</td>
-<td style="text-align: left;">Exponentielle</td>
-<td style="text-align: left;">Choix classique pour les maxima annuels</td>
+<td style="text-align: left;">Exponential</td>
+<td style="text-align: left;">Classic choice for annual maxima</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>GEV</strong></td>
 <td style="text-align: center;">3</td>
-<td style="text-align: left;">Fixée par <span class="math inline">\(\xi\)</span></td>
-<td style="text-align: left;">Fondée théoriquement pour les maxima par blocs</td>
+<td style="text-align: left;">Set by <span class="math inline">\(\xi\)</span></td>
+<td style="text-align: left;">Theoretically grounded for block maxima</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><strong>Log-normale</strong> (LN3), <strong>logistique gén.</strong> (GLO)</td>
+<td style="text-align: left;"><strong>Log-normal</strong> (LN3), <strong>generalized logistic</strong> (GLO)</td>
 <td style="text-align: center;">3</td>
-<td style="text-align: left;">Plus lourdes que Gumbel</td>
-<td style="text-align: left;">Débits asymétriques ; GLO : norme au Royaume-Uni</td>
+<td style="text-align: left;">Heavier than Gumbel</td>
+<td style="text-align: left;">Skewed discharges; GLO: UK standard</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>Pearson III</strong> (P3, log-P3)</td>
 <td style="text-align: center;">3</td>
-<td style="text-align: left;">Fixée par l’asymétrie</td>
-<td style="text-align: left;">Norme nationale dans plusieurs pays</td>
+<td style="text-align: left;">Set by skewness</td>
+<td style="text-align: left;">National standard in several countries</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;"><strong>Pareto généralisée</strong></td>
-<td style="text-align: center;">2 + seuil</td>
-<td style="text-align: left;">Fixée par <span class="math inline">\(\xi\)</span></td>
-<td style="text-align: left;">Pics au-dessus d’un seuil</td>
+<td style="text-align: left;"><strong>Generalized Pareto</strong></td>
+<td style="text-align: center;">2 + threshold</td>
+<td style="text-align: left;">Set by <span class="math inline">\(\xi\)</span></td>
+<td style="text-align: left;">Peaks over a threshold</td>
 </tr>
 </tbody>
 </table>
 <div class="key">
-<p>Des familles différentes peuvent ajuster aussi bien la plage <em>observée</em> et pourtant <strong>diverger dans la queue</strong>. Choisir entre elles est une décision de modélisation, pas un calcul.</p>
+<p>Different families can fit the <em>observed</em> range equally well and yet <strong>diverge in the tail</strong>. Choosing between them is a modelling decision, not a calculation.</p>
 </div>
 </section></section>
 <section>
-<section id="bloc-i-partie-4-lestimation-des-paramètres" class="title-slide slide level1 part center" data-background-color="#0f2a43">
-<h1><span class="num">Bloc I · Partie 4</span> L’estimation des paramètres</h1>
-<p>Trois estimateurs, un échantillon, trois réponses.</p>
+<section id="block-i-part-4-parameter-estimation" class="title-slide slide level1 part center" data-background-color="#0f2a43">
+<h1><span class="num">Block I · Part 4</span> Parameter estimation</h1>
+<p>Three estimators, one sample, three answers.</p>
 </section>
-<section id="estimer-cest-choisir-une-règle" class="slide level2">
-<h2>Estimer, c’est choisir une règle</h2>
-<p>Un <strong>estimateur</strong> <span class="math inline">\(\hat\theta = T(X_1, \dots, X_n)\)</span> est lui-même une variable aléatoire : il change d’un échantillon à l’autre. On le juge par</p>
-<p><span class="math display">\[\mathrm{EQM}(\hat\theta) = E\big[(\hat\theta - \theta)^2\big] = \underbrace{\big(E[\hat\theta] - \theta\big)^2}_{\text{biais}^2} + \underbrace{\mathrm{Var}(\hat\theta)}_{\text{variance}}\]</span></p>
+<section id="estimating-means-choosing-a-rule" class="slide level2">
+<h2>Estimating means choosing a rule</h2>
+<p>An <strong>estimator</strong> <span class="math inline">\(\hat\theta = T(X_1, \dots, X_n)\)</span> is itself a random variable: it changes from one sample to another. We judge it by</p>
+<p><span class="math display">\[\mathrm{MSE}(\hat\theta) = E\big[(\hat\theta - \theta)^2\big] = \underbrace{\big(E[\hat\theta] - \theta\big)^2}_{\text{bias}^2} + \underbrace{\mathrm{Var}(\hat\theta)}_{\text{variance}}\]</span></p>
 <div class="cards" style="--cols:3">
 <div class="card">
-<p><span class="ct">Biais</span></p>
-<p>L’erreur <strong>systématique</strong> : l’estimateur vise-t-il la bonne valeur en moyenne ?</p>
+<p><span class="ct">Bias</span></p>
+<p>The <strong>systematic</strong> error: does the estimator aim at the right value on average?</p>
 </div>
 <div class="card">
 <p><span class="ct">Variance</span></p>
-<p>La <strong>dispersion</strong> d’un échantillon à l’autre : une petite série donne une forte variance.</p>
+<p>The <strong>spread</strong> from one sample to another: a short record gives a high variance.</p>
 </div>
 <div class="card">
-<p><span class="ct">Compromis</span></p>
-<p>Un modèle simple (Gumbel) a peu de variance mais peut être biaisé ; un modèle souple (GEV) est l’inverse.</p>
+<p><span class="ct">Trade-off</span></p>
+<p>A simple model (Gumbel) has little variance but may be biased; a flexible model (GEV) is the opposite.</p>
 </div>
 </div>
 </section>
-<section id="trois-façons-destimer-les-paramètres" class="slide level2">
-<h2>Trois façons d’estimer les paramètres</h2>
+<section id="three-ways-of-estimating-the-parameters" class="slide level2">
+<h2>Three ways of estimating the parameters</h2>
 <div class="cards" style="--cols:3">
 <div class="card">
-<p><span class="ct">Méthode des moments</span></p>
-<p>On égale moyenne et variance (et asymétrie) de l’échantillon à celles de la loi.</p>
-<p><span class="math inline">\(\hat\sigma = \dfrac{s\sqrt6}{\pi},\ \hat\mu = \bar x - 0{,}577\,\hat\sigma\)</span> (Gumbel)</p>
-<p><span class="leaf">+</span> Explicite, instantanée<br> <span class="rust">−</span> Sensible aux valeurs extrêmes ; biaisée pour les échantillons asymétriques</p>
+<p><span class="ct">Method of moments</span></p>
+<p>We equate the sample mean and variance (and skewness) to those of the distribution.</p>
+<p><span class="math inline">\(\hat\sigma = \dfrac{s\sqrt6}{\pi},\ \hat\mu = \bar x - 0.577\,\hat\sigma\)</span> (Gumbel)</p>
+<p><span class="leaf">+</span> Explicit, instant<br> <span class="rust">−</span> Sensitive to extreme values; biased for skewed samples</p>
 </div>
 <div class="card">
-<p><span class="ct">Maximum de vraisemblance</span></p>
-<p>On choisit les paramètres qui rendent l’échantillon observé le plus probable.</p>
+<p><span class="ct">Maximum likelihood</span></p>
+<p>We choose the parameters that make the observed sample the most probable.</p>
 <p><span class="math inline">\(\hat\theta = \arg\max \sum_i \ln f(x_i;\theta)\)</span></p>
-<p><span class="leaf">+</span> Efficace sur grands échantillons ; donne erreurs standard et AIC<br> <span class="rust">−</span> Instable pour la forme quand <span class="math inline">\(n\)</span> est petit</p>
+<p><span class="leaf">+</span> Efficient on large samples; gives standard errors and AIC<br> <span class="rust">−</span> Unstable for the shape when <span class="math inline">\(n\)</span> is small</p>
 </div>
 <div class="card">
 <p><span class="ct">L-moments</span></p>
-<p>On égale des combinaisons linéaires de l’échantillon ordonné (moments pondérés).</p>
+<p>We equate linear combinations of the ordered sample (probability-weighted moments).</p>
 <p><span class="math inline">\(\lambda_1,\ \lambda_2,\ \tau_3 = \lambda_3/\lambda_2\)</span></p>
-<p><span class="leaf">+</span> Robustes aux valeurs extrêmes ; peu de biais sur petits échantillons<br> <span class="rust">−</span> Moins directs pour les modèles complexes (covariables)</p>
+<p><span class="leaf">+</span> Robust to extreme values; little bias on small samples<br> <span class="rust">−</span> Less direct for complex models (covariates)</p>
 </div>
 </div>
 </section>
-<section id="le-maximum-de-vraisemblance" class="slide level2">
-<h2>Le maximum de vraisemblance</h2>
-<p>On suppose les <span class="math inline">\(x_i\)</span> indépendants, de densité <span class="math inline">\(f(\,\cdot\,;\theta)\)</span>. La <strong>vraisemblance</strong> et son logarithme sont</p>
+<section id="maximum-likelihood" class="slide level2">
+<h2>Maximum likelihood</h2>
+<p>We assume the <span class="math inline">\(x_i\)</span> are independent, with density <span class="math inline">\(f(\,\cdot\,;\theta)\)</span>. The <strong>likelihood</strong> and its logarithm are</p>
 <p><span class="math display">\[L(\theta) = \prod_{i=1}^{n} f(x_i;\theta), \qquad \ell(\theta) = \sum_{i=1}^{n} \ln f(x_i;\theta), \qquad \hat\theta = \arg\max_\theta\, \ell(\theta)\]</span></p>
 <div class="columns">
 <div class="column" style="width:52%;">
-<p>Pour <span class="math inline">\(n\)</span> grand, sous des conditions de régularité,</p>
+<p>For large <span class="math inline">\(n\)</span>, under regularity conditions,</p>
 <p><span class="math display">\[\hat\theta \;\approx\; \mathcal{N}\!\big(\theta,\; I(\theta)^{-1}\big)\]</span></p>
-<p>où <span class="math inline">\(I\)</span> est l’<strong>information de Fisher</strong> : elle donne les erreurs standard et les intervalles de confiance.</p>
+<p>where <span class="math inline">\(I\)</span> is the <strong>Fisher information</strong>: it gives the standard errors and the confidence intervals.</p>
 </div><div class="column" style="width:48%;">
 <div class="key warn">
-<p>Pour la GEV, ces propriétés exigent <span class="math inline">\(\xi &gt; -0{,}5\)</span> et un <strong>échantillon assez grand</strong>. Avec une dizaine de valeurs, la vraisemblance est plate en <span class="math inline">\(\xi\)</span> : l’estimation est très instable.</p>
+<p>For the GEV, these properties require <span class="math inline">\(\xi &gt; -0.5\)</span> and a <strong>large enough sample</strong>. With about ten values, the likelihood is flat in <span class="math inline">\(\xi\)</span>: the estimate is very unstable.</p>
 </div>
 </div>
 </div>
 </section>
-<section id="les-l-moments" class="slide level2">
-<h2>Les L-moments</h2>
-<p>Les <strong>moments pondérés</strong> <span class="math inline">\(\beta_r = E\big[X\,F(X)^r\big]\)</span> définissent les L-moments :</p>
+<section id="l-moments" class="slide level2">
+<h2>L-moments</h2>
+<p>The <strong>probability-weighted moments</strong> <span class="math inline">\(\beta_r = E\big[X\,F(X)^r\big]\)</span> define the L-moments:</p>
 <p><span class="math display">\[\lambda_1 = \beta_0,\quad \lambda_2 = 2\beta_1 - \beta_0,\quad \lambda_3 = 6\beta_2 - 6\beta_1 + \beta_0\]</span></p>
-<p>et <span class="math inline">\(\tau_3 = \lambda_3/\lambda_2\)</span> (L-asymétrie), <span class="math inline">\(\tau_4 = \lambda_4/\lambda_2\)</span> (L-aplatissement).</p>
-<p><strong>Gumbel</strong> : <span class="math inline">\(\hat\sigma = \dfrac{\lambda_2}{\ln 2}\)</span>, <span class="math inline">\(\ \hat\mu = \lambda_1 - 0{,}5772\,\hat\sigma\)</span>.</p>
-<p><strong>GEV</strong> : <span class="math inline">\(c = \dfrac{2}{3 + \tau_3} - \dfrac{\ln 2}{\ln 3}\)</span>, <span class="math inline">\(\ k = 7{,}859\,c + 2{,}955\,c^2\)</span> (<span class="math inline">\(\xi = -k\)</span>), puis</p>
+<p>and <span class="math inline">\(\tau_3 = \lambda_3/\lambda_2\)</span> (L-skewness), <span class="math inline">\(\tau_4 = \lambda_4/\lambda_2\)</span> (L-kurtosis).</p>
+<p><strong>Gumbel</strong>: <span class="math inline">\(\hat\sigma = \dfrac{\lambda_2}{\ln 2}\)</span>, <span class="math inline">\(\ \hat\mu = \lambda_1 - 0.5772\,\hat\sigma\)</span>.</p>
+<p><strong>GEV</strong>: <span class="math inline">\(c = \dfrac{2}{3 + \tau_3} - \dfrac{\ln 2}{\ln 3}\)</span>, <span class="math inline">\(\ k = 7.859\,c + 2.955\,c^2\)</span> (<span class="math inline">\(\xi = -k\)</span>), then</p>
 <p><span class="math display">\[\hat\sigma = \frac{\lambda_2\,k}{(1 - 2^{-k})\,\Gamma(1+k)}, \qquad \hat\mu = \lambda_1 - \frac{\hat\sigma\,\big(1 - \Gamma(1+k)\big)}{k}\]</span></p>
-<p><span class="small">Combinaisons <strong>linéaires</strong> des données : pas de carré qui grossit une valeur extrême, d’où leur <strong>robustesse</strong>.</span></p>
+<p><span class="small"><strong>Linear</strong> combinations of the data: no square that magnifies an extreme value, hence their <strong>robustness</strong>.</span></p>
 </section>
-<section id="le-diagramme-des-l-moments" class="slide level2">
-<h2>Le diagramme des L-moments</h2>
+<section id="the-l-moment-ratio-diagram" class="slide level2">
+<h2>The L-moment ratio diagram</h2>
 
-<img data-src="index_files/figure-revealjs/f-lmr-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">Chaque loi à 3 paramètres occupe une <strong>courbe</strong> dans le plan <span class="math inline">\((\tau_3, \tau_4)\)</span> ; la position de l’échantillon (ici <span class="math inline">\(\tau_3 =\)</span> -0,02, <span class="math inline">\(\tau_4 =\)</span> 0,06) suggère les lois compatibles. Même avec <span class="math inline">\(n =\)</span> 40, ce point reste <strong>bruité</strong>. Ici il se place <strong>sous</strong> les courbes : un échantillon peu « pointu », signe d’une queue peu lourde.</span></p>
+<img data-src="index_files/figure-revealjs/f-lmr-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">Each 3-parameter distribution occupies a <strong>curve</strong> in the <span class="math inline">\((\tau_3, \tau_4)\)</span> plane; the position of the sample (here <span class="math inline">\(\tau_3 =\)</span> -0.02, <span class="math inline">\(\tau_4 =\)</span> 0.06) suggests the compatible distributions. Even with <span class="math inline">\(n =\)</span> 40, this point remains <strong>noisy</strong>. Here it sits <strong>below</strong> the curves: a sample with little “peakedness”, a sign of a light tail.</span></p>
 </section>
-<section id="comparaison-des-estimateurs-par-simulation" class="slide level2">
-<h2>Comparaison des estimateurs par simulation</h2>
-<p>Nous simulons <strong>600 chroniques de 20 ans</strong>, deux fois plus courtes que la nôtre, issues d’une GEV connue à queue bornée, estimons <span class="math inline">\(Q_{100}\)</span> de quatre façons et comparons à la vraie valeur.</p>
+<section id="comparing-estimators-by-simulation" class="slide level2">
+<h2>Comparing estimators by simulation</h2>
+<p>We simulate <strong>600 records of 20 years</strong>, half as long as ours, from a known GEV with a bounded tail, estimate <span class="math inline">\(Q_{100}\)</span> in four ways and compare with the true value.</p>
 
-<img data-src="index_files/figure-revealjs/f-mc-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">Boîtes : 50 % centraux des estimations ; <span class="rust">◆</span> moyenne. La vraie loi a <span class="math inline">\(\xi = -0{,}30\)</span> et <span class="math inline">\(Q_{100} =\)</span> 2373 m³/s.</span></p>
+<img data-src="index_files/figure-revealjs/f-mc-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">Boxes: central 50% of the estimates; <span class="rust">◆</span> mean. The true distribution has <span class="math inline">\(\xi = -0.30\)</span> and <span class="math inline">\(Q_{100} =\)</span> 2373 m³/s.</span></p>
 </section>
-<section id="résultats-de-la-simulation" class="slide level2">
-<h2>Résultats de la simulation</h2>
+<section id="simulation-results" class="slide level2">
+<h2>Simulation results</h2>
 <div class="cards" style="--cols:3">
 <div class="card">
-<p><span class="ct">Gumbel : biaisée</span></p>
-<p>Imposer <span class="math inline">\(\xi = 0\)</span> donne une dispersion comparable (étendue interquartile 312 m³/s) mais une réponse <strong>biaisée</strong> : médiane 2849 m³/s pour une vraie valeur de 2373. L’erreur est <strong>systématique</strong>, pas aléatoire.</p>
+<p><span class="ct">Gumbel: biased</span></p>
+<p>Imposing <span class="math inline">\(\xi = 0\)</span> gives a comparable spread (interquartile range 312 m³/s) but a <strong>biased</strong> answer: median 2849 m³/s for a true value of 2373. The error is <strong>systematic</strong>, not random.</p>
 </div>
 <div class="card">
-<p><span class="ct">GEV par vraisemblance : peu robuste</span></p>
-<p>Médiane 2308 m³/s (juste), étendue interquartile 313 m³/s. Mais avec 20 valeurs la forme reste fragile : 1 ajustement(s) sur 600 ont échoué ou <strong>divergé</strong>.</p>
+<p><span class="ct">GEV by likelihood: not robust</span></p>
+<p>Median 2308 m³/s (right), interquartile range 313 m³/s. But with 20 values the shape remains fragile: 1 fit(s) out of 600 failed or <strong>diverged</strong>.</p>
 </div>
 <div class="card">
-<p><span class="ct">GEV par L-moments : toujours définie</span></p>
-<p>Médiane 2406 m³/s, étendue interquartile 336 m³/s, et 0 échec sur 600. Même modèle, même précision, mais <strong>toujours un résultat</strong> : c’est pourquoi ils sont la norme sur petits échantillons.</p>
+<p><span class="ct">GEV by L-moments: always defined</span></p>
+<p>Median 2406 m³/s, interquartile range 336 m³/s, and 0 failures out of 600. Same model, same precision, but <strong>always a result</strong>: this is why they are the standard on small samples.</p>
 </div>
 </div>
 <div class="key warn">
-<p>Mêmes données, même famille, estimateur différent : la réponse change. <strong>La méthode fait partie du résultat</strong>, indiquez toujours laquelle vous avez utilisée.</p>
+<p>Same data, same family, different estimator: the answer changes. <strong>The method is part of the result</strong>, always state which one you used.</p>
 </div>
 </section></section>
 <section>
-<section id="bloc-i-partie-5-adéquation-incertitude-et-non-stationnarité" class="title-slide slide level1 part center" data-background-color="#0f2a43">
-<h1><span class="num">Bloc I · Partie 5</span> Adéquation, incertitude et non-stationnarité</h1>
-<p>Une courbe ajustée est une affirmation : comment la juger, et de combien peut-elle se tromper ?</p>
+<section id="block-i-part-5-goodness-of-fit-uncertainty-and-non-stationarity" class="title-slide slide level1 part center" data-background-color="#0f2a43">
+<h1><span class="num">Block I · Part 5</span> Goodness of fit, uncertainty and non-stationarity</h1>
+<p>A fitted curve is a claim: how do we judge it, and by how much can it be wrong?</p>
 </section>
-<section id="juger-un-ajustement-tests-dadéquation" class="slide level2">
-<h2>Juger un ajustement : tests d’adéquation</h2>
-<p>On teste <span class="math inline">\(H_0\)</span> : « les données proviennent de la loi <span class="math inline">\(F_0\)</span> ajustée ». Trois statistiques usuelles :</p>
+<section id="judging-a-fit-goodness-of-fit-tests" class="slide level2">
+<h2>Judging a fit: goodness-of-fit tests</h2>
+<p>We test <span class="math inline">\(H_0\)</span>: “the data come from the fitted distribution <span class="math inline">\(F_0\)</span>”. Three usual statistics:</p>
 <table>
 <colgroup>
 <col style="width: 33%">
@@ -1020,59 +1017,59 @@ S. Bassirou Diop
 <thead>
 <tr class="header">
 <th style="text-align: left;">Test</th>
-<th style="text-align: left;">Statistique</th>
-<th style="text-align: left;">Sensible à</th>
+<th style="text-align: left;">Statistic</th>
+<th style="text-align: left;">Sensitive to</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;"><strong>Khi-deux</strong></td>
-<td style="text-align: left;"><span class="math inline">\(\sum (O_j - E_j)^2 / E_j\)</span> sur des classes</td>
-<td style="text-align: left;">Le centre ; demande beaucoup de données</td>
+<td style="text-align: left;"><strong>Chi-square</strong></td>
+<td style="text-align: left;"><span class="math inline">\(\sum (O_j - E_j)^2 / E_j\)</span> over classes</td>
+<td style="text-align: left;">The centre; needs a lot of data</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;"><strong>Kolmogorov-Smirnov</strong></td>
 <td style="text-align: left;"><span class="math inline">\(D = \sup_x \lvert F_n(x) - F_0(x) \rvert\)</span></td>
-<td style="text-align: left;">Les écarts au centre</td>
+<td style="text-align: left;">Deviations in the centre</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;"><strong>Anderson-Darling</strong></td>
 <td style="text-align: left;"><span class="math inline">\(A^2 = -n - \frac{1}{n}\sum (2i-1)\big[\ln F_0(x_{(i)}) + \ln(1 - F_0(x_{(n+1-i)}))\big]\)</span></td>
-<td style="text-align: left;">Les <strong>queues</strong></td>
+<td style="text-align: left;">The <strong>tails</strong></td>
 </tr>
 </tbody>
 </table>
 <div class="key warn">
-<p>Les tables usuelles supposent <span class="math inline">\(F_0\)</span> <strong>entièrement connue</strong>. Avec des paramètres estimés sur le même échantillon, les tests sont trop indulgents : on calibre par <strong>bootstrap paramétrique</strong>. Et un test qui ne rejette pas <strong>ne prouve pas</strong> l’ajustement.</p>
+<p>The usual tables assume <span class="math inline">\(F_0\)</span> is <strong>entirely known</strong>. With parameters estimated on the same sample, the tests are too lenient: we calibrate by <strong>parametric bootstrap</strong>. And a test that does not reject <strong>does not prove</strong> the fit.</p>
 </div>
 </section>
-<section id="comparer-des-modèles-critères-dinformation" class="slide level2">
-<h2>Comparer des modèles : critères d’information</h2>
-<p>Pour un modèle à <span class="math inline">\(k\)</span> paramètres et une log-vraisemblance maximale <span class="math inline">\(\ell\)</span> :</p>
+<section id="comparing-models-information-criteria" class="slide level2">
+<h2>Comparing models: information criteria</h2>
+<p>For a model with <span class="math inline">\(k\)</span> parameters and a maximum log-likelihood <span class="math inline">\(\ell\)</span>:</p>
 <p><span class="math display">\[\mathrm{AIC} = 2k - 2\ell, \qquad \mathrm{BIC} = k\ln n - 2\ell, \qquad \mathrm{AIC}_c = \mathrm{AIC} + \frac{2k(k+1)}{n - k - 1}\]</span></p>
 <div class="columns">
 <div class="column" style="width:52%;">
 <ul>
-<li>On retient le modèle de <strong>plus petit</strong> critère ; un écart inférieur à 2 est négligeable.</li>
-<li><span class="math inline">\(\mathrm{AIC}_c\)</span> <strong>corrige</strong> l’AIC quand <span class="math inline">\(n\)</span> est petit (règle : <span class="math inline">\(n/k &lt; 40\)</span>).</li>
-<li><strong>Test du rapport de vraisemblance</strong> entre modèles emboîtés (Gumbel dans GEV) : <span class="math inline">\(D = 2(\ell_{\mathrm{GEV}} - \ell_{\mathrm{Gumbel}}) \sim \chi^2_1\)</span>.</li>
+<li>We keep the model with the <strong>smallest</strong> criterion; a difference below 2 is negligible.</li>
+<li><span class="math inline">\(\mathrm{AIC}_c\)</span> <strong>corrects</strong> the AIC when <span class="math inline">\(n\)</span> is small (rule: <span class="math inline">\(n/k &lt; 40\)</span>).</li>
+<li><strong>Likelihood ratio test</strong> between nested models (Gumbel within GEV): <span class="math inline">\(D = 2(\ell_{\mathrm{GEV}} - \ell_{\mathrm{Gumbel}}) \sim \chi^2_1\)</span>.</li>
 </ul>
 </div><div class="column" style="width:48%;">
 <div class="key">
-<p>Ces critères mesurent l’ajustement <strong>sur les données</strong>. Ils ne disent rien du comportement <strong>au-delà</strong>, là où l’on cherche la crue de projet.</p>
+<p>These criteria measure the fit <strong>on the data</strong>. They say nothing about the behaviour <strong>beyond</strong>, where we look for the design flood.</p>
 </div>
 </div>
 </div>
 </section>
-<section id="lincertitude-dun-quantile" class="slide level2">
-<h2>L’incertitude d’un quantile</h2>
-<p>Un quantile estimé <span class="math inline">\(\hat Q_T\)</span> est une variable aléatoire. Trois sources d’incertitude : <strong>échantillonnage</strong> (série courte), <strong>modèle</strong> (choix de la loi) et <strong>mesure</strong> (courbe de tarage).</p>
+<section id="the-uncertainty-of-a-quantile" class="slide level2">
+<h2>The uncertainty of a quantile</h2>
+<p>An estimated quantile <span class="math inline">\(\hat Q_T\)</span> is a random variable. Three sources of uncertainty: <strong>sampling</strong> (short record), <strong>model</strong> (choice of distribution) and <strong>measurement</strong> (rating curve).</p>
 <div class="columns">
 <div class="column" style="width:48%;">
-<p>Pour la Gumbel estimée par moments, l’erreur standard est (Chow, Kite) :</p>
-<p><span class="math display">\[s_T = \frac{s}{\sqrt{n}}\sqrt{1 + 1{,}1396\,K_T + 1{,}1\,K_T^{2}}\]</span></p>
-<p>Elle <strong>croît avec <span class="math inline">\(T\)</span></strong> (via <span class="math inline">\(K_T\)</span>) et <strong>décroît en <span class="math inline">\(1/\sqrt n\)</span></strong>.</p>
-<p><span class="small">En général : <strong>méthode delta</strong> (propagation de la matrice de covariance), <strong>profil de vraisemblance</strong> ou <strong>bootstrap</strong>.</span></p>
+<p>For the Gumbel distribution estimated by moments, the standard error is (Chow, Kite):</p>
+<p><span class="math display">\[s_T = \frac{s}{\sqrt{n}}\sqrt{1 + 1.1396\,K_T + 1.1\,K_T^{2}}\]</span></p>
+<p>It <strong>grows with <span class="math inline">\(T\)</span></strong> (through <span class="math inline">\(K_T\)</span>) and <strong>decreases as <span class="math inline">\(1/\sqrt n\)</span></strong>.</p>
+<p><span class="small">In general: <strong>delta method</strong> (propagation of the covariance matrix), <strong>profile likelihood</strong> or <strong>bootstrap</strong>.</span></p>
 </div><div class="column" style="width:52%;">
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
@@ -1086,78 +1083,78 @@ S. Bassirou Diop
 </div>
 </div>
 </section>
-<section id="au-delà-de-la-stationnarité" class="slide level2">
-<h2>Au-delà de la stationnarité</h2>
-<p>La période de retour suppose que la loi <span class="math inline">\(F\)</span> <strong>ne change pas</strong> : les maxima sont identiquement distribués. Or le climat, l’occupation des sols et les aménagements peuvent la modifier : « <em>stationarity is dead</em> » (Milly et al., 2008).</p>
+<section id="beyond-stationarity" class="slide level2">
+<h2>Beyond stationarity</h2>
+<p>The return period assumes the distribution <span class="math inline">\(F\)</span> <strong>does not change</strong>: the maxima are identically distributed. But climate, land use and developments can change it: “<em>stationarity is dead</em>” (Milly et al., 2008).</p>
 <div class="columns">
 <div class="column" style="width:55%;">
-<p><strong>Modèle non stationnaire.</strong> On laisse un paramètre dépendre du temps ou d’une covariable <span class="math inline">\(t\)</span> :</p>
-<p><span class="math display">\[\mu(t) = \mu_0 + \mu_1\,t, \qquad \sigma, \xi \text{ constants}\]</span></p>
-<p>On le compare au modèle stationnaire par un <strong>test du rapport de vraisemblance</strong> (<span class="math inline">\(\chi^2_1\)</span>).</p>
+<p><strong>Non-stationary model.</strong> We let a parameter depend on time or on a covariate <span class="math inline">\(t\)</span>:</p>
+<p><span class="math display">\[\mu(t) = \mu_0 + \mu_1\,t, \qquad \sigma, \xi \text{ constant}\]</span></p>
+<p>We compare it with the stationary model by a <strong>likelihood ratio test</strong> (<span class="math inline">\(\chi^2_1\)</span>).</p>
 </div><div class="column" style="width:45%;">
 <div class="key warn">
-<p>Dans ce cadre, « la crue centennale » <strong>n’a plus de valeur unique</strong> : <span class="math inline">\(Q_{100}(t)\)</span> varie. On rapporte un niveau de retour <strong>effectif</strong> pour l’horizon de projet, ou la probabilité de dépassement sur la durée de vie.</p>
+<p>In this framework, “the 100-year flood” <strong>no longer has a single value</strong>: <span class="math inline">\(Q_{100}(t)\)</span> varies. We report an <strong>effective</strong> return level for the design horizon, or the exceedance probability over the lifetime.</p>
 </div>
 </div>
 </div>
 </section></section>
 <section>
-<section id="bloc-ii-partie-6-le-td-les-données" class="title-slide slide level1 part center" data-background-color="#0f2a43">
-<h1><span class="num">Bloc II · Partie 6</span> Le TD : les données</h1>
-<p>Contrôler la série et construire l’échantillon des maxima annuels.</p>
+<section id="block-ii-part-6-the-practical-the-data" class="title-slide slide level1 part center" data-background-color="#0f2a43">
+<h1><span class="num">Block II · Part 6</span> The practical: the data</h1>
+<p>Checking the series and building the sample of annual maxima.</p>
 </section>
-<section id="la-chronique" class="slide level2">
-<h2>La chronique</h2>
+<section id="the-record" class="slide level2">
+<h2>The record</h2>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <table>
 <colgroup>
-<col style="width: 28%">
-<col style="width: 71%">
+<col style="width: 30%">
+<col style="width: 69%">
 </colgroup>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Station</td>
-<td style="text-align: left;">Bafing Makana (ROBIN SN00001), débits journaliers</td>
+<td style="text-align: left;">Bafing at Makana (ROBIN SN00001), daily discharge</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Période</td>
-<td style="text-align: left;">2 janvier 1961 au 5 janvier 2006</td>
+<td style="text-align: left;">Period</td>
+<td style="text-align: left;">2 January 1961 to 5 January 2006</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Bassin versant</td>
-<td style="text-align: left;">22 420 km², 12,55° N, 10,28° O</td>
+<td style="text-align: left;">Catchment</td>
+<td style="text-align: left;">22,420 km², 12.55° N, 10.28° W</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Débit moyen</td>
+<td style="text-align: left;">Mean discharge</td>
 <td style="text-align: left;">240 m³/s</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Plus fort débit</td>
-<td style="text-align: left;">2428 m³/s, le 05/08/1967</td>
+<td style="text-align: left;">Largest discharge</td>
+<td style="text-align: left;">2428 m³/s, on 05/08/1967</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Régime</td>
-<td style="text-align: left;">Une saison de crue, d’août à octobre</td>
+<td style="text-align: left;">Regime</td>
+<td style="text-align: left;">One flood season, from August to October</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Lacunes</td>
-<td style="text-align: left;">1 452 jours manquants (2001 à 2004, et une partie de 2005)</td>
+<td style="text-align: left;">Gaps</td>
+<td style="text-align: left;">1,452 missing days (2001 to 2004, and part of 2005)</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Maxima annuels retenus</td>
-<td style="text-align: left;">40 années civiles (1961 à 2000)</td>
+<td style="text-align: left;">Annual maxima retained</td>
+<td style="text-align: left;">40 calendar years (1961 to 2000)</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
 <div class="small">
-<p>Nous utilisons l’<strong>année civile</strong> : la saison de crue tient entièrement dans l’année. Les années 2001 à 2004 sont <strong>entièrement manquantes</strong> et 2005 compte 13 % de jours manquants : nous les écartons. Données : base ROBIN (station SN00001).</p>
+<p>We use the <strong>calendar year</strong>: the flood season fits entirely within the year. The years 2001 to 2004 are <strong>entirely missing</strong> and 2005 has 13% missing days: we discard them. Data: ROBIN database (station SN00001).</p>
 </div>
 </section>
-<section id="les-maxima-annuels" class="slide level2">
-<h2>Les maxima annuels</h2>
+<section id="the-annual-maxima" class="slide level2">
+<h2>The annual maxima</h2>
 <div class="columns">
 <div class="column" style="width:40%;">
 <div class="cell" data-layout-align="center">
@@ -1167,7 +1164,7 @@ S. Bassirou Diop
 <tr class="header">
 <th style="text-align: left;"></th>
 <th style="text-align: center;">m³/s</th>
-<th style="text-align: center;">Année</th>
+<th style="text-align: center;">Year</th>
 </tr>
 </thead>
 <tbody>
@@ -1177,12 +1174,12 @@ S. Bassirou Diop
 <td style="text-align: center;">1984</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Médiane</td>
+<td style="text-align: left;">Median</td>
 <td style="text-align: center;">1442</td>
 <td style="text-align: center;"></td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Moyenne</td>
+<td style="text-align: left;">Mean</td>
 <td style="text-align: center;">1452</td>
 <td style="text-align: center;"></td>
 </tr>
@@ -1192,7 +1189,7 @@ S. Bassirou Diop
 <td style="text-align: center;">1967</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Écart-type</td>
+<td style="text-align: left;">Std. deviation</td>
 <td style="text-align: center;">432</td>
 <td style="text-align: center;"></td>
 </tr>
@@ -1213,62 +1210,55 @@ S. Bassirou Diop
 </div>
 </div>
 <div class="key">
-<p>On observe des maxima <strong>élevés dans les années 1960-70 et faibles dans les années 1980</strong> (facteur 4,8 entre le maximum et le minimum). Cette évolution est examinée en partie 10.</p>
+<p>We observe <strong>high maxima in the 1960s-70s and low ones in the 1980s</strong> (a factor of 4.8 between the maximum and the minimum). This change is examined in part 10.</p>
 </div>
 </section>
-<section id="avant-dajuster-les-hypothèses-tiennent-elles" class="slide level2">
-<h2>Avant d’ajuster : les hypothèses tiennent-elles ?</h2>
+<section id="before-fitting-do-the-assumptions-hold" class="slide level2">
+<h2>Before fitting: do the assumptions hold?</h2>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <table>
-<colgroup>
-<col style="width: 21%">
-<col style="width: 29%">
-<col style="width: 24%">
-<col style="width: 13%">
-<col style="width: 10%">
-</colgroup>
 <thead>
 <tr class="header">
-<th style="text-align: left;">Hypothèse</th>
+<th style="text-align: left;">Assumption</th>
 <th style="text-align: left;">Test</th>
-<th style="text-align: left;">Résultat</th>
-<th style="text-align: center;">p-valeur</th>
-<th style="text-align: left;">À 5 %</th>
+<th style="text-align: left;">Result</th>
+<th style="text-align: center;">p-value</th>
+<th style="text-align: left;">At 5%</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">Indépendance</td>
-<td style="text-align: left;">Ljung-Box, décalage 1</td>
-<td style="text-align: left;">r₁ = 0,39</td>
-<td style="text-align: center;">0,010</td>
-<td style="text-align: left;">Rejetée</td>
+<td style="text-align: left;">Independence</td>
+<td style="text-align: left;">Ljung-Box, lag 1</td>
+<td style="text-align: left;">r₁ = 0.39</td>
+<td style="text-align: center;">0.010</td>
+<td style="text-align: left;">Rejected</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Pas de tendance</td>
+<td style="text-align: left;">No trend</td>
 <td style="text-align: left;">Mann-Kendall</td>
-<td style="text-align: left;">Sen : -17 m³/s/an</td>
-<td style="text-align: center;">0,007</td>
-<td style="text-align: left;">Rejetée</td>
+<td style="text-align: left;">Sen: -17 m³/s/yr</td>
+<td style="text-align: center;">0.007</td>
+<td style="text-align: left;">Rejected</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Pas de rupture</td>
+<td style="text-align: left;">No break</td>
 <td style="text-align: left;">Pettitt</td>
-<td style="text-align: left;">rupture vers 1976</td>
-<td style="text-align: center;">&lt; 0,001</td>
-<td style="text-align: left;">Rejetée</td>
+<td style="text-align: left;">break around 1976</td>
+<td style="text-align: center;">&lt; 0.001</td>
+<td style="text-align: left;">Rejected</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
 <div class="key warn">
-<p><strong>La série n’est pas stationnaire</strong> : baisse significative (Mann-Kendall, <span class="math inline">\(p =\)</span> 0,007), rupture vers <strong>1976</strong> (Pettitt), et des années qui se suivent (r₁ = 0,39). C’est la <strong>grande sécheresse sahélienne</strong>. Pour apprendre la méthode, nous ajustons d’abord un modèle stationnaire ; la partie 10 en mesurera le prix.</p>
+<p><strong>The series is not stationary</strong>: significant decrease (Mann-Kendall, <span class="math inline">\(p =\)</span> 0.007), a break around <strong>1976</strong> (Pettitt), and consecutive years that resemble each other (r₁ = 0.39). This is the <strong>great Sahelian drought</strong>. To learn the method, we first fit a stationary model; part 10 will measure the cost.</p>
 </div>
 </section>
-<section id="les-fréquences-empiriques" class="slide level2">
-<h2>Les fréquences empiriques</h2>
+<section id="empirical-frequencies-1" class="slide level2">
+<h2>Empirical frequencies</h2>
 <div class="columns">
 <div class="column" style="width:48%;">
 <div class="small">
@@ -1277,7 +1267,7 @@ S. Bassirou Diop
 <table>
 <thead>
 <tr class="header">
-<th style="text-align: center;">Rang</th>
+<th style="text-align: center;">Rank</th>
 <th style="text-align: center;">Q (m³/s)</th>
 <th style="text-align: center;">Weibull</th>
 <th style="text-align: center;">Cunnane</th>
@@ -1288,44 +1278,44 @@ S. Bassirou Diop
 <tr class="odd">
 <td style="text-align: center;">1</td>
 <td style="text-align: center;">2428</td>
-<td style="text-align: center;">41,0</td>
-<td style="text-align: center;">67,0</td>
-<td style="text-align: center;">80,0</td>
+<td style="text-align: center;">41.0</td>
+<td style="text-align: center;">67.0</td>
+<td style="text-align: center;">80.0</td>
 </tr>
 <tr class="even">
 <td style="text-align: center;">2</td>
 <td style="text-align: center;">2024</td>
-<td style="text-align: center;">20,5</td>
-<td style="text-align: center;">25,1</td>
-<td style="text-align: center;">26,7</td>
+<td style="text-align: center;">20.5</td>
+<td style="text-align: center;">25.1</td>
+<td style="text-align: center;">26.7</td>
 </tr>
 <tr class="odd">
 <td style="text-align: center;">3</td>
 <td style="text-align: center;">1984</td>
-<td style="text-align: center;">13,7</td>
-<td style="text-align: center;">15,5</td>
-<td style="text-align: center;">16,0</td>
+<td style="text-align: center;">13.7</td>
+<td style="text-align: center;">15.5</td>
+<td style="text-align: center;">16.0</td>
 </tr>
 <tr class="even">
 <td style="text-align: center;">4</td>
 <td style="text-align: center;">1976</td>
-<td style="text-align: center;">10,2</td>
-<td style="text-align: center;">11,2</td>
-<td style="text-align: center;">11,4</td>
+<td style="text-align: center;">10.2</td>
+<td style="text-align: center;">11.2</td>
+<td style="text-align: center;">11.4</td>
 </tr>
 <tr class="odd">
 <td style="text-align: center;">5</td>
 <td style="text-align: center;">1957</td>
-<td style="text-align: center;">8,2</td>
-<td style="text-align: center;">8,7</td>
-<td style="text-align: center;">8,9</td>
+<td style="text-align: center;">8.2</td>
+<td style="text-align: center;">8.7</td>
+<td style="text-align: center;">8.9</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
 </div>
-<p><span class="tiny">T empirique (années) des cinq plus fortes crues, d’après <span class="math inline">\(T_i = (n+1-2a)/(i-a)\)</span>.</span></p>
+<p><span class="tiny">Empirical T (years) of the five largest floods, from <span class="math inline">\(T_i = (n+1-2a)/(i-a)\)</span>.</span></p>
 </div><div class="column" style="width:52%;">
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
@@ -1339,41 +1329,41 @@ S. Bassirou Diop
 </div>
 </div>
 <div class="small">
-<p>La plus forte crue est l’<strong>unique</strong> observation de la queue : sa période de retour empirique va de 41 à 80 ans selon la formule : au-delà de <span class="math inline">\(T \approx\)</span> 40 ans, la série ne dit plus rien directement.</p>
+<p>The largest flood is the <strong>only</strong> observation in the tail: its empirical return period ranges from 41 to 80 years depending on the formula: beyond <span class="math inline">\(T \approx\)</span> 40 years, the series says nothing directly.</p>
 </div>
 </section></section>
 <section>
-<section id="bloc-ii-partie-7-ajustement-et-diagnostics" class="title-slide slide level1 part center" data-background-color="#0f2a43">
-<h1><span class="num">Bloc II · Partie 7</span> Ajustement et diagnostics</h1>
-<p>Une courbe ajustée est une affirmation. Avant de lui faire confiance, testez-la.</p>
+<section id="block-ii-part-7-fitting-and-diagnostics" class="title-slide slide level1 part center" data-background-color="#0f2a43">
+<h1><span class="num">Block II · Part 7</span> Fitting and diagnostics</h1>
+<p>A fitted curve is a claim. Before trusting it, test it.</p>
 </section>
-<section id="ajuster-la-gev-avec-r" class="slide level2">
-<h2>Ajuster la GEV avec R</h2>
+<section id="fitting-the-gev-with-r" class="slide level2">
+<h2>Fitting the GEV with R</h2>
 <div class="cell" data-layout-align="center">
-<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a>l  <span class="ot">&lt;-</span> <span class="fu">samlmu</span>(x, <span class="dv">4</span>)               <span class="co"># L-moments de l'échantillon des maxima annuels</span></span>
-<span id="cb1-2"><a aria-hidden="true" tabindex="-1"></a>pg <span class="ot">&lt;-</span> <span class="fu">pelgev</span>(l)                  <span class="co"># GEV par L-moments (xi, alpha, k = -forme)</span></span>
-<span id="cb1-3"><a aria-hidden="true" tabindex="-1"></a>ml <span class="ot">&lt;-</span> <span class="fu">fevd</span>(x, <span class="at">type =</span> <span class="st">"GEV"</span>)      <span class="co"># GEV par maximum de vraisemblance</span></span>
-<span id="cb1-4"><a aria-hidden="true" tabindex="-1"></a><span class="fu">quagev</span>(<span class="dv">1</span> <span class="sc">-</span> <span class="dv">1</span><span class="sc">/</span><span class="dv">100</span>, pg)            <span class="co"># crue centennale, L-moments</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a>l  <span class="ot">&lt;-</span> <span class="fu">samlmu</span>(x, <span class="dv">4</span>)               <span class="co"># L-moments of the annual maxima sample</span></span>
+<span id="cb1-2"><a aria-hidden="true" tabindex="-1"></a>pg <span class="ot">&lt;-</span> <span class="fu">pelgev</span>(l)                  <span class="co"># GEV by L-moments (xi, alpha, k = -shape)</span></span>
+<span id="cb1-3"><a aria-hidden="true" tabindex="-1"></a>ml <span class="ot">&lt;-</span> <span class="fu">fevd</span>(x, <span class="at">type =</span> <span class="st">"GEV"</span>)      <span class="co"># GEV by maximum likelihood</span></span>
+<span id="cb1-4"><a aria-hidden="true" tabindex="-1"></a><span class="fu">quagev</span>(<span class="dv">1</span> <span class="sc">-</span> <span class="dv">1</span><span class="sc">/</span><span class="dv">100</span>, pg)            <span class="co"># 100-year flood, L-moments</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 2387,411</code></pre>
+<pre><code>[1] 2387.411</code></pre>
 </div>
 </div>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <table>
 <colgroup>
-<col style="width: 31%">
+<col style="width: 26%">
+<col style="width: 17%">
 <col style="width: 16%">
-<col style="width: 15%">
-<col style="width: 20%">
-<col style="width: 16%">
+<col style="width: 21%">
+<col style="width: 17%">
 </colgroup>
 <thead>
 <tr class="header">
-<th style="text-align: left;">Méthode</th>
-<th style="text-align: center;">Position μ</th>
-<th style="text-align: center;">Échelle σ</th>
-<th style="text-align: center;">Forme ξ</th>
+<th style="text-align: left;">Method</th>
+<th style="text-align: center;">Location μ</th>
+<th style="text-align: center;">Scale σ</th>
+<th style="text-align: center;">Shape ξ</th>
 <th style="text-align: center;">Q100 (m³/s)</th>
 </tr>
 </thead>
@@ -1382,67 +1372,67 @@ S. Bassirou Diop
 <td style="text-align: left;">L-moments</td>
 <td style="text-align: center;">1303</td>
 <td style="text-align: center;">444</td>
-<td style="text-align: center;">-0,31</td>
+<td style="text-align: center;">-0.31</td>
 <td style="text-align: center;">2387</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Maximum de vraisemblance</td>
+<td style="text-align: left;">Maximum likelihood</td>
 <td style="text-align: center;">1304 (± 75)</td>
 <td style="text-align: center;">434 (± 55)</td>
-<td style="text-align: center;">-0,31 (± 0,10)</td>
+<td style="text-align: center;">-0.31 (± 0.10)</td>
 <td style="text-align: center;">2374</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p><span class="small">Les deux méthodes donnent <span class="math inline">\(\xi \approx\)</span> -0,3 : une queue <strong>bornée</strong>. La GEV prévoit même un <strong>plafond</strong> à 2726 m³/s. Erreur standard de <span class="math inline">\(\xi\)</span> : ± 0,10, soit 3 fois moins que sa valeur : le signe est net.</span></p>
+<p><span class="small">Both methods give <span class="math inline">\(\xi \approx\)</span> -0.3: a <strong>bounded</strong> tail. The GEV even predicts a <strong>ceiling</strong> at 2726 m³/s. Standard error of <span class="math inline">\(\xi\)</span>: ± 0.10, i.e.&nbsp;3 times smaller than its value: the sign is clear.</span></p>
 </section>
-<section id="les-courbes-ajustées" class="slide level2">
-<h2>Les courbes ajustées</h2>
+<section id="the-fitted-curves" class="slide level2">
+<h2>The fitted curves</h2>
 
-<img data-src="index_files/figure-revealjs/fit-curves-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">Points : maxima observés à leur période de retour empirique (Cunnane). Au-delà de <span class="math inline">\(T \approx 40\)</span> ans il n’y a <strong>aucune donnée</strong> : tout ce qui suit est une extrapolation.</span></p>
+<img data-src="index_files/figure-revealjs/fit-curves-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">Points: observed maxima at their empirical return period (Cunnane). Beyond <span class="math inline">\(T \approx 40\)</span> years there is <strong>no data</strong>: everything that follows is an extrapolation.</span></p>
 </section>
-<section id="diagrammes-de-diagnostic" class="slide level2">
-<h2>Diagrammes de diagnostic</h2>
+<section id="diagnostic-plots" class="slide level2">
+<h2>Diagnostic plots</h2>
 
-<img data-src="index_files/figure-revealjs/diagnostics-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">À lire ensemble : points près de la diagonale et dans la bande. Dans la plage observée l’ajustement tient ; la queue, elle, reste une extrapolation.</span></p>
+<img data-src="index_files/figure-revealjs/diagnostics-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">To be read together: points close to the diagonal and within the band. Within the observed range the fit holds; the tail remains an extrapolation.</span></p>
 </section>
-<section id="tests-dadéquation" class="slide level2">
-<h2>Tests d’adéquation</h2>
+<section id="goodness-of-fit-tests" class="slide level2">
+<h2>Goodness-of-fit tests</h2>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <table>
 <colgroup>
-<col style="width: 20%">
-<col style="width: 27%">
-<col style="width: 12%">
-<col style="width: 26%">
-<col style="width: 12%">
+<col style="width: 29%">
+<col style="width: 25%">
+<col style="width: 10%">
+<col style="width: 24%">
+<col style="width: 10%">
 </colgroup>
 <thead>
 <tr class="header">
-<th style="text-align: left;">Loi (L-moments)</th>
+<th style="text-align: left;">Distribution (L-moments)</th>
 <th style="text-align: center;">Kolmogorov-Smirnov D</th>
-<th style="text-align: center;">p-valeur</th>
+<th style="text-align: center;">p-value</th>
 <th style="text-align: center;">Anderson-Darling A²</th>
-<th style="text-align: center;">p-valeur</th>
+<th style="text-align: center;">p-value</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">GEV</td>
-<td style="text-align: center;">0,093</td>
-<td style="text-align: center;">0,28</td>
-<td style="text-align: center;">0,36</td>
-<td style="text-align: center;">0,28</td>
+<td style="text-align: center;">0.093</td>
+<td style="text-align: center;">0.28</td>
+<td style="text-align: center;">0.36</td>
+<td style="text-align: center;">0.28</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Gumbel</td>
-<td style="text-align: center;">0,128</td>
-<td style="text-align: center;">0,10</td>
-<td style="text-align: center;">0,82</td>
-<td style="text-align: center;">0,07</td>
+<td style="text-align: center;">0.128</td>
+<td style="text-align: center;">0.10</td>
+<td style="text-align: center;">0.82</td>
+<td style="text-align: center;">0.07</td>
 </tr>
 </tbody>
 </table>
@@ -1450,32 +1440,32 @@ S. Bassirou Diop
 </div>
 <div class="columns">
 <div class="column" style="width:55%;">
-<p><span class="small">Les <span class="math inline">\(p\)</span>-valeurs viennent d’un <strong>bootstrap paramétrique</strong> qui ré-estime les paramètres à chaque tirage (500 tirages). Une loi est rejetée à 5 % si son <span class="math inline">\(p\)</span> est inférieur à 0,05.</span></p>
+<p><span class="small">The <span class="math inline">\(p\)</span>-values come from a <strong>parametric bootstrap</strong> that re-estimates the parameters at each draw (500 draws). A distribution is rejected at 5% if its <span class="math inline">\(p\)</span> is below 0.05.</span></p>
 </div><div class="column" style="width:45%;">
 <div class="key warn">
-<p>Avec 40 valeurs, un test a une puissance <strong>modeste</strong>, surtout dans les queues. « Non rejeté » ne veut pas dire « correct ».</p>
+<p>With 40 values, a test has <strong>modest</strong> power, especially in the tails. “Not rejected” does not mean “correct”.</p>
 </div>
 </div>
 </div>
 </section>
-<section id="quel-modèle-critères-dinformation" class="slide level2">
-<h2>Quel modèle ? Critères d’information</h2>
+<section id="which-model-information-criteria" class="slide level2">
+<h2>Which model? Information criteria</h2>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
-<table style="width:100%;">
+<table>
 <colgroup>
-<col style="width: 27%">
-<col style="width: 16%">
+<col style="width: 32%">
+<col style="width: 15%">
 <col style="width: 10%">
-<col style="width: 9%">
-<col style="width: 9%">
-<col style="width: 9%">
-<col style="width: 17%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 16%">
 </colgroup>
 <thead>
 <tr class="header">
-<th style="text-align: left;">Loi (vraisemblance)</th>
-<th style="text-align: center;">Paramètres</th>
+<th style="text-align: left;">Distribution (likelihood)</th>
+<th style="text-align: center;">Parameters</th>
 <th style="text-align: center;">−log L</th>
 <th style="text-align: center;">AIC</th>
 <th style="text-align: center;">AICc</th>
@@ -1487,19 +1477,19 @@ S. Bassirou Diop
 <tr class="odd">
 <td style="text-align: left;">Gumbel</td>
 <td style="text-align: center;">2</td>
-<td style="text-align: center;">301,5</td>
-<td style="text-align: center;">607,1</td>
-<td style="text-align: center;">607,4</td>
-<td style="text-align: center;">610,4</td>
+<td style="text-align: center;">301.5</td>
+<td style="text-align: center;">607.1</td>
+<td style="text-align: center;">607.4</td>
+<td style="text-align: center;">610.4</td>
 <td style="text-align: center;">3133</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">GEV</td>
 <td style="text-align: center;">3</td>
-<td style="text-align: center;">298,7</td>
-<td style="text-align: center;">603,4</td>
-<td style="text-align: center;">604,0</td>
-<td style="text-align: center;">608,4</td>
+<td style="text-align: center;">298.7</td>
+<td style="text-align: center;">603.4</td>
+<td style="text-align: center;">604.0</td>
+<td style="text-align: center;">608.4</td>
 <td style="text-align: center;">2374</td>
 </tr>
 </tbody>
@@ -1507,15 +1497,15 @@ S. Bassirou Diop
 </div>
 </div>
 <ul>
-<li><strong>Test du rapport de vraisemblance</strong> de Gumbel (<span class="math inline">\(\xi = 0\)</span>) dans la GEV : <span class="math inline">\(D =\)</span> 5,72, <span class="math inline">\(p =\)</span> 0,02.</li>
-<li>Le critère le plus bas est celui de la <strong>GEV</strong> (écart d’AICc : 3,4).</li>
+<li><strong>Likelihood ratio test</strong> of Gumbel (<span class="math inline">\(\xi = 0\)</span>) within the GEV: <span class="math inline">\(D =\)</span> 5.72, <span class="math inline">\(p =\)</span> 0.02.</li>
+<li>The lowest criterion is that of the <strong>GEV</strong> (AICc difference: 3.4).</li>
 </ul>
 <div class="key warn">
-<p><strong>Ici la GEV l’emporte</strong> et Gumbel est rejetée au test du rapport de vraisemblance. Imposer <span class="math inline">\(\xi = 0\)</span> fait <strong>surestimer</strong> Q100 de <strong>32 %</strong> (vraisemblance). Le critère statistique n’est pourtant pas tout : physique du bassin et information régionale comptent aussi.</p>
+<p><strong>Here the GEV wins</strong> and Gumbel is rejected by the likelihood ratio test. Imposing <span class="math inline">\(\xi = 0\)</span> makes Q100 <strong>overestimated</strong> by <strong>32%</strong> (likelihood). The statistical criterion is not everything, though: basin physics and regional information also matter.</p>
 </div>
 </section>
-<section id="mêmes-données-quatre-lois" class="slide level2">
-<h2>Mêmes données, quatre lois</h2>
+<section id="same-data-four-distributions" class="slide level2">
+<h2>Same data, four distributions</h2>
 <div class="columns">
 <div class="column" style="width:60%;">
 <div class="cell" data-layout-align="center">
@@ -1566,30 +1556,30 @@ S. Bassirou Diop
 </table>
 </div>
 </div>
-<p><span class="tiny">Niveaux de retour en m³/s, tous ajustés par L-moments.</span></p>
+<p><span class="tiny">Return levels in m³/s, all fitted by L-moments.</span></p>
 <div class="key warn">
-<p>Les quatre courbes épousent les données et <strong>s’écartent au-delà</strong>. Plus l’extrapolation est lointaine, plus la réponse dépend du modèle, et non des données.</p>
+<p>The four curves match the data and <strong>diverge beyond</strong>. The further the extrapolation, the more the answer depends on the model, not on the data.</p>
 </div>
 </div>
 </div>
 </section></section>
 <section>
-<section id="bloc-ii-partie-8-incertitude-et-dimensionnement" class="title-slide slide level1 part center" data-background-color="#0f2a43">
-<h1><span class="num">Bloc II · Partie 8</span> Incertitude et dimensionnement</h1>
-<p>Un débit de projet sans intervalle n’est qu’une demi-réponse.</p>
+<section id="block-ii-part-8-uncertainty-and-design" class="title-slide slide level1 part center" data-background-color="#0f2a43">
+<h1><span class="num">Block II · Part 8</span> Uncertainty and design</h1>
+<p>A design discharge without an interval is only half an answer.</p>
 </section>
-<section id="intervalles-de-confiance-des-niveaux-de-retour" class="slide level2">
-<h2>Intervalles de confiance des niveaux de retour</h2>
+<section id="confidence-intervals-of-the-return-levels" class="slide level2">
+<h2>Confidence intervals of the return levels</h2>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <table>
 <thead>
 <tr class="header">
-<th style="text-align: center;">T (années)</th>
+<th style="text-align: center;">T (years)</th>
 <th style="text-align: center;">Gumbel</th>
 <th style="text-align: center;">GEV</th>
-<th style="text-align: center;">Intervalle à 95 % (GEV)</th>
-<th style="text-align: center;">Demi-largeur</th>
+<th style="text-align: center;">95% interval (GEV)</th>
+<th style="text-align: center;">Half-width</th>
 </tr>
 </thead>
 <tbody>
@@ -1597,296 +1587,296 @@ S. Bassirou Diop
 <td style="text-align: center;">10</td>
 <td style="text-align: center;">2050</td>
 <td style="text-align: center;">2021</td>
-<td style="text-align: center;">1831 à 2185</td>
-<td style="text-align: center;">± 9 %</td>
+<td style="text-align: center;">1831 to 2185</td>
+<td style="text-align: center;">± 9%</td>
 </tr>
 <tr class="even">
 <td style="text-align: center;">20</td>
 <td style="text-align: center;">2308</td>
 <td style="text-align: center;">2163</td>
-<td style="text-align: center;">1940 à 2356</td>
-<td style="text-align: center;">± 10 %</td>
+<td style="text-align: center;">1940 to 2356</td>
+<td style="text-align: center;">± 10%</td>
 </tr>
 <tr class="odd">
 <td style="text-align: center;">50</td>
 <td style="text-align: center;">2641</td>
 <td style="text-align: center;">2305</td>
-<td style="text-align: center;">2031 à 2604</td>
-<td style="text-align: center;">± 12 %</td>
+<td style="text-align: center;">2031 to 2604</td>
+<td style="text-align: center;">± 12%</td>
 </tr>
 <tr class="even">
 <td style="text-align: center;">100</td>
 <td style="text-align: center;">2891</td>
 <td style="text-align: center;">2387</td>
-<td style="text-align: center;">2074 à 2781</td>
-<td style="text-align: center;">± 15 %</td>
+<td style="text-align: center;">2074 to 2781</td>
+<td style="text-align: center;">± 15%</td>
 </tr>
 <tr class="odd">
 <td style="text-align: center;">200</td>
 <td style="text-align: center;">3139</td>
 <td style="text-align: center;">2453</td>
-<td style="text-align: center;">2094 à 2951</td>
-<td style="text-align: center;">± 17 %</td>
+<td style="text-align: center;">2094 to 2951</td>
+<td style="text-align: center;">± 17%</td>
 </tr>
 <tr class="even">
 <td style="text-align: center;">1000</td>
 <td style="text-align: center;">3716</td>
 <td style="text-align: center;">2561</td>
-<td style="text-align: center;">2119 à 3307</td>
-<td style="text-align: center;">± 23 %</td>
+<td style="text-align: center;">2119 to 3307</td>
+<td style="text-align: center;">± 23%</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p><span class="small">Bootstrap paramétrique : on simule 1000 échantillons de 40 valeurs à partir de la GEV ajustée, on les ré-ajuste par L-moments, puis on prend les centiles à 2,5 % et 97,5 %.</span></p>
+<p><span class="small">Parametric bootstrap: we simulate 1000 samples of 40 values from the fitted GEV, re-fit them by L-moments, then take the 2.5% and 97.5% percentiles.</span></p>
 <div class="key">
-<p>Le <strong>Q100</strong> vaut 2387 m³/s, mais il pourrait raisonnablement se situer entre 2074 et 2781. L’intervalle <strong>s’élargit vite</strong> avec <span class="math inline">\(T\)</span>.</p>
+<p>The <strong>Q100</strong> is 2387 m³/s, but it could reasonably lie between 2074 and 2781. The interval <strong>widens quickly</strong> with <span class="math inline">\(T\)</span>.</p>
 </div>
 </section>
-<section id="la-longueur-de-la-série-aide-t-elle" class="slide level2">
-<h2>La longueur de la série aide-t-elle ?</h2>
+<section id="does-the-length-of-the-record-help" class="slide level2">
+<h2>Does the length of the record help?</h2>
 
-<img data-src="index_files/figure-revealjs/length-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">Si la GEV ajustée était la vérité (tirets : Q100 = 2387 m³/s) : médiane et plage à 90 % de l’estimation par L-moments pour des séries de longueurs différentes.</span></p>
+<img data-src="index_files/figure-revealjs/length-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">If the fitted GEV were the truth (dashes: Q100 = 2387 m³/s): median and 90% range of the L-moment estimate for records of different lengths.</span></p>
 <div class="key">
-<p>Avec <strong>10 ans</strong>, l’intervalle est large ; il se resserre lentement : diviser sa largeur par deux demande environ quatre fois plus de données. D’où l’intérêt de la <strong>régionalisation</strong> et des informations historiques.</p>
+<p>With <strong>10 years</strong>, the interval is wide; it narrows slowly: halving its width takes about four times more data. Hence the value of <strong>regionalisation</strong> and historical information.</p>
 </div>
 </section>
-<section id="de-lestimation-au-dimensionnement" class="slide level2">
-<h2>De l’estimation au dimensionnement</h2>
+<section id="from-estimation-to-design" class="slide level2">
+<h2>From estimation to design</h2>
 <div class="columns">
 <div class="column" style="width:48%;">
-<p><strong>Quelle période de retour ?</strong> Elle dépend des conséquences d’une défaillance et de la norme en vigueur. Ordres de grandeur :</p>
+<p><strong>Which return period?</strong> It depends on the consequences of a failure and on the standard in force. Orders of magnitude:</p>
 <table>
 <thead>
 <tr class="header">
-<th style="text-align: left;">Ouvrage</th>
-<th style="text-align: center;"><span class="math inline">\(T\)</span> (années)</th>
+<th style="text-align: left;">Structure</th>
+<th style="text-align: center;"><span class="math inline">\(T\)</span> (years)</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">Drainage urbain</td>
-<td style="text-align: center;">5 à 10</td>
+<td style="text-align: left;">Urban drainage</td>
+<td style="text-align: center;">5 to 10</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Buses, petites routes</td>
-<td style="text-align: center;">25 à 50</td>
+<td style="text-align: left;">Culverts, small roads</td>
+<td style="text-align: center;">25 to 50</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">Ponts, digues</td>
+<td style="text-align: left;">Bridges, levees</td>
 <td style="text-align: center;">100</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Évacuateurs de barrage</td>
-<td style="text-align: center;">1000 et plus</td>
+<td style="text-align: left;">Dam spillways</td>
+<td style="text-align: center;">1000 and more</td>
 </tr>
 </tbody>
 </table>
 </div><div class="column" style="width:52%;">
-<p><strong>Que rapporter</strong></p>
+<p><strong>What to report</strong></p>
 <ol type="1">
-<li>L’<strong>estimation</strong> et son <strong>intervalle</strong>.</li>
-<li>Le <strong>modèle et la méthode</strong> (GEV par L-moments, <span class="math inline">\(n =\)</span> 40).</li>
-<li>Les <strong>diagnostics</strong> qui l’appuient.</li>
-<li>Les <strong>hypothèses</strong> (stationnarité, longueur de la série).</li>
+<li>The <strong>estimate</strong> and its <strong>interval</strong>.</li>
+<li>The <strong>model and the method</strong> (GEV by L-moments, <span class="math inline">\(n =\)</span> 40).</li>
+<li>The <strong>diagnostics</strong> that support it.</li>
+<li>The <strong>assumptions</strong> (stationarity, record length).</li>
 </ol>
 <div class="key warn">
-<p>On dimensionne souvent sur la <strong>borne supérieure</strong> de l’intervalle, ou avec une marge de sécurité. Encore faut-il fournir l’intervalle au maître d’ouvrage.</p>
+<p>We often design on the <strong>upper bound</strong> of the interval, or with a safety margin. The interval must still be given to the project owner.</p>
 </div>
 </div>
 </div>
 </section></section>
 <section>
-<section id="bloc-ii-partie-9-pics-au-dessus-dun-seuil" class="title-slide slide level1 part center" data-background-color="#0f2a43">
-<h1><span class="num">Bloc II · Partie 9</span> Pics au-dessus d’un seuil</h1>
-<p>Utiliser toutes les grosses crues, pas seulement la plus forte de chaque année.</p>
+<section id="block-ii-part-9-peaks-over-a-threshold" class="title-slide slide level1 part center" data-background-color="#0f2a43">
+<h1><span class="num">Block II · Part 9</span> Peaks over a threshold</h1>
+<p>Using all the large floods, not only the largest of each year.</p>
 </section>
-<section id="le-modèle-pot" class="slide level2">
-<h2>Le modèle POT</h2>
-<p>On garde les pics indépendants <span class="math inline">\(X\)</span> qui dépassent un seuil <span class="math inline">\(u\)</span>. Les excès <span class="math inline">\(X - u\)</span> suivent une <strong>loi de Pareto généralisée</strong> :</p>
+<section id="the-pot-model" class="slide level2">
+<h2>The POT model</h2>
+<p>We keep the independent peaks <span class="math inline">\(X\)</span> that exceed a threshold <span class="math inline">\(u\)</span>. The excesses <span class="math inline">\(X - u\)</span> follow a <strong>generalized Pareto distribution</strong>:</p>
 <p><span class="math display">\[H(y) = 1 - \left(1 + \frac{\xi\,y}{\sigma}\right)^{-1/\xi}, \qquad y = X - u &gt; 0\]</span></p>
-<p>Si <span class="math inline">\(\lambda\)</span> est le nombre moyen de pics par an, la crue de période de retour <span class="math inline">\(T\)</span> vaut</p>
+<p>If <span class="math inline">\(\lambda\)</span> is the mean number of peaks per year, the flood with return period <span class="math inline">\(T\)</span> is</p>
 <p><span class="math display">\[Q_T = u + \frac{\sigma}{\xi}\left[(\lambda T)^{\xi} - 1\right]\]</span></p>
 <div class="columns">
 <div class="column" style="width:50%;">
 <div class="key">
-<p>La forme <span class="math inline">\(\xi\)</span> de la GPD est <strong>la même</strong> que celle de la GEV. Toutes deux décrivent une seule queue.</p>
+<p>The shape <span class="math inline">\(\xi\)</span> of the GPD is <strong>the same</strong> as that of the GEV. Both describe a single tail.</p>
 </div>
 </div><div class="column" style="width:50%;">
 <div class="key warn">
-<p>Deux choix gouvernent tout : le <strong>seuil</strong> <span class="math inline">\(u\)</span> et la règle de <strong>déclustering</strong> qui garde des pics indépendants.</p>
+<p>Two choices govern everything: the <strong>threshold</strong> <span class="math inline">\(u\)</span> and the <strong>declustering</strong> rule that keeps independent peaks.</p>
 </div>
 </div>
 </div>
 </section>
-<section id="choisir-le-seuil" class="slide level2">
-<h2>Choisir le seuil</h2>
+<section id="choosing-the-threshold" class="slide level2">
+<h2>Choosing the threshold</h2>
 
-<img data-src="index_files/figure-revealjs/threshold-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">Au-dessus d’un bon seuil, l’excès moyen est <strong>linéaire</strong> en <span class="math inline">\(u\)</span> et la forme est <strong>stable</strong>. Les bandes restent larges. Nous retenons <span class="math inline">\(u =\)</span> 1000 m³/s (tirets) : 42 pics, et une forme <span class="math inline">\(\xi \approx\)</span> -0,4 <strong>négative</strong>, cohérente avec la GEV.</span></p>
+<img data-src="index_files/figure-revealjs/threshold-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">Above a good threshold, the mean excess is <strong>linear</strong> in <span class="math inline">\(u\)</span> and the shape is <strong>stable</strong>. The bands remain wide. We keep <span class="math inline">\(u =\)</span> 1000 m³/s (dashes): 42 peaks, and a <strong>negative</strong> shape <span class="math inline">\(\xi \approx\)</span> -0.4, consistent with the GEV.</span></p>
 </section>
-<section id="déclustering-des-pics-indépendants-seulement" class="slide level2">
-<h2>Déclustering : des pics indépendants seulement</h2>
+<section id="declustering-independent-peaks-only" class="slide level2">
+<h2>Declustering: independent peaks only</h2>
 
-<img data-src="index_files/figure-revealjs/peaks-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">Une crue dure plusieurs semaines : des dépassements rapprochés forment un seul événement. Nous gardons le <strong>maximum de chaque groupe</strong> et ouvrons un nouveau groupe après 15 jours sous <span class="math inline">\(u\)</span>. Résultat : <strong>42 pics</strong> en 40,0 ans, soit <span class="math inline">\(\lambda =\)</span> 1,05 par an, contre 40 valeurs pour les maxima annuels : le gain est <strong>mince</strong>, car il n’y a qu’une saison de crue par an.</span></p>
+<img data-src="index_files/figure-revealjs/peaks-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">A flood lasts several weeks: close exceedances form a single event. We keep the <strong>maximum of each group</strong> and open a new group after 15 days below <span class="math inline">\(u\)</span>. Result: <strong>42 peaks</strong> in 40.0 years, i.e.&nbsp;<span class="math inline">\(\lambda =\)</span> 1.05 per year, against 40 values for the annual maxima: the gain is <strong>slim</strong>, because there is only one flood season per year.</span></p>
 </section>
-<section id="pot-contre-maxima-annuels" class="slide level2">
-<h2>POT contre maxima annuels</h2>
+<section id="pot-versus-annual-maxima" class="slide level2">
+<h2>POT versus annual maxima</h2>
 
-<img data-src="index_files/figure-revealjs/potfit-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">GPD au-dessus de <span class="math inline">\(u =\)</span> 1000 : <span class="math inline">\(\hat\sigma =\)</span> 650, <span class="math inline">\(\hat\xi =\)</span> -0,40. Zone : intervalle bootstrap à 95 % du POT. Q100 = <strong>2370</strong> m³/s par POT (2019 à 2705), contre <strong>2387</strong> par maxima annuels GEV.</span></p>
+<img data-src="index_files/figure-revealjs/potfit-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">GPD above <span class="math inline">\(u =\)</span> 1000: <span class="math inline">\(\hat\sigma =\)</span> 650, <span class="math inline">\(\hat\xi =\)</span> -0.40. Band: 95% bootstrap interval of the POT. Q100 = <strong>2370</strong> m³/s by POT (2019 to 2705), against <strong>2387</strong> by GEV annual maxima.</span></p>
 </section></section>
 <section>
-<section id="bloc-ii-partie-10-tendance-et-non-stationnarité" class="title-slide slide level1 part center" data-background-color="#0f2a43">
-<h1><span class="num">Bloc II · Partie 10</span> Tendance et non-stationnarité</h1>
-<p>La période de retour suppose que le passé représente l’avenir.</p>
+<section id="block-ii-part-10-trend-and-non-stationarity" class="title-slide slide level1 part center" data-background-color="#0f2a43">
+<h1><span class="num">Block II · Part 10</span> Trend and non-stationarity</h1>
+<p>The return period assumes that the past represents the future.</p>
 </section>
-<section id="y-a-t-il-une-tendance" class="slide level2">
-<h2>Y a-t-il une tendance ?</h2>
+<section id="is-there-a-trend" class="slide level2">
+<h2>Is there a trend?</h2>
 
-<img data-src="index_files/figure-revealjs/trend-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small"><strong>Mann-Kendall</strong> : <span class="math inline">\(p =\)</span> 0,007. <strong>Pente de Sen</strong> (<span class="rust">rouge</span>) : -17 m³/s par an. Tirets : rupture de Pettitt (1976). Médiane avant : 1898 m³/s, après : 1229 m³/s. Ce n’est pas du bruit : c’est la <strong>sécheresse sahélienne</strong>, vue dans le débit du Bafing.</span></p>
+<img data-src="index_files/figure-revealjs/trend-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small"><strong>Mann-Kendall</strong>: <span class="math inline">\(p =\)</span> 0.007. <strong>Sen’s slope</strong> (<span class="rust">red</span>): -17 m³/s per year. Dashes: Pettitt break (1976). Median before: 1898 m³/s, after: 1229 m³/s. This is not noise: it is the <strong>Sahelian drought</strong>, seen in the Bafing discharge.</span></p>
 </section>
-<section id="une-gev-non-stationnaire" class="slide level2">
-<h2>Une GEV non stationnaire</h2>
-<p>Faisons varier la position dans le temps, <span class="math inline">\(\mu(t) = \mu_0 + \mu_1\, t\)</span>, et testons ce modèle contre le modèle stationnaire par un test du rapport de vraisemblance.</p>
+<section id="a-non-stationary-gev" class="slide level2">
+<h2>A non-stationary GEV</h2>
+<p>Let us make the location vary over time, <span class="math inline">\(\mu(t) = \mu_0 + \mu_1\, t\)</span>, and test this model against the stationary model with a likelihood ratio test.</p>
 
-<img data-src="index_files/figure-revealjs/nonstat-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">Test du rapport de vraisemblance : <span class="math inline">\(p =\)</span> 0,001. <span class="rust">Rouge</span> : le niveau centennal qui suit <span class="math inline">\(\mu(t)\)</span> ; tirets gris : l’estimation stationnaire. Le niveau centennal « effectif » passe de <strong>2522</strong> m³/s (1961) à <strong>1804</strong> m³/s (2000).</span></p>
+<img data-src="index_files/figure-revealjs/nonstat-1.png" class="quarto-figure quarto-figure-center r-stretch" style="width:100.0%"><p><span class="small">Likelihood ratio test: <span class="math inline">\(p =\)</span> 0.001. <span class="rust">Red</span>: the 100-year level following <span class="math inline">\(\mu(t)\)</span>; grey dashes: the stationary estimate. The “effective” 100-year level goes from <strong>2522</strong> m³/s (1961) to <strong>1804</strong> m³/s (2000).</span></p>
 <div class="key warn">
-<p>Dans un modèle non stationnaire, « la crue centennale » <strong>n’a pas de valeur unique</strong> : elle dépend de l’année. Rapportez le niveau de retour <em>effectif</em> pour l’horizon de projet, ou la probabilité de dépasser un débit fixé pendant la vie de l’ouvrage.</p>
+<p>In a non-stationary model, “the 100-year flood” <strong>has no single value</strong>: it depends on the year. Report the <em>effective</em> return level for the design horizon, or the probability of exceeding a fixed discharge during the life of the structure.</p>
 </div>
 </section></section>
 <section>
-<section id="bloc-ii-partie-11-conclusion" class="title-slide slide level1 part center" data-background-color="#0f2a43">
-<h1><span class="num">Bloc II · Partie 11</span> Conclusion</h1>
+<section id="block-ii-part-11-conclusion" class="title-slide slide level1 part center" data-background-color="#0f2a43">
+<h1><span class="num">Block II · Part 11</span> Conclusion</h1>
 
 </section>
-<section id="erreurs-fréquentes" class="slide level2">
-<h2>Erreurs fréquentes</h2>
+<section id="common-mistakes" class="slide level2">
+<h2>Common mistakes</h2>
 <div class="cards" style="--cols:3">
 <div class="card">
-<p><span class="ct">Lacunes silencieuses</span></p>
-<p>Garder une année avec des jours manquants en saison de crue peut sous-estimer son maximum et biaiser les estimations vers le bas.</p>
+<p><span class="ct">Silent gaps</span></p>
+<p>Keeping a year with missing days in the flood season can underestimate its maximum and bias the estimates downwards.</p>
 </div>
 <div class="card">
-<p><span class="ct">Un modèle, aucun contrôle</span></p>
-<p>Ajuster seulement une Gumbel parce qu’elle est simple. Comparez les familles et <strong>regardez la queue</strong>.</p>
+<p><span class="ct">One model, no check</span></p>
+<p>Fitting only a Gumbel because it is simple. Compare families and <strong>look at the tail</strong>.</p>
 </div>
 <div class="card">
-<p><span class="ct">Trop croire les p-valeurs</span></p>
-<p>Un ajustement « non rejeté » n’est pas prouvé. Avec une dizaine de valeurs, les tests ont très peu de puissance.</p>
+<p><span class="ct">Trusting p-values too much</span></p>
+<p>A “not rejected” fit is not proven. With about ten values, tests have very little power.</p>
 </div>
 <div class="card">
-<p><span class="ct">Le test KS naïf</span></p>
-<p>Utiliser la table standard de KS avec des paramètres estimés donne des p-valeurs trop grandes.</p>
+<p><span class="ct">The naive KS test</span></p>
+<p>Using the standard KS table with estimated parameters gives p-values that are too large.</p>
 </div>
 <div class="card">
-<p><span class="ct">Extrapoler trop loin</span></p>
-<p>Annoncer Q1000 à partir de 40 ans. Dites plutôt la part des données et la part du modèle dans la réponse.</p>
+<p><span class="ct">Extrapolating too far</span></p>
+<p>Announcing Q1000 from 40 years. Say instead how much of the answer comes from the data and how much from the model.</p>
 </div>
 <div class="card">
-<p><span class="ct">Un chiffre sans intervalle</span></p>
-<p>Un débit de projet est une plage. Cacher l’intervalle, c’est cacher le risque.</p>
+<p><span class="ct">A number without an interval</span></p>
+<p>A design discharge is a range. Hiding the interval means hiding the risk.</p>
 </div>
 </div>
 </section>
-<section id="la-démarche-complète-en-un-coup-dœil" class="slide level2">
-<h2>La démarche complète en un coup d’œil</h2>
+<section id="the-complete-approach-at-a-glance" class="slide level2">
+<h2>The complete approach at a glance</h2>
 <div class="steps">
 <div class="step on">
-<p><strong>1 · Échantillonner</strong> AMAX sur années complètes, POT avec règle de déclustering</p>
+<p><strong>1 · Sample</strong> AMAX on complete years, POT with a declustering rule</p>
 </div>
 <div class="step on">
-<p><strong>2 · Vérifier</strong> Tests d’indépendance, de tendance et de rupture</p>
+<p><strong>2 · Check</strong> Tests of independence, trend and break</p>
 </div>
 <div class="step on">
-<p><strong>3 · Ajuster</strong> GEV, Gumbel, GLO, P3 par L-moments et vraisemblance</p>
+<p><strong>3 · Fit</strong> GEV, Gumbel, GLO, P3 by L-moments and likelihood</p>
 </div>
 <div class="step on">
-<p><strong>4 · Évaluer</strong> P-P, Q-Q, niveaux de retour, test AD, AIC</p>
+<p><strong>4 · Evaluate</strong> P-P, Q-Q, return levels, AD test, AIC</p>
 </div>
 <div class="step on">
-<p><strong>5 · Prédire</strong> Niveaux de retour avec intervalles, AMAX contre POT</p>
+<p><strong>5 · Predict</strong> Return levels with intervals, AMAX versus POT</p>
 </div>
 </div>
 <div class="key">
-<p><strong>Comment la crue centennale a bougé en chemin</strong> (m³/s) : Gumbel 2891 · GEV par L-moments 2387 · GEV par vraisemblance 2374 · POT 2370 · GEV non stationnaire, dernière année 1804.</p>
+<p><strong>How the 100-year flood moved along the way</strong> (m³/s): Gumbel 2891 · GEV by L-moments 2387 · GEV by likelihood 2374 · POT 2370 · non-stationary GEV, last year 1804.</p>
 </div>
-<p>Cinq analyses défendables, cinq chiffres différents : l’écart vient moins de la longueur de la série que de la <strong>loi choisie</strong> et de la <strong>stationnarité</strong>. Le savoir-faire n’est pas de trouver <em>la</em> réponse, mais d’<strong>en justifier une et d’en donner l’incertitude</strong>.</p>
+<p>Five defensible analyses, five different numbers: the gap comes less from the length of the record than from the <strong>chosen distribution</strong> and from <strong>stationarity</strong>. The skill is not to find <em>the</em> answer, but to <strong>justify one and give its uncertainty</strong>.</p>
 </section>
-<section id="exercice" class="slide level2">
-<h2>Exercice</h2>
+<section id="exercise" class="slide level2">
+<h2>Exercise</h2>
 <div class="columns">
 <div class="column" style="width:55%;">
 <div class="small">
-<p>Prenez une chronique de débits de votre choix (une autre station de votre bassin, ou une autre période) et rédigez un court rapport reproductible avec Quarto.</p>
+<p>Take a discharge record of your choice (another station in your basin, or another period) and write a short reproducible report with Quarto.</p>
 <ol type="1">
-<li>Extraire les <strong>maxima annuels</strong> et les <strong>pics au-dessus d’un seuil</strong> ; documenter les lacunes écartées.</li>
-<li>Tester l’indépendance, la tendance et la rupture.</li>
-<li>Ajuster <strong>Gumbel et GEV</strong> par L-moments et par maximum de vraisemblance.</li>
-<li>Produire les <strong>quatre diagrammes de diagnostic</strong>, un test d’adéquation et l’AIC/BIC.</li>
-<li>Estimer <strong>Q10, Q50 et Q100 avec intervalles à 95 %</strong>, et comparer AMAX et POT.</li>
-<li>Recommander un débit de projet et <strong>défendre ce choix</strong> en un paragraphe.</li>
+<li>Extract the <strong>annual maxima</strong> and the <strong>peaks over a threshold</strong>; document the gaps you discarded.</li>
+<li>Test independence, trend and break.</li>
+<li>Fit <strong>Gumbel and GEV</strong> by L-moments and by maximum likelihood.</li>
+<li>Produce the <strong>four diagnostic plots</strong>, a goodness-of-fit test and the AIC/BIC.</li>
+<li>Estimate <strong>Q10, Q50 and Q100 with 95% intervals</strong>, and compare AMAX and POT.</li>
+<li>Recommend a design discharge and <strong>defend this choice</strong> in one paragraph.</li>
 </ol>
 </div>
 </div><div class="column" style="width:45%;">
 <div class="key good">
-<p><strong>La notation porte sur l’argumentation</strong>, pas sur le code : le choix du modèle découle-t-il des diagnostics ? L’incertitude est-elle donnée ? Les limites des données sont-elles dites ouvertement ?</p>
+<p><strong>Marking is based on the argumentation</strong>, not on the code: does the choice of model follow from the diagnostics? Is the uncertainty given? Are the limits of the data stated openly?</p>
 </div>
 <div class="key">
-<p>Un tutoriel R pas à pas (en anglais, sur une autre série) figure dans le <a href="../../courses/extreme-value/index.html" target="_blank">tutoriel pratique</a>.</p>
+<p>A step-by-step R tutorial (on another series) is available in the <a href="../../courses/extreme-value/index.html" target="_blank">practical tutorial</a>.</p>
 </div>
 </div>
 </div>
 </section>
-<section id="messages-à-retenir" class="slide level2">
-<h2>Messages à retenir</h2>
+<section id="key-messages" class="slide level2">
+<h2>Key messages</h2>
 <div class="cards" style="--cols:2">
 <div class="card">
-<p><span class="ct">1 · La période de retour est une probabilité</span></p>
-<p><span class="math inline">\(T\)</span> ans signifie <span class="math inline">\(1/T\)</span> par an, et 26 % de chances de survenir en 30 ans pour <span class="math inline">\(T = 100\)</span>.</p>
+<p><span class="ct">1 · The return period is a probability</span></p>
+<p><span class="math inline">\(T\)</span> years means <span class="math inline">\(1/T\)</span> per year, and a 26% chance of occurring within 30 years for <span class="math inline">\(T = 100\)</span>.</p>
 </div>
 <div class="card">
-<p><span class="ct">2 · La queue décide</span></p>
-<p>La forme <span class="math inline">\(\xi\)</span> commande les grosses crues, et c’est le paramètre le moins certain.</p>
+<p><span class="ct">2 · The tail decides</span></p>
+<p>The shape <span class="math inline">\(\xi\)</span> controls the large floods, and it is the least certain parameter.</p>
 </div>
 <div class="card">
-<p><span class="ct">3 · Méthode et modèle font partie du résultat</span></p>
-<p>Estimateur, loi et échantillonnage déplacent chacun Q100. Indiquez-les.</p>
+<p><span class="ct">3 · Method and model are part of the result</span></p>
+<p>Estimator, distribution and sampling each shift Q100. State them.</p>
 </div>
 <div class="card">
-<p><span class="ct">4 · Toujours donner l’intervalle</span></p>
-<p>Extrapoler au-delà de la chronique est surtout une hypothèse de modélisation. L’intervalle dit dans quelle mesure.</p>
+<p><span class="ct">4 · Always give the interval</span></p>
+<p>Extrapolating beyond the record is mostly a modelling assumption. The interval says to what extent.</p>
 </div>
 </div>
 </section>
-<section id="références" class="slide level2">
-<h2>Références</h2>
+<section id="references" class="slide level2">
+<h2>References</h2>
 <div class="refs">
 <ul>
-<li>Chow, V. T., Maidment, D. R. et Mays, L. W. (1988). <em>Applied Hydrology</em>. McGraw-Hill.</li>
+<li>Chow, V. T., Maidment, D. R. and Mays, L. W. (1988). <em>Applied Hydrology</em>. McGraw-Hill.</li>
 <li>Coles, S. (2001). <em>An Introduction to Statistical Modeling of Extreme Values</em>. Springer.</li>
 <li>Cunnane, C. (1978). Unbiased plotting positions: a review. <em>Journal of Hydrology</em>, 37, 205-222.</li>
 <li>England, J. F. et al.&nbsp;(2019). <em>Guidelines for determining flood flow frequency: Bulletin 17C</em>. U.S. Geological Survey, Techniques and Methods 4-B5.</li>
-<li>Gilleland, E. et Katz, R. W. (2016). extRemes 2.0: an extreme value analysis package in R. <em>Journal of Statistical Software</em>, 72(8), 1-39.</li>
+<li>Gilleland, E. and Katz, R. W. (2016). extRemes 2.0: an extreme value analysis package in R. <em>Journal of Statistical Software</em>, 72(8), 1-39.</li>
 <li>Hosking, J. R. M. (1990). L-moments: analysis and estimation of distributions using linear combinations of order statistics. <em>Journal of the Royal Statistical Society B</em>, 52(1), 105-124.</li>
-<li>Hosking, J. R. M. et Wallis, J. R. (1997). <em>Regional Frequency Analysis: An Approach Based on L-moments</em>. Cambridge University Press.</li>
-<li>Katz, R. W., Parlange, M. B. et Naveau, P. (2002). Statistics of extremes in hydrology. <em>Advances in Water Resources</em>, 25, 1287-1304.</li>
+<li>Hosking, J. R. M. and Wallis, J. R. (1997). <em>Regional Frequency Analysis: An Approach Based on L-moments</em>. Cambridge University Press.</li>
+<li>Katz, R. W., Parlange, M. B. and Naveau, P. (2002). Statistics of extremes in hydrology. <em>Advances in Water Resources</em>, 25, 1287-1304.</li>
 <li>Milly, P. C. D. et al.&nbsp;(2008). Stationarity is dead: whither water management? <em>Science</em>, 319, 573-574.</li>
-<li>Stedinger, J. R., Vogel, R. M. et Foufoula-Georgiou, E. (1993). Frequency analysis of extreme events. Dans <em>Handbook of Hydrology</em>, chapitre 18. McGraw-Hill.</li>
+<li>Stedinger, J. R., Vogel, R. M. and Foufoula-Georgiou, E. (1993). Frequency analysis of extreme events. In <em>Handbook of Hydrology</em>, chapter 18. McGraw-Hill.</li>
 </ul>
 </div>
 </section>
-<section id="merci" class="slide level2">
-<h2>Merci</h2>
+<section id="thank-you" class="slide level2">
+<h2>Thank you</h2>
 <div class="columns">
 <div class="column" style="width:55%;">
-<p>Questions et discussion.</p>
+<p>Questions and discussion.</p>
 <div class="key">
-<p><strong>Tutoriel pratique</strong> (code R, en anglais, sur une autre série) : <a href="../../courses/extreme-value/index.html" target="_blank">Introduction to extreme value analysis</a>, développé avec Y. Tramblay (IRD).</p>
+<p><strong>Practical tutorial</strong> (R code, on another series): <a href="../../courses/extreme-value/index.html" target="_blank">Introduction to extreme value analysis</a>, developed with Y. Tramblay (IRD).</p>
 </div>
 </div><div class="column" style="width:45%;">
 <p><strong>S. Bassirou Diop</strong><br>
-Hydrologue, assistant de recherche (IMT Alès, Espace-Dev)</p>
-<p><span class="small">Cours du Master OA2C (Océan, Atmosphère, Climat et Chimie de l’eau), UFR SAT, Université Gaston Berger, Saint-Louis, Sénégal.</span></p>
+Hydrologist, research assistant (IMT Alès, Espace-Dev)</p>
+<p><span class="small">Master OA2C course (Ocean, Atmosphere, Climate and Water Chemistry), UFR SAT, Gaston Berger University, Saint-Louis, Senegal.</span></p>
 </div>
 </div>
 
@@ -2200,12 +2190,12 @@ Hydrologue, assistant de recherche (IMT Alès, Espace-Dev)</p>
         // flash "checked"
         button.classList.add('code-copy-button-checked');
         var currentTitle = button.getAttribute("title");
-        button.setAttribute("title", "Copié");
+        button.setAttribute("title", "Copied!");
         let tooltip;
         if (window.bootstrap) {
           button.setAttribute("data-bs-toggle", "tooltip");
           button.setAttribute("data-bs-placement", "left");
-          button.setAttribute("data-bs-title", "Copié");
+          button.setAttribute("data-bs-title", "Copied!");
           tooltip = new bootstrap.Tooltip(button, 
             { trigger: "manual", 
               customClass: "code-copy-button-tooltip",

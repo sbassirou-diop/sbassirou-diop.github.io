@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.4.552">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Comprendre les données Landsat et construire des composites annuels sans nuages avec Google Earth Engine.">
+
+<title>Images Landsat avec Google Earth Engine | Cours de télédétection</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark.min.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+<!-- English and French versions are written by hand: ask browsers and translation tools (Google, Edge, DeepL…) not to translate the pages -->
+<meta name="google" content="notranslate">
+<script>document.documentElement.setAttribute("translate", "no"); document.documentElement.classList.add("notranslate");</script>
+
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<meta property="og:title" content="Images Landsat avec Google Earth Engine | Cours de télédétection">
+<meta property="og:description" content="Comprendre les données Landsat et construire des composites annuels sans nuages avec Google Earth Engine.">
+<meta property="og:site_name" content="S. Bassirou Diop">
+</head>
+
+<body class="nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-md " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">S. Bassirou Diop</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../courses.html"> 
+<span class="menu-text">Courses &amp; Guides</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+          <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content column-page" id="quarto-document-content">
+
+
+
+
+<div style="text-align:right; margin:0 0 .5rem;">
+<p><a href="../../courses/remote-sensing/02-landsat-gee.html" lang="en" hreflang="en">English</a></p>
+</div>
+<div class="course-top">
+<p><span class="kicker">Cours de télédétection · Chapitre 2 sur 5</span></p>
+<section id="images-landsat-avec-google-earth-engine" class="level1">
+<h1>Images Landsat avec Google Earth Engine</h1>
+<div class="lead-in">
+<p>Construire des composites annuels sans nuages à partir de Landsat 5, 7 et 8 pour 1985 à 2025, prêts pour l’analyse spectrale et la cartographie de l’occupation du sol.</p>
+</div>
+</section>
+</div>
+<section id="introduction" class="level2">
+<h2 data-anchor-id="introduction">Introduction</h2>
+<p>Ce chapitre met en place une chaîne de traitement complète pour télécharger des images <strong>Landsat</strong> (Collection 2, Level-2 <em>Surface Reflectance</em>, réflectance de surface) via <strong>Google Earth Engine</strong> (GEE) sur une zone d’étude de votre choix. Pour chaque année clé (1985, 1995, 2005, 2015 et 2025), nous produisons un <strong>composite médian annuel</strong> qui est :</p>
+<ul>
+<li>débarrassé des nuages et des ombres de nuages,</li>
+<li>converti des entiers stockés en réflectance de surface,</li>
+<li>découpé à la zone d’étude,</li>
+<li>exporté en GeoTIFF dans une projection adaptée à la mesure des surfaces.</li>
+</ul>
+<p>Les étapes sont les suivantes :</p>
+<ol type="1">
+<li>Comprendre ce que contient une image Landsat.</li>
+<li>Masquer les nuages avec la bande <code>QA_PIXEL</code>, ce qui revient à travailler avec des <strong>bits</strong>.</li>
+<li>Convertir les valeurs brutes en réflectance.</li>
+<li>Harmoniser les bandes de Landsat 5, 7 et 8.</li>
+<li>Télécharger automatiquement les composites.</li>
+<li>Vérifier les résultats.</li>
+</ol>
+<div class="callout callout-style-default callout-note callout-titled" title="Vous n'avez pas besoin d'un compte Earth Engine pour continuer">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Vous n’avez pas besoin d’un compte Earth Engine pour continuer
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Les blocs de code de ce chapitre qui communiquent avec Earth Engine sont affichés mais pas exécutés ici, car ils nécessitent votre propre compte. Les cinq composites qu’ils produisent se trouvent dans le <a href="../../courses/remote-sensing/index.fr.html#data">jeu de données</a> du cours : vous pouvez donc poursuivre avec les chapitres suivants dans les deux cas.</p>
+</div>
+</div>
+</section>
+<section id="que-contient-une-image-landsat" class="level2">
+<h2 data-anchor-id="que-contient-une-image-landsat">Que contient une image Landsat ?</h2>
+<section id="le-programme-landsat" class="level3">
+<h3 data-anchor-id="le-programme-landsat">Le programme Landsat</h3>
+<p>Landsat est la plus longue série continue d’observation de la Terre depuis l’espace. Nous utilisons trois missions :</p>
+<table class="table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Mission</th>
+<th>Capteur</th>
+<th>Période</th>
+<th>Résolution spatiale</th>
+<th>Profondeur de bits</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Landsat 5</td>
+<td>TM (Thematic Mapper)</td>
+<td>1984–2013</td>
+<td>30 m</td>
+<td>8 bits</td>
+</tr>
+<tr class="even">
+<td>Landsat 7</td>
+<td>ETM+ (Enhanced Thematic Mapper Plus)</td>
+<td>1999–2022</td>
+<td>30 m</td>
+<td>8 bits</td>
+</tr>
+<tr class="odd">
+<td>Landsat 8</td>
+<td>OLI / TIRS</td>
+<td>2013–aujourd’hui</td>
+<td>30 m</td>
+<td>12 bits</td>
+</tr>
+</tbody>
+</table>
+<p>Landsat 9, lancé en 2021, embarque les mêmes capteurs que Landsat 8 et n’est pas utilisé ici.</p>
+<div class="callout callout-style-default callout-warning callout-titled" title="Landsat 7 et le correcteur de ligne de balayage">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Landsat 7 et le correcteur de ligne de balayage
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Depuis mai 2003, le correcteur de ligne de balayage (SLC) de Landsat 7 est en panne. Toutes les scènes ultérieures présentent des bandes de données manquantes qui couvrent environ un cinquième de leur surface. Un composite médian sur une année entière comble la plupart des lacunes, mais pour 2005 Landsat 5 est le meilleur choix. Le fichier de 2005 des données du cours provient de Landsat 7, ce que vous verrez sous forme de légères rayures sur la figure ci-dessous.</p>
+</div>
+</div>
+</section>
+<section id="quatre-types-de-résolution" class="level3">
+<h3 data-anchor-id="quatre-types-de-résolution">Quatre types de résolution</h3>
+<p>Le mot « résolution » désigne quatre choses différentes en télédétection :</p>
+<table class="table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Résolution</th>
+<th>Question à laquelle elle répond</th>
+<th>Landsat</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Spatiale</strong></td>
+<td>Quelle est la taille d’un pixel au sol ?</td>
+<td>30 m</td>
+</tr>
+<tr class="even">
+<td><strong>Spectrale</strong></td>
+<td>Combien de bandes de longueurs d’onde, et quelle est leur finesse ?</td>
+<td>7 à 11 bandes</td>
+</tr>
+<tr class="odd">
+<td><strong>Temporelle</strong></td>
+<td>À quelle fréquence le même endroit est-il imagé ?</td>
+<td>16 jours par satellite (8 jours avec Landsat 8 et 9 ensemble)</td>
+</tr>
+<tr class="even">
+<td><strong>Radiométrique</strong></td>
+<td>Combien de niveaux de luminosité peut-on enregistrer ?</td>
+<td>256 (8 bits) ou 4096 (12 bits)</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="les-bandes-des-collections-level-2" class="level3">
+<h3 data-anchor-id="les-bandes-des-collections-level-2">Les bandes des collections Level-2</h3>
+<p>Chaque bande enregistre l’énergie réfléchie dans un intervalle de longueurs d’onde. Les numéros de bande <strong>ne sont pas</strong> les mêmes d’un satellite à l’autre :</p>
+<table class="table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Rôle</th>
+<th>Longueur d’onde (µm)</th>
+<th>Landsat 5 et 7</th>
+<th>Landsat 8</th>
+<th>Usage principal</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Côtier / aérosols</td>
+<td>0,43–0,45</td>
+<td>aucune</td>
+<td><code>SR_B1</code></td>
+<td>Eaux côtières, aérosols</td>
+</tr>
+<tr class="even">
+<td>Bleu</td>
+<td>0,45–0,52</td>
+<td><code>SR_B1</code></td>
+<td><code>SR_B2</code></td>
+<td>Eau, atmosphère</td>
+</tr>
+<tr class="odd">
+<td>Vert</td>
+<td>0,52–0,60</td>
+<td><code>SR_B2</code></td>
+<td><code>SR_B3</code></td>
+<td>Végétation saine, turbidité</td>
+</tr>
+<tr class="even">
+<td>Rouge</td>
+<td>0,63–0,69</td>
+<td><code>SR_B3</code></td>
+<td><code>SR_B4</code></td>
+<td>Absorption de la chlorophylle, sol nu</td>
+</tr>
+<tr class="odd">
+<td>Proche infrarouge (PIR)</td>
+<td>0,76–0,90</td>
+<td><code>SR_B4</code></td>
+<td><code>SR_B5</code></td>
+<td>Biomasse végétale, limite terre/eau</td>
+</tr>
+<tr class="even">
+<td>Infrarouge à ondes courtes 1 (SWIR1)</td>
+<td>1,55–1,75</td>
+<td><code>SR_B5</code></td>
+<td><code>SR_B6</code></td>
+<td>Humidité du sol et de la végétation</td>
+</tr>
+<tr class="odd">
+<td>Infrarouge à ondes courtes 2 (SWIR2)</td>
+<td>2,08–2,35</td>
+<td><code>SR_B7</code></td>
+<td><code>SR_B7</code></td>
+<td>Minéraux, zones brûlées</td>
+</tr>
+<tr class="even">
+<td>Thermique</td>
+<td>10,4–12,5</td>
+<td><code>ST_B6</code></td>
+<td><code>ST_B10</code></td>
+<td>Température de surface</td>
+</tr>
+</tbody>
+</table>
+<p>Les longueurs d’onde sont approximatives et diffèrent de quelques centièmes de micromètre selon les capteurs. Les collections Level-2 n’incluent ni la bande panchromatique (15 m) ni les bandes cirrus, et la bande thermique est rééchantillonnée à 30 m.</p>
+<p>Les composites colorés typiques combinent trois bandes :</p>
+<table class="table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Composite</th>
+<th>Bandes (affichage R-V-B)</th>
+<th>Ce que l’on voit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Vraies couleurs</strong> (RVB)</td>
+<td>Rouge, Vert, Bleu</td>
+<td>Aspect naturel</td>
+</tr>
+<tr class="even">
+<td><strong>Fausses couleurs</strong> (PIR-R-V)</td>
+<td>PIR, Rouge, Vert</td>
+<td>Végétation en rouge vif, eau sombre</td>
+</tr>
+<tr class="odd">
+<td><strong>SWIR</strong></td>
+<td>SWIR2, PIR, Rouge</td>
+<td>Zones brûlées en rouge et orange, végétation verte</td>
+</tr>
+<tr class="even">
+<td><strong>Géologie</strong></td>
+<td>SWIR2, SWIR1, Rouge</td>
+<td>Contrastes de roches et d’argiles</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="configurer-earth-engine" class="level2">
+<h2 data-anchor-id="configurer-earth-engine">Configurer Earth Engine</h2>
+<ol type="1">
+<li>Créez un compte gratuit à usage non commercial sur <a href="https://earthengine.google.com/">earthengine.google.com</a>.</li>
+<li>Créez un <strong>projet Google Cloud</strong> et enregistrez-le pour Earth Engine. Notez son identifiant.</li>
+<li>Dans Python, authentifiez-vous une fois (une fenêtre de navigateur s’ouvre), puis initialisez avec votre projet :</li>
+</ol>
+<div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> ee</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> geemap</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> geopandas <span class="im">as</span> gpd</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>ee.Authenticate()                              <span class="co"># nécessaire seulement la première fois</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>ee.Initialize(project<span class="op">=</span><span class="st">"votre-id-de-projet-cloud"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="callout callout-style-default callout-warning callout-titled" title="Gardez l'identifiant de votre projet privé">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Gardez l’identifiant de votre projet privé
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Ne publiez pas l’identifiant de votre projet cloud dans des carnets ou des rapports. Lisez-le plutôt depuis une variable d’environnement ou un fichier de configuration séparé.</p>
+</div>
+</div>
+</section>
+<section id="comment-fonctionne-earth-engine" class="level2">
+<h2 data-anchor-id="comment-fonctionne-earth-engine">Comment fonctionne Earth Engine</h2>
+<p>Avant de lire le code, voici les quelques idées à l’origine de Google Earth Engine (GEE). Elles expliquent pourquoi le code a cette forme.</p>
+<section id="le-calcul-se-fait-sur-les-serveurs-de-google" class="level3">
+<h3 data-anchor-id="le-calcul-se-fait-sur-les-serveurs-de-google">Le calcul se fait sur les serveurs de Google</h3>
+<p>GEE est un catalogue de données satellite <strong>et</strong> les ordinateurs pour les traiter. Votre script Python ne télécharge pas de scènes Landsat : il envoie des <em>instructions</em>, et les serveurs de Google les exécutent. Des objets comme <code>ee.Image</code> ou <code>ee.ImageCollection</code> ne sont que des <strong>descriptions</strong> de ce que vous voulez, et rien n’est calculé tant que vous ne demandez pas un résultat, par exemple en exportant une image. C’est pourquoi nous pouvons décrire le traitement de quarante ans d’images en quelques lignes.</p>
+<p>Une conséquence : dans GEE, vous ne pouvez pas utiliser <code>if</code>, <code>for</code> ou NumPy sur ces objets. Vous utilisez les méthodes propres à GEE (<code>.filterDate()</code>, <code>.map()</code>, <code>.median()</code>…), qui s’exécutent sur le serveur.</p>
+</section>
+<section id="les-principaux-objets" class="level3">
+<h3 data-anchor-id="les-principaux-objets">Les principaux objets</h3>
+<table class="table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Objet</th>
+<th>Ce que c’est</th>
+<th>Exemple</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ee.Image</code></td>
+<td>Une image, avec une ou plusieurs bandes nommées</td>
+<td>Une scène Landsat</td>
+</tr>
+<tr class="even">
+<td><code>ee.ImageCollection</code></td>
+<td>Une pile d’images</td>
+<td>Toutes les scènes Landsat 8</td>
+</tr>
+<tr class="odd">
+<td><code>ee.Geometry</code></td>
+<td>Une forme sur la Terre</td>
+<td>Notre zone d’étude</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="lire-un-nom-de-collection" class="level3">
+<h3 data-anchor-id="lire-un-nom-de-collection">Lire un nom de collection</h3>
+<p>Chaque jeu de données du catalogue a un identifiant. Prenons <code>"LANDSAT/LT05/C02/T1_L2"</code> :</p>
+<table class="table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Partie</th>
+<th>Signification</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>LANDSAT</code></td>
+<td>Le programme</td>
+</tr>
+<tr class="even">
+<td><code>LT05</code></td>
+<td>Le capteur : <strong>L</strong>andsat, <strong>T</strong>M (Thematic Mapper), satellite numéro <strong>05</strong>. <code>LE07</code> est l’ETM+ de Landsat 7 et <code>LC08</code> les instruments OLI/TIRS de Landsat 8</td>
+</tr>
+<tr class="odd">
+<td><code>C02</code></td>
+<td><strong>Collection 2</strong>, le traitement actuel de toute l’archive</td>
+</tr>
+<tr class="even">
+<td><code>T1</code></td>
+<td><strong>Tier 1</strong> : les images de la plus haute qualité, bien localisées et adaptées à l’analyse de séries temporelles. Les images Tier 2 ont une moindre précision géométrique</td>
+</tr>
+<tr class="odd">
+<td><code>L2</code></td>
+<td><strong>Level 2</strong> : réflectance de surface et température de surface, avec la correction atmosphérique déjà appliquée</td>
+</tr>
+</tbody>
+</table>
+<p>Vous pouvez parcourir le catalogue, avec la description de chaque bande, dans le <a href="https://developers.google.com/earth-engine/datasets">catalogue de données d’Earth Engine</a>.</p>
+</section>
+<section id="le-schéma-que-nous-suivons" class="level3">
+<h3 data-anchor-id="le-schéma-que-nous-suivons">Le schéma que nous suivons</h3>
+<p>Presque tous les scripts GEE sont une chaîne d’étapes appliquées à une collection :</p>
+<pre class="text"><code>ImageCollection  -&gt;  filterBounds   (only images that cover the study area)
+                 -&gt;  filterDate     (only one year)
+                 -&gt;  map(...)       (apply a function to every image: mask, convert)
+                 -&gt;  select(...)    (keep and rename bands)
+                 -&gt;  median()       (collapse the collection into ONE image)
+                 -&gt;  clip(roi)      (cut it to the study area)
+                 -&gt;  export</code></pre>
+<p><code>.map(fonction)</code> applique une fonction à <strong>chaque image de la collection</strong>. <code>.median()</code> réduit ensuite toute la pile d’images à une seule image, pixel par pixel.</p>
+</section>
+</section>
+<section id="lapi-python-dearth-engine-et-geemap" class="level2">
+<h2 data-anchor-id="lapi-python-dearth-engine-et-geemap">L’API Python d’Earth Engine et geemap</h2>
+<p>Earth Engine a d’abord été conçu pour être utilisé depuis une page web, l’<em>éditeur de code</em>, avec le langage JavaScript. Le même service peut être piloté depuis Python grâce à deux paquets que nous avons installés au chapitre 1. Ce sont des outils différents, et il est utile de savoir ce que fait chacun.</p>
+<section id="earthengine-api-le-lien-officiel-avec-les-serveurs" class="level3">
+<h3 data-anchor-id="earthengine-api-le-lien-officiel-avec-les-serveurs"><code>earthengine-api</code> : le lien officiel avec les serveurs</h3>
+<p>Le paquet s’installe sous le nom <code>earthengine-api</code> et s’importe sous le nom <strong><code>ee</code></strong>. Il est publié par Google et c’est la <strong>seule</strong> chose qui communique avec Earth Engine. Il fournit :</p>
+<ul>
+<li>les objets de la section précédente (<code>ee.Image</code>, <code>ee.ImageCollection</code>, <code>ee.Geometry</code>…) et toutes leurs méthodes ;</li>
+<li>l’authentification et la connexion à votre compte : <code>ee.Authenticate()</code> et <code>ee.Initialize()</code>.</li>
+</ul>
+<p>Il suffit pour faire tout le traitement, mais reste austère : il n’a pas de carte, et déplacer un fichier de votre ordinateur vers Earth Engine, ou l’inverse, demande un peu de travail.</p>
+</section>
+<section id="geemap-une-couche-conviviale-par-dessus" class="level3">
+<h3 data-anchor-id="geemap-une-couche-conviviale-par-dessus"><code>geemap</code> : une couche conviviale par-dessus</h3>
+<p><strong>geemap</strong> est un paquet distinct, libre, écrit par Qiusheng Wu et non par Google. Il est construit <strong>au-dessus de</strong> <code>ee</code> : il a besoin de <code>earthengine-api</code> pour fonctionner et l’appelle en coulisses. Il ajoute ce qui manque au paquet officiel :</p>
+<table class="table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Besoin</th>
+<th>Outil</th>
+<th>Exemple dans ce chapitre</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Se connecter à Earth Engine</td>
+<td><code>ee</code></td>
+<td><code>ee.Initialize(project=...)</code></td>
+</tr>
+<tr class="even">
+<td>Décrire le traitement</td>
+<td><code>ee</code></td>
+<td><code>ee.ImageCollection(...).filterDate(...).median()</code></td>
+</tr>
+<tr class="odd">
+<td>Afficher des données sur une carte interactive</td>
+<td><code>geemap</code></td>
+<td><code>geemap.Map()</code></td>
+</tr>
+<tr class="even">
+<td>Convertir un GeoPackage ou un GeoDataFrame en géométrie Earth Engine</td>
+<td><code>geemap</code></td>
+<td><code>geemap.gdf_to_ee(roi_gdf)</code></td>
+</tr>
+<tr class="odd">
+<td>Télécharger une image en GeoTIFF</td>
+<td><code>geemap</code></td>
+<td><code>geemap.ee_export_image(...)</code></td>
+</tr>
+</tbody>
+</table>
+<pre class="text"><code>Your Python script
+   |-- geemap : maps, file conversions, easy export
+   |      |
+   |      v  (calls)
+   |-- ee (earthengine-api) -------&gt; Google Earth Engine servers</code></pre>
+<p>En bref : <strong><code>ee</code> fait le travail, <code>geemap</code> le rend plus confortable.</strong> En pratique, nous importons toujours les deux, et nous utilisons <code>ee</code> pour le traitement et <code>geemap</code> pour les cartes et les fichiers. On pourrait se passer de <code>geemap</code>, mais le code serait plus long.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Où l'API Python diffère des exemples JavaScript">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Où l’API Python diffère des exemples JavaScript
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>De nombreux exemples trouvés en ligne sont écrits pour l’éditeur de code JavaScript. Les méthodes portent les mêmes noms en Python, mais la syntaxe change un peu : Python écrit <code>True</code> et <code>None</code>, utilise des arguments en <code>snake_case</code> dans certaines fonctions utilitaires, et exige le préfixe <code>ee.</code> et des clés entre guillemets dans les dictionnaires. Soyez prudent en copiant du code d’un langage à l’autre.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="charger-la-zone-détude" class="level2">
+<h2 data-anchor-id="charger-la-zone-détude">Charger la zone d’étude</h2>
+<p>La zone d’étude est un polygone stocké dans un GeoPackage. Earth Engine travaille en longitude et latitude ; nous le convertissons donc en <code>EPSG:4326</code> avant de l’envoyer à Earth Engine.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>study_area <span class="op">=</span> <span class="st">"data/study_area/study_area.gpkg"</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>out_dir <span class="op">=</span> <span class="st">"data/images_landsat"</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>roi_gdf <span class="op">=</span> gpd.read_file(study_area).to_crs(<span class="dv">4326</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>roi <span class="op">=</span> geemap.gdf_to_ee(roi_gdf).geometry()</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>m <span class="op">=</span> geemap.Map()</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>m.add_gdf(roi_gdf, layer_name<span class="op">=</span><span class="st">"Zone d'étude"</span>)</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>m.center_object(roi, zoom<span class="op">=</span><span class="dv">12</span>)</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>m</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="masquer-les-nuages" class="level2">
+<h2 data-anchor-id="masquer-les-nuages">Masquer les nuages</h2>
+<p>Les nuages et leurs ombres ne reflètent rien d’utile sur le sol. S’ils restaient, ils fausseraient les indices spectraux, la classification et toute analyse dans le temps.</p>
+<p>Landsat Collection 2 fournit une bande de qualité, <strong><code>QA_PIXEL</code></strong>, qui stocke plusieurs réponses oui/non sur chaque pixel dans un seul entier de 16 bits. Pour l’utiliser, nous devons comprendre les <strong>bits</strong>.</p>
+<section id="les-bits-pas-à-pas" class="level3">
+<h3 data-anchor-id="les-bits-pas-à-pas">Les bits, pas à pas</h3>
+<section id="une-rangée-dinterrupteurs" class="level4">
+<h4 data-anchor-id="une-rangée-dinterrupteurs">Une rangée d’interrupteurs</h4>
+<p>Un <strong>bit</strong> est la plus petite unité d’information : il vaut soit <strong>0</strong> (éteint) soit <strong>1</strong> (allumé), comme un interrupteur. Un ordinateur stocke un nombre sous la forme d’une rangée d’interrupteurs, et chaque interrupteur a un poids.</p>
+<p>Vous utilisez déjà cette idée tous les jours, avec dix chiffres. Dans 425, chaque position vaut dix fois la précédente :</p>
+<p><span class="math display">\[425 = 4 \times 100 + 2 \times 10 + 5 \times 1\]</span></p>
+<p>Le <strong>binaire</strong> fonctionne de la même façon, mais avec seulement deux chiffres, et chaque position vaut <strong>deux fois</strong> la précédente : 1, 2, 4, 8, 16, 32, 64, 128… Un chiffre 1 signifie « compter ce poids », un chiffre 0 « l’ignorer ». Les positions sont numérotées <strong>à partir de la droite, en commençant à 0</strong>.</p>
+<table class="table">
+<thead>
+<tr class="header">
+<th>Position</th>
+<th>7</th>
+<th>6</th>
+<th>5</th>
+<th>4</th>
+<th>3</th>
+<th>2</th>
+<th>1</th>
+<th>0</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Poids</td>
+<td>128</td>
+<td>64</td>
+<td>32</td>
+<td>16</td>
+<td>8</td>
+<td>4</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>Bit de <strong>42</strong></td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="lire-un-nombre-binaire" class="level4">
+<h4 data-anchor-id="lire-un-nombre-binaire">Lire un nombre binaire</h4>
+<p>Additionnez les poids des positions allumées. Pour <code>00101010</code>, les interrupteurs allumés sont les positions 5, 3 et 1, dont les poids sont 32, 8 et 2 :</p>
+<p><span class="math display">\[32 + 8 + 2 = 42\]</span></p>
+</section>
+<section id="écrire-un-nombre-en-binaire" class="level4">
+<h4 data-anchor-id="écrire-un-nombre-en-binaire">Écrire un nombre en binaire</h4>
+<p>Parcourez les poids du plus grand au plus petit. Si un poids tient dans ce qui reste, allumez-le et soustrayez-le. Voici 13 :</p>
+<table class="table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Poids</th>
+<th>128</th>
+<th>64</th>
+<th>32</th>
+<th>16</th>
+<th>8</th>
+<th>4</th>
+<th>2</th>
+<th>1</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Tient dans le reste ?</td>
+<td>non</td>
+<td>non</td>
+<td>non</td>
+<td>non</td>
+<td>oui (13 − 8 = 5)</td>
+<td>oui (5 − 4 = 1)</td>
+<td>non</td>
+<td>oui (1 − 1 = 0)</td>
+</tr>
+<tr class="even">
+<td>Bit</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Donc 13 s’écrit <code>00001101</code>. Les zéros à gauche ne changent rien, tout comme 0013 vaut toujours 13 : ils servent seulement à fixer la largeur à 8 positions pour que les nombres s’alignent. Sans eux, 13 s’écrit simplement <code>1101</code>.</p>
+<p>Python fait la conversion pour vous dans les deux sens :</p>
+<div id="4da5d8e1" class="cell" data-execution_count="1">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">format</span>(<span class="dv">13</span>, <span class="st">"08b"</span>))        <span class="co"># nombre -&gt; texte binaire, sur 8 positions</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">int</span>(<span class="st">"00001101"</span>, <span class="dv">2</span>))       <span class="co"># texte binaire -&gt; nombre</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>00001101
+13</code></pre>
+</div>
+</div>
+<p>Le bloc suivant parcourt une par une les 8 positions de 42, pour que vous voyiez quels interrupteurs sont allumés :</p>
+<div id="31dd8d34" class="cell" data-execution_count="2">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="dv">42</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> position <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">7</span>, <span class="op">-</span><span class="dv">1</span>, <span class="op">-</span><span class="dv">1</span>):</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    weight <span class="op">=</span> <span class="dv">2</span> <span class="op">**</span> position</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    bit <span class="op">=</span> n <span class="op">&gt;&gt;</span> position <span class="op">&amp;</span> <span class="dv">1</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"position </span><span class="sc">{</span>position<span class="sc">}</span><span class="ss">  poids </span><span class="sc">{</span>weight<span class="sc">:&gt;3}</span><span class="ss">  bit </span><span class="sc">{</span>bit<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Somme des poids allumés :"</span>, <span class="dv">2</span><span class="op">**</span><span class="dv">5</span> <span class="op">+</span> <span class="dv">2</span><span class="op">**</span><span class="dv">3</span> <span class="op">+</span> <span class="dv">2</span><span class="op">**</span><span class="dv">1</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>position 7  poids 128  bit 0
+position 6  poids  64  bit 0
+position 5  poids  32  bit 1
+position 4  poids  16  bit 0
+position 3  poids   8  bit 1
+position 2  poids   4  bit 0
+position 1  poids   2  bit 1
+position 0  poids   1  bit 0
+Somme des poids allumés : 42</code></pre>
+</div>
+</div>
+</section>
+<section id="pourquoi-les-satellites-utilisent-ils-des-bits" class="level4">
+<h4 data-anchor-id="pourquoi-les-satellites-utilisent-ils-des-bits">Pourquoi les satellites utilisent-ils des bits ?</h4>
+<p>Landsat doit répondre à de nombreuses questions oui/non sur chaque pixel : est-ce un nuage ? une ombre ? de la neige ? de l’eau ? Au lieu de stocker un nombre pour chaque question, il <strong>regroupe toutes les réponses dans un seul entier</strong> : une question par bit. <code>QA_PIXEL</code> est stocké sur <strong>16 bits</strong>, un seul nombre peut donc contenir jusqu’à 16 réponses. Nous n’avons besoin que des huit premières positions dans ce cours.</p>
+</section>
+<section id="tester-un-bit" class="level4">
+<h4 data-anchor-id="tester-un-bit">Tester un bit</h4>
+<p>Pour savoir si un interrupteur est allumé, il nous faut deux outils.</p>
+<p>Le <strong>décalage (<code>&gt;&gt;</code>)</strong> déplace tous les bits vers la droite. Après <code>n &gt;&gt; 3</code>, le bit qui était en position 3 se trouve en position 0, la dernière place. Pour 42 :</p>
+<div id="b5ec4514" class="cell" data-execution_count="3">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">format</span>(<span class="dv">42</span>, <span class="st">"08b"</span>), <span class="st">" &lt;- 42"</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">format</span>(<span class="dv">42</span> <span class="op">&gt;&gt;</span> <span class="dv">3</span>, <span class="st">"08b"</span>), <span class="st">" &lt;- 42 &gt;&gt; 3  (tout est décalé de 3 places vers la droite)"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>00101010  &lt;- 42
+00000101  &lt;- 42 &gt;&gt; 3  (tout est décalé de 3 places vers la droite)</code></pre>
+</div>
+</div>
+<p>Le <strong>ET (<code>&amp;</code>)</strong> compare deux nombres bit à bit et ne garde un 1 que là où les deux ont un 1. Écrit <code>&amp; 1</code>, il garde <strong>seulement le dernier bit</strong> et efface tous les autres. Ensemble, <code>n &gt;&gt; position &amp; 1</code> répond à « l’interrupteur à cette position est-il allumé ? », avec 1 pour oui et 0 pour non. C’est exactement ce que faisait la boucle ci-dessus.</p>
+<p>Il existe une seconde méthode, qui teste plusieurs interrupteurs d’un coup. Le <strong>décalage à gauche (<code>&lt;&lt;</code>)</strong> construit un nombre dont un seul interrupteur est allumé, qui joue le rôle de lampe de poche sur cette position. Ensuite, <code>&amp;</code> indique si cet interrupteur est allumé dans notre nombre :</p>
+<div id="0b3b7186" class="cell" data-execution_count="4">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> position <span class="kw">in</span> (<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">4</span>):</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"1 &lt;&lt; </span><span class="sc">{</span>position<span class="sc">}</span><span class="ss"> = </span><span class="sc">{</span><span class="dv">1</span> <span class="op">&lt;&lt;</span> position<span class="sc">:&gt;2}</span><span class="ss">  -&gt;  </span><span class="sc">{</span><span class="bu">format</span>(<span class="dv">1</span> <span class="op">&lt;&lt;</span> position, <span class="st">'08b'</span>)<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>pixel_value <span class="op">=</span> <span class="dv">24</span>                      <span class="co"># 00011000 : les interrupteurs 3 et 4 sont allumés</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">format</span>(pixel_value, <span class="st">"08b"</span>))</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"bit 3 allumé ?"</span>, (pixel_value <span class="op">&amp;</span> (<span class="dv">1</span> <span class="op">&lt;&lt;</span> <span class="dv">3</span>)) <span class="op">!=</span> <span class="dv">0</span>)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"bit 2 allumé ?"</span>, (pixel_value <span class="op">&amp;</span> (<span class="dv">1</span> <span class="op">&lt;&lt;</span> <span class="dv">2</span>)) <span class="op">!=</span> <span class="dv">0</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>1 &lt;&lt; 1 =  2  -&gt;  00000010
+1 &lt;&lt; 3 =  8  -&gt;  00001000
+1 &lt;&lt; 4 = 16  -&gt;  00010000
+00011000
+bit 3 allumé ? True
+bit 2 allumé ? False</code></pre>
+</div>
+</div>
+<p>Un pixel dont le <code>QA_PIXEL</code> vaut 24 est donc à la fois un nuage (bit 3) et une ombre de nuage (bit 4).</p>
+</section>
+</section>
+<section id="les-bits-de-qa_pixel" class="level3">
+<h3 data-anchor-id="les-bits-de-qa_pixel">Les bits de QA_PIXEL</h3>
+<table class="table">
+<thead>
+<tr class="header">
+<th>Bit</th>
+<th>Signification</th>
+<th>Bit</th>
+<th>Signification</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>Remplissage (pas de données)</td>
+<td>5</td>
+<td>Neige</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>Nuage dilaté</td>
+<td>6</td>
+<td>Dégagé</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>Cirrus (Landsat 8 et 9)</td>
+<td>7</td>
+<td>Eau</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td><strong>Nuage</strong></td>
+<td>8–15</td>
+<td>Niveaux de confiance</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td><strong>Ombre de nuage</strong></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Nous écartons un pixel s’il s’agit d’un nuage (3), d’une ombre de nuage (4), s’il est voisin d’un nuage (1) ou s’il s’agit d’un cirrus (2). Le décodage ci-dessous s’exécute en Python pur sur quelques valeurs inventées :</p>
+<div id="b10577b4" class="cell" data-execution_count="5">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>BITS <span class="op">=</span> {<span class="dv">1</span>: <span class="st">"nuage dilaté"</span>, <span class="dv">2</span>: <span class="st">"cirrus"</span>, <span class="dv">3</span>: <span class="st">"nuage"</span>, <span class="dv">4</span>: <span class="st">"ombre de nuage"</span>, <span class="dv">5</span>: <span class="st">"neige"</span>, <span class="dv">6</span>: <span class="st">"dégagé"</span>, <span class="dv">7</span>: <span class="st">"eau"</span>}</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> decode(value):</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [name <span class="cf">for</span> bit, name <span class="kw">in</span> BITS.items() <span class="cf">if</span> value <span class="op">&gt;&gt;</span> bit <span class="op">&amp;</span> <span class="dv">1</span>]</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> pixel(<span class="op">*</span>bits):</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">sum</span>(<span class="dv">1</span> <span class="op">&lt;&lt;</span> b <span class="cf">for</span> b <span class="kw">in</span> bits)</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>MASK <span class="op">=</span> pixel(<span class="dv">1</span>, <span class="dv">2</span>, <span class="dv">3</span>, <span class="dv">4</span>)          <span class="co"># bits à rejeter</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Valeur du masque :"</span>, MASK, <span class="st">"="</span>, <span class="bu">format</span>(MASK, <span class="st">"05b"</span>))</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> label, value <span class="kw">in</span> {<span class="st">"sol dégagé"</span>: pixel(<span class="dv">6</span>), <span class="st">"nuage"</span>: pixel(<span class="dv">3</span>), <span class="st">"ombre"</span>: pixel(<span class="dv">4</span>),</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"bord de nuage"</span>: pixel(<span class="dv">1</span>, <span class="dv">3</span>), <span class="st">"eau"</span>: pixel(<span class="dv">6</span>, <span class="dv">7</span>)}.items():</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    keep <span class="op">=</span> (value <span class="op">&amp;</span> MASK) <span class="op">==</span> <span class="dv">0</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>label<span class="sc">:&lt;13}</span><span class="ss"> value=</span><span class="sc">{</span>value<span class="sc">:&gt;3}</span><span class="ss">  flags=</span><span class="sc">{</span>decode(value)<span class="sc">}</span><span class="ss">  kept=</span><span class="sc">{</span>keep<span class="sc">}</span><span class="ss">"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Valeur du masque : 30 = 11110
+sol dégagé    value= 64  flags=['dégagé']  kept=True
+nuage         value=  8  flags=['nuage']  kept=False
+ombre         value= 16  flags=['ombre de nuage']  kept=False
+bord de nuage value= 10  flags=['nuage dilaté', 'nuage']  kept=False
+eau           value=192  flags=['dégagé', 'eau']  kept=True</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="convertir-en-réflectance" class="level2">
+<h2 data-anchor-id="convertir-en-réflectance">Convertir en réflectance</h2>
+<p>Le capteur enregistre d’abord un <strong>compte numérique</strong> (<em>digital number</em>, DN) : un entier produit par son électronique, qui n’est ni une température, ni une énergie, ni une réflectance. Le <em>calibrage</em> transforme les DN en grandeurs physiques.</p>
+<p>Dans Landsat Collection 2 Level-2, le produit de réflectance de surface est déjà corrigé des effets atmosphériques mais stocké sous forme d’entiers mis à l’échelle pour gagner de la place. Une transformation linéaire permet de retrouver la réflectance :</p>
+<p><span class="math display">\[
+\text{réflectance} = \text{DN} \times 0.0000275 - 0.2
+\]</span></p>
+<p>Le <strong>facteur d’échelle</strong> (0,0000275) ramène les entiers dans l’intervalle 0–1, et le <strong>décalage</strong> (−0,2) translate les valeurs. Les deux sont identiques pour les trois capteurs, et ne s’appliquent qu’aux bandes <code>SR_B*</code>.</p>
+</section>
+<section id="harmoniser-les-bandes" class="level2">
+<h2 data-anchor-id="harmoniser-les-bandes">Harmoniser les bandes</h2>
+<p>Chaque capteur a sa propre numérotation de bandes ; nous utilisons donc un dictionnaire qui associe les noms standards (<code>Blue</code>, <code>Green</code>, <code>Red</code>, <code>NIR</code>, <code>SWIR1</code>, <code>SWIR2</code>) à la bonne bande de chaque capteur. Les collections figurent dans le catalogue Earth Engine : <a href="https://developers.google.com/earth-engine/datasets/catalog/LANDSAT_LT05_C02_T1_L2">Landsat 5</a>, <a href="https://developers.google.com/earth-engine/datasets/catalog/LANDSAT_LE07_C02_T1_L2">Landsat 7</a> et <a href="https://developers.google.com/earth-engine/datasets/catalog/LANDSAT_LC08_C02_T1_L2">Landsat 8</a>.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>SCALE, OFFSET <span class="op">=</span> <span class="fl">0.0000275</span>, <span class="op">-</span><span class="fl">0.2</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>CLOUD_BITS <span class="op">=</span> (<span class="dv">1</span> <span class="op">&lt;&lt;</span> <span class="dv">1</span>) <span class="op">|</span> (<span class="dv">1</span> <span class="op">&lt;&lt;</span> <span class="dv">2</span>) <span class="op">|</span> (<span class="dv">1</span> <span class="op">&lt;&lt;</span> <span class="dv">3</span>) <span class="op">|</span> (<span class="dv">1</span> <span class="op">&lt;&lt;</span> <span class="dv">4</span>)   <span class="co"># = 30</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Pour chaque capteur : la collection à lire, et la bande qui contient chaque couleur</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>SENSORS <span class="op">=</span> {</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"05"</span>: {<span class="st">"collection"</span>: <span class="st">"LANDSAT/LT05/C02/T1_L2"</span>,       <span class="co"># Landsat 5, Collection 2, Tier 1, Level 2</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>           <span class="st">"bands"</span>: {<span class="st">"Blue"</span>: <span class="st">"SR_B1"</span>, <span class="st">"Green"</span>: <span class="st">"SR_B2"</span>, <span class="st">"Red"</span>: <span class="st">"SR_B3"</span>,</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"NIR"</span>: <span class="st">"SR_B4"</span>, <span class="st">"SWIR1"</span>: <span class="st">"SR_B5"</span>, <span class="st">"SWIR2"</span>: <span class="st">"SR_B7"</span>}},</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"07"</span>: {<span class="st">"collection"</span>: <span class="st">"LANDSAT/LE07/C02/T1_L2"</span>,</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>           <span class="st">"bands"</span>: {<span class="st">"Blue"</span>: <span class="st">"SR_B1"</span>, <span class="st">"Green"</span>: <span class="st">"SR_B2"</span>, <span class="st">"Red"</span>: <span class="st">"SR_B3"</span>,</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"NIR"</span>: <span class="st">"SR_B4"</span>, <span class="st">"SWIR1"</span>: <span class="st">"SR_B5"</span>, <span class="st">"SWIR2"</span>: <span class="st">"SR_B7"</span>}},</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"08"</span>: {<span class="st">"collection"</span>: <span class="st">"LANDSAT/LC08/C02/T1_L2"</span>,</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>           <span class="st">"bands"</span>: {<span class="st">"Blue"</span>: <span class="st">"SR_B2"</span>, <span class="st">"Green"</span>: <span class="st">"SR_B3"</span>, <span class="st">"Red"</span>: <span class="st">"SR_B4"</span>,</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>                     <span class="st">"NIR"</span>: <span class="st">"SR_B5"</span>, <span class="st">"SWIR1"</span>: <span class="st">"SR_B6"</span>, <span class="st">"SWIR2"</span>: <span class="st">"SR_B7"</span>}},</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</section>
+<section id="une-fonction-qui-construit-un-composite" class="level2">
+<h2 data-anchor-id="une-fonction-qui-construit-un-composite">Une fonction qui construit un composite</h2>
+<p>La fonction ci-dessous fait tout en un seul appel, et renvoie le composite sous forme d’image Earth Engine.</p>
+<table class="table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Paramètre</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>roi</code></td>
+<td><code>ee.Geometry</code></td>
+<td>Zone d’étude, utilisée pour filtrer et découper</td>
+</tr>
+<tr class="even">
+<td><code>year</code></td>
+<td><code>int</code></td>
+<td>Année visée, du 1er janvier au 31 décembre</td>
+</tr>
+<tr class="odd">
+<td><code>sensor</code></td>
+<td><code>str</code></td>
+<td><code>"05"</code>, <code>"07"</code> ou <code>"08"</code> : sélectionne la collection et les bandes</td>
+</tr>
+<tr class="even">
+<td><code>out_dir</code></td>
+<td><code>str</code></td>
+<td>Dossier du GeoTIFF de sortie</td>
+</tr>
+<tr class="odd">
+<td><code>crs</code></td>
+<td><code>str</code></td>
+<td>Projection du fichier exporté</td>
+</tr>
+</tbody>
+</table>
+<p>Elle suit six étapes.</p>
+<ol type="1">
+<li><strong>Filtrer</strong> la collection sur la zone d’étude et l’année. Sans filtre, la requête serait impossible.</li>
+<li><strong>Masquer</strong> les pixels nuageux. Les pixels masqués sont simplement ignorés par la suite.</li>
+<li><strong>Convertir</strong> en réflectance.</li>
+<li><strong>Renommer</strong> les bandes avec les noms standards.</li>
+<li><strong>Prendre la médiane</strong> de chaque pixel sur l’année. La médiane est robuste aux nuages résiduels et aux valeurs aberrantes, et donne une image représentative. Les valeurs masquées sont ignorées :</li>
+</ol>
+<div id="b8d294a0" class="cell" data-execution_count="6">
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Un pixel vu à trois dates. NaN = masqué par le masque de nuages.</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>dates <span class="op">=</span> np.array([[<span class="fl">0.12</span>, np.nan, <span class="fl">0.18</span>, <span class="fl">0.15</span>],     <span class="co"># janvier</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>                  [<span class="fl">0.14</span>, <span class="fl">0.11</span>, np.nan, <span class="fl">0.16</span>],     <span class="co"># avril</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>                  [<span class="fl">0.13</span>, <span class="fl">0.10</span>, <span class="fl">0.17</span>, np.nan]])    <span class="co"># août</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.nanmedian(dates, axis<span class="op">=</span><span class="dv">0</span>))</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[0.13  0.105 0.175 0.155]</code></pre>
+</div>
+</div>
+<ol start="6" type="1">
+<li><strong>Découper et exporter</strong> en GeoTIFF avec <code>geemap.ee_export_image</code>.</li>
+</ol>
+<div class="callout callout-style-default callout-important callout-titled" title="Exporter dans une projection métrique et adaptée aux surfaces">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Exporter dans une projection métrique et adaptée aux surfaces
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>La sortie est exportée en <strong>UTM zone 28N</strong> (<code>EPSG:32628</code>), qui convient à Saint-Louis. La projection Web Mercator (<code>EPSG:3857</code>) est courante dans les cartes web mais elle étire distances et surfaces : à 16° N, un pixel « de 30 m » ne couvre qu’environ 28,8 m au sol, de sorte que les surfaces calculées à partir de comptages de pixels seraient surestimées d’environ 8 %. Pour les surfaces, utilisez toujours une projection à unités métriques adaptée à votre région (le bon fuseau UTM, ou une projection équivalente).</p>
+</div>
+</div>
+<div class="sourceCode" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> landsat_composite(roi, year, sensor, out_dir<span class="op">=</span><span class="st">"."</span>, crs<span class="op">=</span><span class="st">"EPSG:32628"</span>, scale<span class="op">=</span><span class="dv">30</span>):</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    cfg <span class="op">=</span> SENSORS[sensor]</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> mask_clouds(image):</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>        qa <span class="op">=</span> image.select(<span class="st">"QA_PIXEL"</span>)</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> image.updateMask(qa.bitwiseAnd(CLOUD_BITS).eq(<span class="dv">0</span>))</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> to_reflectance(image):</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>        optical <span class="op">=</span> image.select(<span class="st">"SR_B.*"</span>).multiply(SCALE).add(OFFSET)</span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> image.addBands(optical, overwrite<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>    composite <span class="op">=</span> (</span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>        ee.ImageCollection(cfg[<span class="st">"collection"</span>])</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>        .filterBounds(roi)</span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>        .filterDate(<span class="ss">f"</span><span class="sc">{</span>year<span class="sc">}</span><span class="ss">-01-01"</span>, <span class="ss">f"</span><span class="sc">{</span>year <span class="op">+</span> <span class="dv">1</span><span class="sc">}</span><span class="ss">-01-01"</span>)</span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>        .<span class="bu">map</span>(mask_clouds)</span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>        .<span class="bu">map</span>(to_reflectance)</span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>        .select(<span class="bu">list</span>(cfg[<span class="st">"bands"</span>].values()), <span class="bu">list</span>(cfg[<span class="st">"bands"</span>].keys()))</span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a>        .median()</span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>        .clip(roi)</span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a>    os.makedirs(out_dir, exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a>    path <span class="op">=</span> os.path.join(out_dir, <span class="ss">f"L</span><span class="sc">{</span>sensor<span class="sc">}</span><span class="ss">_</span><span class="sc">{</span>year<span class="sc">}</span><span class="ss">.tif"</span>)</span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a>    geemap.ee_export_image(composite, filename<span class="op">=</span>path, scale<span class="op">=</span>scale,</span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a>                           region<span class="op">=</span>roi, crs<span class="op">=</span>crs, file_per_band<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> composite</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="lire-la-fonction-ligne-par-ligne" class="level3">
+<h3 data-anchor-id="lire-la-fonction-ligne-par-ligne">Lire la fonction ligne par ligne</h3>
+<table class="table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Code</th>
+<th>Ce qu’il fait</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>SENSORS[sensor]</code></td>
+<td>Choisit la collection et les noms de bandes du satellite retenu</td>
+</tr>
+<tr class="even">
+<td><code>ee.ImageCollection(cfg["collection"])</code></td>
+<td>Ouvre toute la collection, par exemple chaque scène Landsat 5 jamais acquise. Rien n’est téléchargé</td>
+</tr>
+<tr class="odd">
+<td><code>.filterBounds(roi)</code></td>
+<td>Garde les scènes qui recouvrent la zone d’étude</td>
+</tr>
+<tr class="even">
+<td><code>.filterDate(start, end)</code></td>
+<td>Garde les scènes d’une année. La date de fin est <strong>exclue</strong>, donc <code>year + 1</code> donne le 1er janvier de l’année suivante</td>
+</tr>
+<tr class="odd">
+<td><code>.map(mask_clouds)</code></td>
+<td>Exécute le masque de nuages sur chaque image</td>
+</tr>
+<tr class="even">
+<td><code>qa.bitwiseAnd(CLOUD_BITS).eq(0)</code></td>
+<td>La version côté serveur de <code>value &amp; 30 == 0</code> : vrai là où aucun des quatre bits de nuage n’est allumé</td>
+</tr>
+<tr class="odd">
+<td><code>image.updateMask(...)</code></td>
+<td>Marque comme <em>masqués</em> les pixels où le test est faux : ils sont ignorés à partir de là</td>
+</tr>
+<tr class="even">
+<td><code>.map(to_reflectance)</code></td>
+<td>Multiplie les bandes optiques par 0,0000275 et ajoute −0,2</td>
+</tr>
+<tr class="odd">
+<td><code>image.select("SR_B.*")</code></td>
+<td>Sélectionne toutes les bandes dont le nom commence par <code>SR_B</code> (le motif <code>.*</code> représente n’importe quelle fin), ce qui évite de les lister une à une</td>
+</tr>
+<tr class="even">
+<td><code>addBands(optical, overwrite=True)</code></td>
+<td>Remet les bandes converties à la place des originales</td>
+</tr>
+<tr class="odd">
+<td><code>.select(old_names, new_names)</code></td>
+<td>Ne garde que les six bandes et les renomme <code>Blue</code>, <code>Green</code>…</td>
+</tr>
+<tr class="even">
+<td><code>.median()</code></td>
+<td>Prend, pour chaque pixel, la médiane de toutes les dates restantes</td>
+</tr>
+<tr class="odd">
+<td><code>.clip(roi)</code></td>
+<td>Découpe l’image à la zone d’étude</td>
+</tr>
+<tr class="even">
+<td><code>geemap.ee_export_image(...)</code></td>
+<td>C’est seulement maintenant que les serveurs calculent le résultat, et que le fichier est téléchargé</td>
+</tr>
+</tbody>
+</table>
+<div class="callout callout-style-default callout-tip callout-titled" title="Vérifier ce que vous avez construit">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Vérifier ce que vous avez construit
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Pour voir ce que contient un objet Earth Engine, demandez-le explicitement. <code>composite.bandNames().getInfo()</code> renvoie les noms de bandes, et <code>ee.ImageCollection(...).filterBounds(roi).filterDate(...).size().getInfo()</code> renvoie le nombre de scènes trouvées. Un résultat de 0 scène signifie en général une date, une région ou un nom de collection erroné.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="Grandes zones">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Grandes zones
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>ee_export_image</code> télécharge directement et est limité aux petites requêtes. Pour une zone plus grande, exportez vers Google Drive avec <code>ee.batch.Export.image.toDrive</code>.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="télécharger-les-cinq-composites" class="level2">
+<h2 data-anchor-id="télécharger-les-cinq-composites">Télécharger les cinq composites</h2>
+<p>Nous choisissons le satellite en orbite pour chaque année et appelons la fonction dans une boucle.</p>
+<div class="sourceCode" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>sensor_by_year <span class="op">=</span> {<span class="dv">1985</span>: <span class="st">"05"</span>, <span class="dv">1995</span>: <span class="st">"05"</span>, <span class="dv">2005</span>: <span class="st">"07"</span>, <span class="dv">2015</span>: <span class="st">"08"</span>, <span class="dv">2025</span>: <span class="st">"08"</span>}</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>composites <span class="op">=</span> {}</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> year, sensor <span class="kw">in</span> sensor_by_year.items():</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Landsat </span><span class="sc">{</span>sensor<span class="sc">}</span><span class="ss"> - </span><span class="sc">{</span>year<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    composites[year] <span class="op">=</span> landsat_composite(roi, year, sensor, out_dir<span class="op">=</span>out_dir)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Pour regarder les résultats sur une carte interactive, ajoutez chaque composite en vraies couleurs et en fausses couleurs :</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>m2 <span class="op">=</span> geemap.Map()</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> year, sensor <span class="kw">in</span> sensor_by_year.items():</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    vis <span class="op">=</span> {<span class="st">"min"</span>: <span class="fl">0.0</span>, <span class="st">"max"</span>: <span class="fl">0.3</span>, <span class="st">"gamma"</span>: <span class="fl">1.2</span>}</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>    m2.addLayer(composites[year], {<span class="op">**</span>vis, <span class="st">"bands"</span>: [<span class="st">"Red"</span>, <span class="st">"Green"</span>, <span class="st">"Blue"</span>]}, <span class="ss">f"</span><span class="sc">{</span>year<span class="sc">}</span><span class="ss"> RGB"</span>)</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    m2.addLayer(composites[year], {<span class="op">**</span>vis, <span class="st">"bands"</span>: [<span class="st">"NIR"</span>, <span class="st">"Red"</span>, <span class="st">"Green"</span>]}, <span class="ss">f"</span><span class="sc">{</span>year<span class="sc">}</span><span class="ss"> NRG"</span>)</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>m2.center_object(roi, zoom<span class="op">=</span><span class="dv">13</span>)</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>m2</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Les paramètres d’affichage fixent la réflectance minimale (noir) et maximale (blanc) affichées, ici 0 et 0,3, et un gamma de 1,2 pour éclaircir légèrement l’image.</p>
+</section>
+<section id="vérifier-les-résultats" class="level2">
+<h2 data-anchor-id="vérifier-les-résultats">Vérifier les résultats</h2>
+<p>Les composites produits par cette chaîne se trouvent dans le jeu de données du cours. Ils ont six bandes (Blue, Green, Red, NIR, SWIR1, SWIR2) sur une grille de 30 m en <code>EPSG:32628</code>. Ouvrons-en un et affichons les cinq.</p>
+<div id="92d6ceaa" class="cell" data-execution_count="7">
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> rasterio</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> rasterio.<span class="bu">open</span>(<span class="st">"data/images_landsat/L08_2025.tif"</span>) <span class="im">as</span> src:</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Bandes :"</span>, src.descriptions)</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"CRS :"</span>, src.crs, <span class="st">"| taille de pixel :"</span>, src.res, <span class="st">"| taille :"</span>, src.width, <span class="st">"x"</span>, src.height)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Bandes : ('Blue', 'Green', 'Red', 'NIR', 'SWIR1', 'SWIR2')
+CRS : EPSG:32628 | taille de pixel : (30.0, 30.0) | taille : 439 x 234</code></pre>
+</div>
+</div>
+<div id="cell-fig-composites" class="cell" data-fig-height="6.2" data-fig-width="11" data-execution_count="8">
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>files <span class="op">=</span> {<span class="st">"1985"</span>: <span class="st">"L05_1985"</span>, <span class="st">"1995"</span>: <span class="st">"L05_1995"</span>, <span class="st">"2005"</span>: <span class="st">"L07_2005"</span>, <span class="st">"2015"</span>: <span class="st">"L08_2015"</span>, <span class="st">"2025"</span>: <span class="st">"L08_2025"</span>}</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> rgb(path, vmax<span class="op">=</span><span class="fl">0.3</span>, gamma<span class="op">=</span><span class="fl">1.2</span>):</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> rasterio.<span class="bu">open</span>(path) <span class="im">as</span> src:</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>        r, g, b <span class="op">=</span> src.read([<span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>])</span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>    img <span class="op">=</span> np.dstack([r, g, b])</span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.clip(img <span class="op">/</span> vmax, <span class="dv">0</span>, <span class="dv">1</span>) <span class="op">**</span> (<span class="dv">1</span> <span class="op">/</span> gamma)</span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-11"><a href="#cb23-11" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">3</span>, figsize<span class="op">=</span>(<span class="dv">11</span>, <span class="fl">6.2</span>))</span>
+<span id="cb23-12"><a href="#cb23-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, (year, name) <span class="kw">in</span> <span class="bu">zip</span>(axes.ravel(), files.items()):</span>
+<span id="cb23-13"><a href="#cb23-13" aria-hidden="true" tabindex="-1"></a>    ax.imshow(np.nan_to_num(rgb(<span class="ss">f"data/images_landsat/</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">.tif"</span>), nan<span class="op">=</span><span class="dv">1</span>))</span>
+<span id="cb23-14"><a href="#cb23-14" aria-hidden="true" tabindex="-1"></a>    ax.set_title(<span class="ss">f"</span><span class="sc">{</span>year<span class="sc">}</span><span class="ss">  ·  Landsat </span><span class="sc">{</span>name[<span class="dv">2</span>]<span class="sc">}</span><span class="ss">"</span>, loc<span class="op">=</span><span class="st">"left"</span>, fontsize<span class="op">=</span><span class="dv">11</span>)</span>
+<span id="cb23-15"><a href="#cb23-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-16"><a href="#cb23-16" aria-hidden="true" tabindex="-1"></a><span class="co"># le dernier panneau montre la même scène de 2025 en fausses couleurs (PIR, rouge, vert)</span></span>
+<span id="cb23-17"><a href="#cb23-17" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> rasterio.<span class="bu">open</span>(<span class="st">"data/images_landsat/L08_2025.tif"</span>) <span class="im">as</span> src:</span>
+<span id="cb23-18"><a href="#cb23-18" aria-hidden="true" tabindex="-1"></a>    nrg <span class="op">=</span> np.dstack(src.read([<span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">2</span>]))</span>
+<span id="cb23-19"><a href="#cb23-19" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>, <span class="dv">2</span>].imshow(np.clip(np.nan_to_num(nrg, nan<span class="op">=</span><span class="dv">1</span>) <span class="op">/</span> <span class="fl">0.3</span>, <span class="dv">0</span>, <span class="dv">1</span>) <span class="op">**</span> (<span class="dv">1</span> <span class="op">/</span> <span class="fl">1.2</span>))</span>
+<span id="cb23-20"><a href="#cb23-20" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>, <span class="dv">2</span>].set_title(<span class="st">"2025  ·  fausses couleurs"</span>, loc<span class="op">=</span><span class="st">"left"</span>, fontsize<span class="op">=</span><span class="dv">11</span>)</span>
+<span id="cb23-21"><a href="#cb23-21" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> axes.ravel():</span>
+<span id="cb23-22"><a href="#cb23-22" aria-hidden="true" tabindex="-1"></a>    ax.axis(<span class="st">"off"</span>)</span>
+<span id="cb23-23"><a href="#cb23-23" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb23-24"><a href="#cb23-24" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div id="fig-composites" class="quarto-figure quarto-figure-left quarto-float" alt="Cinq images satellite de la région de Saint-Louis, de 1985 à 2025, montrant le fleuve Sénégal, l'océan et des zones bâties en expansion.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-composites-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="02-landsat-gee.fr_files/figure-html/fig-composites-output-1.png" class="img-fluid figure-img" alt="Cinq images satellite de la région de Saint-Louis, de 1985 à 2025, montrant le fleuve Sénégal, l'océan et des zones bâties en expansion.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-composites-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Composites médians annuels de la zone d’étude en vraies couleurs, de 1985 à 2025 (l’image de 2005 provient de Landsat 7), et la scène de 2025 en fausses couleurs, où la végétation apparaît en rouge.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="conclusion" class="level2">
+<h2 data-anchor-id="conclusion">Conclusion</h2>
+<p>Vous disposez maintenant d’une chaîne de traitement complète et réutilisable :</p>
+<ul>
+<li>Le <strong>masquage des nuages</strong> avec les bits de <code>QA_PIXEL</code> pour les nuages, bords de nuages, cirrus et ombres.</li>
+<li>La <strong>correction radiométrique</strong> des entiers vers la réflectance avec <code>DN × 0.0000275 − 0.2</code>.</li>
+<li>L’<strong>harmonisation des bandes</strong> entre Landsat 5, 7 et 8 grâce à un dictionnaire.</li>
+<li>Des <strong>composites médians annuels</strong> pour cinq années clés, exportés à 30 m en UTM.</li>
+<li>L’<strong>affichage interactif</strong> en vraies et fausses couleurs.</li>
+</ul>
+<div class="course-nav">
+<p><a href="../../courses/remote-sensing/01-python.fr.html" class="prev"><span class="dir">Précédent</span><span class="ttl">Chapitre 1 : Python pour le travail géospatial</span></a> <a href="../../courses/remote-sensing/03-spectral-indices.fr.html" class="next"><span class="dir">Suivant</span><span class="ttl">Chapitre 3 : Indices spectraux</span></a></p>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+// English / French: language switch in the navbar, and French labels for the navbar and footer on /fr/ pages
+// (Quarto cannot give a sub-folder its own navbar). English is the default; the browser language is ignored.
+(function () {
+  var fr = document.documentElement.lang === "fr";
+  var off = document.querySelector('meta[name="quarto:offset"]');
+  var base = new URL(off ? off.content : "./", location.href);          // site root
+  var rel = decodeURIComponent(location.pathname).slice(base.pathname.length);
+  if (rel === "" || rel.slice(-1) === "/") rel += "index.html";
+  if (!/\.[a-z]+$/i.test(rel)) rel += ".html";                           // /publications -> publications.html
+  var inFr = rel.indexOf("fr/") === 0, name = inFr ? rel.slice(3) : rel;
+  var PAGES = { "index.html": "Accueil", "publications.html": "Publications", "projects.html": "Projets", "courses.html": "Cours et guides", "cv.html": "CV" };
+  function page(n, french) { return new URL((french ? "fr/" : "") + n, base).href; }
+
+  if (fr) {
+    document.querySelectorAll(".navbar a[href]").forEach(function (a) {
+      var n = a.getAttribute("href").split("#")[0].split("/").pop() || "index.html";
+      if (n === "") n = "index.html";
+      var label = a.querySelector(".menu-text");
+      if (PAGES[n] && (label || a.classList.contains("navbar-brand"))) {
+        a.href = page(n, true);
+        if (label) label.textContent = PAGES[n];
+      }
+    });
+    document.querySelectorAll(".nav-footer a").forEach(function (a) {
+      if (a.textContent.trim() === "Email") a.textContent = "E-mail";
+    });
+  }
+
+  if (PAGES[name]) {                                                     // pages that exist in both languages
+    var list = document.querySelector(".navbar-nav");
+    if (list) {
+      var li = document.createElement("li"), a = document.createElement("a");
+      li.className = "nav-item"; a.className = "nav-link lang-switch";
+      a.href = page(name, !inFr);
+      a.lang = inFr ? "en" : "fr"; a.hreflang = a.lang;
+      a.title = inFr ? "English version" : "Version française";
+      a.innerHTML = '<span class="menu-text">' + (inFr ? "EN" : "FR") + "</span>";
+      a.addEventListener("click", function () { try { localStorage.setItem("siteLang", inFr ? "en" : "fr"); } catch (e) {} });
+      li.appendChild(a); list.appendChild(li);
+    }
+  }
+})();
+</script>
+<script>
+(function () {
+  var main = document.querySelector("main.content"), wrap = document.getElementById("quarto-content");
+  if (!main || !wrap || main.querySelector(".intro")) return;
+  var heads = Array.prototype.slice.call(main.querySelectorAll("h2")).filter(function (h) {
+    var s = h.closest("section"); return (h.id || (s && s.id));
+  });
+  if (heads.length < 2) return;
+
+  var KEY = "side-nav-collapsed", FR = document.documentElement.lang === "fr";
+  var T_PAGE = FR ? "Sur cette page" : "On this page", T_SHOW = FR ? "Afficher les sections" : "Show sections", T_HIDE = FR ? "Masquer les sections" : "Hide sections";
+  var nav = document.createElement("nav");
+  nav.id = "side-nav"; nav.setAttribute("aria-label", T_PAGE);
+  nav.innerHTML = '<button type="button" class="side-toggle" aria-controls="side-list" aria-expanded="true">' +
+    '<span class="side-chevron" aria-hidden="true"></span><span class="side-title">' + T_PAGE + '</span></button>' +
+    '<ul id="side-list"></ul>';
+  var list = nav.querySelector("ul"), links = {};
+  heads.forEach(function (h) {
+    var id = h.id || h.closest("section").id, li = document.createElement("li"), a = document.createElement("a");
+    a.href = "#" + id; a.textContent = h.textContent.replace(/^\s*[\d.]+\s+/, "");
+    li.appendChild(a); list.appendChild(li); links[id] = a; h.dataset.sideId = id;
+  });
+  wrap.insertBefore(nav, main);
+  document.body.classList.add("has-side-nav");
+
+  var btn = nav.querySelector("button");
+  function set(collapsed) {
+    document.body.classList.toggle("side-collapsed", collapsed);
+    btn.setAttribute("aria-expanded", String(!collapsed));
+    btn.title = collapsed ? T_SHOW : T_HIDE;
+    try { localStorage.setItem(KEY, collapsed ? "1" : "0"); } catch (e) {}
+  }
+  var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+  set(saved === "1");
+  btn.addEventListener("click", function () { set(!document.body.classList.contains("side-collapsed")); });
+
+  var current = null;
+  function mark() {
+    var y = window.scrollY + 120, active = heads[0];
+    heads.forEach(function (h) { if (h.getBoundingClientRect().top + window.scrollY <= y) active = h; });
+    if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) active = heads[heads.length - 1];
+    var id = active.dataset.sideId;
+    if (id === current) return;
+    current = id;
+    Object.keys(links).forEach(function (k) {
+      if (k === id) links[k].setAttribute("aria-current", "true"); else links[k].removeAttribute("aria-current");
+    });
+  }
+  window.addEventListener("scroll", mark, { passive: true }); window.addEventListener("resize", mark); mark();
+})();
+</script>
+<script>
+// Open every link that leaves the site in a new tab.
+document.querySelectorAll("a[href]").forEach(function (a) {
+  if (/^(https?:)?\/\//.test(a.getAttribute("href")) && a.hostname !== location.hostname) {
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+  }
+});
+</script>
+<script>
+// "Request a copy" buttons on items marked with an empty []{.req-here} span, and the form they open.
+// The form is sent through Web3Forms; paste the public access key below.
+// While the key is empty, the form falls back to the visitor's mail client.
+(function () {
+  var FR = document.documentElement.lang === "fr";
+  // display strings (the message sent to the site owner stays in English)
+  var TXT = FR ? {
+    copy: "Demander une copie", presentation: "Demander la présentation", report: "Demander le rapport",
+    name: "Nom", email: "E-mail", inst: "Institution", opt: "(facultatif)", msg: "Message", ph: "Pour quel usage ?",
+    close: "Fermer", send: "Envoyer la demande", sending: "Envoi…", sent: "Envoyé",
+    invalid: "Merci d’indiquer votre nom et une adresse e-mail valide.", ok: "Merci. Votre demande a été envoyée.", fail: "Échec de l’envoi. Merci de réessayer plus tard."
+  } : {
+    copy: "Request a copy", presentation: "Request the presentation", report: "Request the report",
+    name: "Name", email: "Email", inst: "Institution", opt: "(optional)", msg: "Message", ph: "What would you like to use it for?",
+    close: "Close", send: "Send request", sending: "Sending...", sent: "Sent",
+    invalid: "Please enter your name and a valid email address.", ok: "Thank you. Your request has been sent.", fail: "Sending failed. Please try again later."
+  };
+  var LABELS = { "Request a copy": TXT.copy, "Request presentation": TXT.presentation, "Request report": TXT.report };
+  var ACCESS_KEY = "59d1888f-85e0-48f4-aeb3-9bd40a5980d0";
+  var FALLBACK_TO = "09.bachir.diop.10@gmail.com";
+  var items = Array.prototype.filter.call(document.querySelectorAll(".pubs p, .entry .go p"), function (p) { return p.querySelector(".req-here") && !p.closest("details"); });
+  if (!items.length) return;
+
+  var dlg = document.createElement("dialog");
+  dlg.className = "req";
+  dlg.innerHTML =
+    '<form method="dialog" class="req-form" novalidate>' +
+    '<h3 class="req-title">' + TXT.copy + '</h3>' +
+    '<p class="req-ref"></p>' +
+    '<label>' + TXT.name + '<input name="name" required autocomplete="name"></label>' +
+    '<label>' + TXT.email + '<input name="email" type="email" required autocomplete="email"></label>' +
+    '<label>' + TXT.inst + ' <span>' + TXT.opt + '</span><input name="institution" autocomplete="organization"></label>' +
+    '<label>' + TXT.msg + ' <span>' + TXT.opt + '</span><textarea name="message" rows="3" placeholder="' + TXT.ph + '"></textarea></label>' +
+    '<input type="checkbox" name="botcheck" class="req-trap" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+    '<p class="req-status" role="status"></p>' +
+    '<div class="req-actions"><button type="button" class="req-cancel">' + TXT.close + '</button><button type="submit" class="req-send">' + TXT.send + '</button></div>' +
+    '</form>';
+  document.body.appendChild(dlg);
+
+  var form = dlg.querySelector("form"), ref = dlg.querySelector(".req-ref"),
+      status = dlg.querySelector(".req-status"), title = dlg.querySelector(".req-title"), send = dlg.querySelector(".req-send"), current = "", kindNow = "Request a copy";
+  function kind0() { return kindNow; }
+
+  function open(text, kind) {
+    kindNow = kind || "Request a copy"; current = text; title.textContent = LABELS[kind] || TXT.copy; ref.textContent = text; status.textContent = ""; status.className = "req-status";
+    send.disabled = false; send.textContent = TXT.send;
+    dlg.showModal();
+  }
+  dlg.querySelector(".req-cancel").addEventListener("click", function () { dlg.close(); });
+  dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = form.elements;
+    if (!f.name.value.trim() || !/^\S+@\S+\.\S+$/.test(f.email.value.trim())) {
+      status.className = "req-status err"; status.textContent = TXT.invalid; return;
+    }
+    var body = kind0() + " for: " + current + "\n\nName: " + f.name.value.trim() +
+      "\nEmail: " + f.email.value.trim() + "\nInstitution: " + f.institution.value.trim() +
+      "\n\n" + f.message.value.trim();
+    if (!ACCESS_KEY) {
+      location.href = "mailto:" + FALLBACK_TO + "?subject=" + encodeURIComponent(kind0() + ": " + current.slice(0, 90)) + "&body=" + encodeURIComponent(body);
+      return;
+    }
+    send.disabled = true; send.textContent = TXT.sending;
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        access_key: ACCESS_KEY, subject: kind0() + ": " + current.slice(0, 90),
+        from_name: f.name.value.trim(), email: f.email.value.trim(),
+        message: body, botcheck: f.botcheck.checked
+      })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.success) throw new Error();
+      status.className = "req-status ok"; status.textContent = TXT.ok;
+      send.textContent = TXT.sent; form.reset();
+      setTimeout(function () { dlg.close(); }, 1500);
+    }).catch(function () {
+      send.disabled = false; send.textContent = TXT.send;
+      status.className = "req-status err"; status.textContent = TXT.fail;
+    });
+  });
+
+  items.forEach(function (p) {
+    var span = p.querySelector(".req-here");
+    var t = span.getAttribute("data-ref") || p.textContent.replace(/\s+/g, " ").trim();
+    if (/\[Supplementary material\]/.test(t)) return;
+    var b = document.createElement("button");
+    var label = span.getAttribute("data-label") || "Request a copy";
+    b.type = "button"; b.className = "req-btn"; b.textContent = LABELS[label] || label;
+    b.addEventListener("click", function () { open(t, label); });
+    p.appendChild(document.createTextNode(" ")); p.appendChild(b);
+  });
+})();
+</script>
+<script>
+// Discussion thread (giscus) at the bottom of each course page.
+// Stored in the GitHub Discussions of the site repository.
+// Nothing is shown until CATEGORY_ID is filled in (see giscus.app).
+(function () {
+  var REPO = "sbassirou-diop/sbassirou-diop.github.io";
+  var REPO_ID = "R_kgDOWTOTAw";
+  var CATEGORY = "Course questions";
+  var CATEGORY_ID = "DIC_kwDOWTOTA84DNogR";
+  if (!CATEGORY_ID) return;
+  var nav = document.querySelector(".course-nav");
+  if (!nav) return;
+
+  var sec = document.createElement("section");
+  sec.className = "discussion";
+  sec.innerHTML = "<h2>Questions and discussion</h2>" +
+    "<p>Ask a question or share a remark about this page. You need a free GitHub account to post; everyone can read.</p>";
+  nav.parentNode.insertBefore(sec, nav);
+
+  function theme() { return document.body.classList.contains("quarto-dark") ? "dark" : "light"; }
+  var s = document.createElement("script");
+  s.src = "https://giscus.app/client.js";
+  s.async = true; s.crossOrigin = "anonymous";
+  var attrs = {
+    "data-repo": REPO, "data-repo-id": REPO_ID, "data-category": CATEGORY, "data-category-id": CATEGORY_ID,
+    "data-mapping": "pathname", "data-strict": "0", "data-reactions-enabled": "1", "data-emit-metadata": "0",
+    "data-input-position": "top", "data-theme": theme(), "data-lang": "en", "data-loading": "lazy"
+  };
+  Object.keys(attrs).forEach(function (k) { s.setAttribute(k, attrs[k]); });
+  sec.appendChild(s);
+
+  // Follow the light/dark toggle of the site.
+  new MutationObserver(function () {
+    var f = document.querySelector("iframe.giscus-frame");
+    if (f) f.contentWindow.postMessage({ giscus: { setConfig: { theme: theme() } } }, "https://giscus.app");
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = false;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button', {
+    text: function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+  });
+  clipboard.on('success', function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copié");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copié");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  });
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/sbassirou-diop\.github\.io");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+          // target, if specified
+          link.setAttribute("target", "_blank");
+          if (link.getAttribute("rel") === null) {
+            link.setAttribute("rel", "noopener");
+          }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 S. Bassirou Diop</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p><a href="mailto:09.bachir.diop.10@gmail.com" class="email">Email</a> <a href="https://scholar.google.com/citations?user=NmzPtpwAAAAJ">Google Scholar</a> <a href="https://orcid.org/0009-0002-8743-3660">ORCID</a> <a href="https://www.researchgate.net/profile/Serigne-Bassirou-Diop">ResearchGate</a> <a href="https://www.linkedin.com/in/s-bassirou-diop-b78961259/">LinkedIn</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

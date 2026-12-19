@@ -102,6 +102,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
+<!-- English and French versions are written by hand: ask browsers and translation tools (Google, Edge, DeepL…) not to translate the pages -->
+<meta name="google" content="notranslate">
+<script>document.documentElement.setAttribute("translate", "no"); document.documentElement.classList.add("notranslate");</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" integrity="sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==" crossorigin="anonymous"></script>
 
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
@@ -197,6 +200,9 @@ window.Quarto = {
 
 
 
+<div style="text-align:right; margin:0 0 .5rem;">
+<p><a href="../../courses/remote-sensing/03-spectral-indices.fr.html" lang="fr" hreflang="fr">Français</a></p>
+</div>
 <div class="course-top">
 <p><span class="kicker">Remote sensing course · Chapter 3 of 5</span></p>
 <section id="spectral-indices" class="level1">
@@ -269,7 +275,7 @@ Figure&nbsp;1: The six reflectance bands of Landsat 8 over the part of the spect
 <li><strong>Built-up surfaces</strong> (concrete, roofs) reflect more in the SWIR than in the NIR, the opposite of vegetation.</li>
 </ul>
 <p>To see this on real data, we read the 2025 composite and, at each of the 236 training points used in chapter 5, extract the six reflectances. The points are labelled water, vegetation, built-up or bare soil.</p>
-<div id="3797f6aa" class="cell" data-execution_count="2">
+<div id="322c6418" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> rioxarray <span class="im">as</span> rxr</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> geopandas <span class="im">as</span> gpd</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
@@ -616,7 +622,7 @@ NDBI confuses built-up areas and bare soil
 <section id="spyndex" class="level3">
 <h3 data-anchor-id="spyndex">Spyndex</h3>
 <p><strong>Spyndex</strong> is a Python library that computes spectral indices. It provides the whole <a href="https://github.com/awesome-spectral-indices/awesome-spectral-indices">Awesome Spectral Indices</a> catalogue, a standardised list of indices with their formulas, bands and references, so that you do not have to code each formula by hand.</p>
-<div id="38f897bd" class="cell" data-execution_count="5">
+<div id="ca3950b0" class="cell" data-execution_count="5">
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> spyndex</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Indices available:"</span>, <span class="bu">len</span>(spyndex.indices))</span>
@@ -632,7 +638,7 @@ Reference: https://ntrs.nasa.gov/citations/19740022614</code></pre>
 </div>
 </div>
 <p>Some indices need constants. The default values are in <code>spyndex.constants</code>, and the standard band names in <code>spyndex.bands</code>:</p>
-<div id="a50d4bd3" class="cell" data-execution_count="6">
+<div id="94892e41" class="cell" data-execution_count="6">
 <div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(spyndex.constants[<span class="st">"L"</span>])</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(spyndex.bands[<span class="st">"B"</span>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
@@ -647,7 +653,7 @@ B: Blue
 <section id="compute-several-indices-at-once" class="level3">
 <h3 data-anchor-id="compute-several-indices-at-once">Compute several indices at once</h3>
 <p><code>spyndex.computeIndex()</code> takes the index to compute (one or several) and a dictionary of parameters that links the <strong>symbolic band names</strong> used in the formulas to your data. Here <code>N</code> is the NIR, <code>R</code> the red, <code>G</code> the green, <code>B</code> the blue, <code>S1</code> and <code>S2</code> the two SWIR bands.</p>
-<div id="d84750a1" class="cell" data-execution_count="7">
+<div id="b7b5f539" class="cell" data-execution_count="7">
 <div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>bands <span class="op">=</span> {</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"N"</span>: da.sel(band<span class="op">=</span><span class="st">"NIR"</span>), <span class="st">"R"</span>: da.sel(band<span class="op">=</span><span class="st">"Red"</span>), <span class="st">"G"</span>: da.sel(band<span class="op">=</span><span class="st">"Green"</span>),</span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"B"</span>: da.sel(band<span class="op">=</span><span class="st">"Blue"</span>), <span class="st">"S1"</span>: da.sel(band<span class="op">=</span><span class="st">"SWIR1"</span>), <span class="st">"S2"</span>: da.sel(band<span class="op">=</span><span class="st">"SWIR2"</span>),</span>
@@ -781,7 +787,7 @@ Figure&nbsp;5: Distribution of the NDVI and MNDWI values, with the thresholds us
 </div>
 </div>
 </div>
-<div id="993bd21c" class="cell" data-execution_count="10">
+<div id="dd7c7c4e" class="cell" data-execution_count="10">
 <div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, arr <span class="kw">in</span> [(<span class="st">"NDVI"</span>, NDVI), (<span class="st">"MNDWI"</span>, MNDWI)]:</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">: min </span><span class="sc">{</span>np<span class="sc">.</span>nanmin(arr)<span class="sc">:.2f}</span><span class="ss">  max </span><span class="sc">{</span>np<span class="sc">.</span>nanmax(arr)<span class="sc">:.2f}</span><span class="ss">  "</span></span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"mean </span><span class="sc">{</span>np<span class="sc">.</span>nanmean(arr)<span class="sc">:.2f}</span><span class="ss">  median </span><span class="sc">{</span>np<span class="sc">.</span>nanmedian(arr)<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -821,7 +827,7 @@ MNDWI: min -0.62  max 0.85  mean -0.15  median -0.35</code></pre>
 </tbody>
 </table>
 <p>Areas follow from the number of pixels and the pixel size. Because the image is in a metric projection (UTM), a pixel covers exactly 30 m × 30 m = 900 m².</p>
-<div id="7df7836f" class="cell" data-execution_count="11">
+<div id="62b94649" class="cell" data-execution_count="11">
 <div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>T_SPARSE, T_MODERATE, T_DENSE <span class="op">=</span> <span class="fl">0.1</span>, <span class="fl">0.2</span>, <span class="fl">0.3</span>        <span class="co"># adapt to your area</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>valid <span class="op">=</span> <span class="op">~</span>np.isnan(NDVI)</span>
@@ -898,7 +904,7 @@ MNDWI: min -0.62  max 0.85  mean -0.15  median -0.35</code></pre>
 <p>The MNDWI is better than the NDWI in built-up or vegetated areas, because the SWIR1 attenuates the reflectance of buildings. The rule is:</p>
 <pre class="text"><code>water = (MNDWI &gt; 0)  AND  (NDVI &lt; 0.1)</code></pre>
 <p>The second condition excludes vegetated wetlands, which can have a positive MNDWI without being open water.</p>
-<div id="a0bbbaa1" class="cell" data-execution_count="12">
+<div id="688e9e13" class="cell" data-execution_count="12">
 <div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>T_WATER <span class="op">=</span> <span class="fl">0.0</span></span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>water <span class="op">=</span> (MNDWI <span class="op">&gt;</span> T_WATER) <span class="op">&amp;</span> (NDVI <span class="op">&lt;</span> T_SPARSE)</span>
 <span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -950,7 +956,7 @@ Figure&nbsp;6: Vegetation classes from NDVI thresholds (left) and open water fro
 <section id="save-the-results" class="level3">
 <h3 data-anchor-id="save-the-results">Save the results</h3>
 <p>To use the results in QGIS or in later analyses, save them as georeferenced GeoTIFFs. The indices carry the same grid as the image, so we only need to write the coordinate system.</p>
-<div id="fd4ebccc" class="cell" data-execution_count="14">
+<div id="930d5eaf" class="cell" data-execution_count="14">
 <div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>out_dir <span class="op">=</span> Path(<span class="st">"results/indices_2025"</span>)</span>
@@ -1007,7 +1013,7 @@ Solutions
 <div id="callout-4" class="callout-4-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>A function that loads an image and returns the indices avoids repeating code.</p>
-<div id="05516e97" class="cell" data-execution_count="15">
+<div id="583ccceb" class="cell" data-execution_count="15">
 <div class="sourceCode cell-code" id="cb23"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> load(year_file):</span>
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    image <span class="op">=</span> rxr.open_rasterio(<span class="ss">f"data/images_landsat/</span><span class="sc">{</span>year_file<span class="sc">}</span><span class="ss">.tif"</span>, masked<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    image <span class="op">=</span> image.assign_coords(band<span class="op">=</span><span class="bu">list</span>(image.attrs[<span class="st">"long_name"</span>])).clip(<span class="bu">min</span><span class="op">=</span><span class="dv">0</span>, <span class="bu">max</span><span class="op">=</span><span class="dv">1</span>)</span>
@@ -1018,7 +1024,7 @@ Solutions
 <span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>idx85, idx25 <span class="op">=</span> load(<span class="st">"L05_1985"</span>), load(<span class="st">"L08_2025"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p><strong>Exercise 1</strong></p>
-<div id="a28b72bc" class="cell" data-fig-height="3.4" data-fig-width="9" data-execution_count="16">
+<div id="42ab2412" class="cell" data-fig-height="3.4" data-fig-width="9" data-execution_count="16">
 <div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>ndvi85 <span class="op">=</span> idx85[<span class="st">"NDVI"</span>]</span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Mean NDVI in 1985: </span><span class="sc">{</span><span class="bu">float</span>(ndvi85.mean())<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
 <span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1039,7 +1045,7 @@ Solutions
 </div>
 </div>
 <p><strong>Exercise 2</strong></p>
-<div id="714653c7" class="cell" data-execution_count="17">
+<div id="1ea522ce" class="cell" data-execution_count="17">
 <div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> water_km2(idx):</span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>    mask <span class="op">=</span> (idx[<span class="st">"MNDWI"</span>] <span class="op">&gt;</span> <span class="dv">0</span>) <span class="op">&amp;</span> (idx[<span class="st">"NDVI"</span>] <span class="op">&lt;</span> <span class="fl">0.1</span>)</span>
 <span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">float</span>(mask.<span class="bu">sum</span>()) <span class="op">*</span> <span class="dv">900</span> <span class="op">/</span> <span class="fl">1e6</span>        <span class="co"># 30 m x 30 m = 900 m² per pixel</span></span>
@@ -1053,7 +1059,7 @@ Open water 2025: 19.0 km²</code></pre>
 </div>
 <p>The two figures are close, which is expected for a study area dominated by the ocean, the river and its estuary. Differences of a few km² also reflect the tide and the season of the images, not only real change: a composite built from different dates mixes situations. Keep this limitation in mind before interpreting small changes.</p>
 <p><strong>Exercise 3</strong></p>
-<div id="a1593c53" class="cell" data-execution_count="18">
+<div id="4fdd0c54" class="cell" data-execution_count="18">
 <div class="sourceCode cell-code" id="cb28"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>built <span class="op">=</span> (idx25[<span class="st">"NDBI"</span>] <span class="op">&gt;</span> <span class="dv">0</span>) <span class="op">&amp;</span> (idx25[<span class="st">"NDVI"</span>] <span class="op">&lt;</span> <span class="fl">0.2</span>)</span>
 <span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>share <span class="op">=</span> <span class="dv">100</span> <span class="op">*</span> <span class="bu">float</span>(built.<span class="bu">sum</span>()) <span class="op">/</span> <span class="bu">float</span>(idx25[<span class="st">"NDVI"</span>].notnull().<span class="bu">sum</span>())</span>
 <span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Share of the area flagged as built-up: </span><span class="sc">{</span>share<span class="sc">:.1f}</span><span class="ss"> %"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -1061,7 +1067,7 @@ Open water 2025: 19.0 km²</code></pre>
 <pre><code>Share of the area flagged as built-up: 49.6 %</code></pre>
 </div>
 </div>
-<div id="291aef2e" class="cell" data-fig-height="3" data-fig-width="5.5" data-execution_count="19">
+<div id="fca9acb7" class="cell" data-fig-height="3" data-fig-width="5.5" data-execution_count="19">
 <div class="sourceCode cell-code" id="cb30"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>plt.figure(figsize<span class="op">=</span>(<span class="fl">5.5</span>, <span class="dv">3</span>))</span>
 <span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>plt.imshow(built.values, cmap<span class="op">=</span>mcolors.ListedColormap([<span class="st">"#f0f0eb"</span>, <span class="st">"#d06b66"</span>]))</span>
 <span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">"NDBI &gt; 0 and NDVI &lt; 0.2"</span>, loc<span class="op">=</span><span class="st">"left"</span>, fontsize<span class="op">=</span><span class="dv">11</span>)<span class="op">;</span> plt.axis(<span class="st">"off"</span>)<span class="op">;</span> plt.show()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -1086,6 +1092,50 @@ Open water 2025: 19.0 km²</code></pre>
 
 </main> <!-- /main -->
 <script>
+// English / French: language switch in the navbar, and French labels for the navbar and footer on /fr/ pages
+// (Quarto cannot give a sub-folder its own navbar). English is the default; the browser language is ignored.
+(function () {
+  var fr = document.documentElement.lang === "fr";
+  var off = document.querySelector('meta[name="quarto:offset"]');
+  var base = new URL(off ? off.content : "./", location.href);          // site root
+  var rel = decodeURIComponent(location.pathname).slice(base.pathname.length);
+  if (rel === "" || rel.slice(-1) === "/") rel += "index.html";
+  if (!/\.[a-z]+$/i.test(rel)) rel += ".html";                           // /publications -> publications.html
+  var inFr = rel.indexOf("fr/") === 0, name = inFr ? rel.slice(3) : rel;
+  var PAGES = { "index.html": "Accueil", "publications.html": "Publications", "projects.html": "Projets", "courses.html": "Cours et guides", "cv.html": "CV" };
+  function page(n, french) { return new URL((french ? "fr/" : "") + n, base).href; }
+
+  if (fr) {
+    document.querySelectorAll(".navbar a[href]").forEach(function (a) {
+      var n = a.getAttribute("href").split("#")[0].split("/").pop() || "index.html";
+      if (n === "") n = "index.html";
+      var label = a.querySelector(".menu-text");
+      if (PAGES[n] && (label || a.classList.contains("navbar-brand"))) {
+        a.href = page(n, true);
+        if (label) label.textContent = PAGES[n];
+      }
+    });
+    document.querySelectorAll(".nav-footer a").forEach(function (a) {
+      if (a.textContent.trim() === "Email") a.textContent = "E-mail";
+    });
+  }
+
+  if (PAGES[name]) {                                                     // pages that exist in both languages
+    var list = document.querySelector(".navbar-nav");
+    if (list) {
+      var li = document.createElement("li"), a = document.createElement("a");
+      li.className = "nav-item"; a.className = "nav-link lang-switch";
+      a.href = page(name, !inFr);
+      a.lang = inFr ? "en" : "fr"; a.hreflang = a.lang;
+      a.title = inFr ? "English version" : "Version française";
+      a.innerHTML = '<span class="menu-text">' + (inFr ? "EN" : "FR") + "</span>";
+      a.addEventListener("click", function () { try { localStorage.setItem("siteLang", inFr ? "en" : "fr"); } catch (e) {} });
+      li.appendChild(a); list.appendChild(li);
+    }
+  }
+})();
+</script>
+<script>
 (function () {
   var main = document.querySelector("main.content"), wrap = document.getElementById("quarto-content");
   if (!main || !wrap || main.querySelector(".intro")) return;
@@ -1094,11 +1144,12 @@ Open water 2025: 19.0 km²</code></pre>
   });
   if (heads.length < 2) return;
 
-  var KEY = "side-nav-collapsed";
+  var KEY = "side-nav-collapsed", FR = document.documentElement.lang === "fr";
+  var T_PAGE = FR ? "Sur cette page" : "On this page", T_SHOW = FR ? "Afficher les sections" : "Show sections", T_HIDE = FR ? "Masquer les sections" : "Hide sections";
   var nav = document.createElement("nav");
-  nav.id = "side-nav"; nav.setAttribute("aria-label", "On this page");
+  nav.id = "side-nav"; nav.setAttribute("aria-label", T_PAGE);
   nav.innerHTML = '<button type="button" class="side-toggle" aria-controls="side-list" aria-expanded="true">' +
-    '<span class="side-chevron" aria-hidden="true"></span><span class="side-title">On this page</span></button>' +
+    '<span class="side-chevron" aria-hidden="true"></span><span class="side-title">' + T_PAGE + '</span></button>' +
     '<ul id="side-list"></ul>';
   var list = nav.querySelector("ul"), links = {};
   heads.forEach(function (h) {
@@ -1113,7 +1164,7 @@ Open water 2025: 19.0 km²</code></pre>
   function set(collapsed) {
     document.body.classList.toggle("side-collapsed", collapsed);
     btn.setAttribute("aria-expanded", String(!collapsed));
-    btn.title = collapsed ? "Show sections" : "Hide sections";
+    btn.title = collapsed ? T_SHOW : T_HIDE;
     try { localStorage.setItem(KEY, collapsed ? "1" : "0"); } catch (e) {}
   }
   var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
@@ -1149,6 +1200,20 @@ document.querySelectorAll("a[href]").forEach(function (a) {
 // The form is sent through Web3Forms; paste the public access key below.
 // While the key is empty, the form falls back to the visitor's mail client.
 (function () {
+  var FR = document.documentElement.lang === "fr";
+  // display strings (the message sent to the site owner stays in English)
+  var TXT = FR ? {
+    copy: "Demander une copie", presentation: "Demander la présentation", report: "Demander le rapport",
+    name: "Nom", email: "E-mail", inst: "Institution", opt: "(facultatif)", msg: "Message", ph: "Pour quel usage ?",
+    close: "Fermer", send: "Envoyer la demande", sending: "Envoi…", sent: "Envoyé",
+    invalid: "Merci d’indiquer votre nom et une adresse e-mail valide.", ok: "Merci. Votre demande a été envoyée.", fail: "Échec de l’envoi. Merci de réessayer plus tard."
+  } : {
+    copy: "Request a copy", presentation: "Request the presentation", report: "Request the report",
+    name: "Name", email: "Email", inst: "Institution", opt: "(optional)", msg: "Message", ph: "What would you like to use it for?",
+    close: "Close", send: "Send request", sending: "Sending...", sent: "Sent",
+    invalid: "Please enter your name and a valid email address.", ok: "Thank you. Your request has been sent.", fail: "Sending failed. Please try again later."
+  };
+  var LABELS = { "Request a copy": TXT.copy, "Request presentation": TXT.presentation, "Request report": TXT.report };
   var ACCESS_KEY = "59d1888f-85e0-48f4-aeb3-9bd40a5980d0";
   var FALLBACK_TO = "09.bachir.diop.10@gmail.com";
   var items = Array.prototype.filter.call(document.querySelectorAll(".pubs p, .entry .go p"), function (p) { return p.querySelector(".req-here") && !p.closest("details"); });
@@ -1158,15 +1223,15 @@ document.querySelectorAll("a[href]").forEach(function (a) {
   dlg.className = "req";
   dlg.innerHTML =
     '<form method="dialog" class="req-form" novalidate>' +
-    '<h3 class="req-title">Request a copy</h3>' +
+    '<h3 class="req-title">' + TXT.copy + '</h3>' +
     '<p class="req-ref"></p>' +
-    '<label>Name<input name="name" required autocomplete="name"></label>' +
-    '<label>Email<input name="email" type="email" required autocomplete="email"></label>' +
-    '<label>Institution <span>(optional)</span><input name="institution" autocomplete="organization"></label>' +
-    '<label>Message <span>(optional)</span><textarea name="message" rows="3" placeholder="What would you like to use it for?"></textarea></label>' +
+    '<label>' + TXT.name + '<input name="name" required autocomplete="name"></label>' +
+    '<label>' + TXT.email + '<input name="email" type="email" required autocomplete="email"></label>' +
+    '<label>' + TXT.inst + ' <span>' + TXT.opt + '</span><input name="institution" autocomplete="organization"></label>' +
+    '<label>' + TXT.msg + ' <span>' + TXT.opt + '</span><textarea name="message" rows="3" placeholder="' + TXT.ph + '"></textarea></label>' +
     '<input type="checkbox" name="botcheck" class="req-trap" tabindex="-1" autocomplete="off" aria-hidden="true">' +
     '<p class="req-status" role="status"></p>' +
-    '<div class="req-actions"><button type="button" class="req-cancel">Close</button><button type="submit" class="req-send">Send request</button></div>' +
+    '<div class="req-actions"><button type="button" class="req-cancel">' + TXT.close + '</button><button type="submit" class="req-send">' + TXT.send + '</button></div>' +
     '</form>';
   document.body.appendChild(dlg);
 
@@ -1175,8 +1240,8 @@ document.querySelectorAll("a[href]").forEach(function (a) {
   function kind0() { return kindNow; }
 
   function open(text, kind) {
-    kindNow = kind || "Request a copy"; current = text; title.textContent = kind === "Request presentation" ? "Request the presentation" : kind === "Request report" ? "Request the report" : "Request a copy"; ref.textContent = text; status.textContent = ""; status.className = "req-status";
-    send.disabled = false; send.textContent = "Send request";
+    kindNow = kind || "Request a copy"; current = text; title.textContent = LABELS[kind] || TXT.copy; ref.textContent = text; status.textContent = ""; status.className = "req-status";
+    send.disabled = false; send.textContent = TXT.send;
     dlg.showModal();
   }
   dlg.querySelector(".req-cancel").addEventListener("click", function () { dlg.close(); });
@@ -1186,7 +1251,7 @@ document.querySelectorAll("a[href]").forEach(function (a) {
     e.preventDefault();
     var f = form.elements;
     if (!f.name.value.trim() || !/^\S+@\S+\.\S+$/.test(f.email.value.trim())) {
-      status.className = "req-status err"; status.textContent = "Please enter your name and a valid email address."; return;
+      status.className = "req-status err"; status.textContent = TXT.invalid; return;
     }
     var body = kind0() + " for: " + current + "\n\nName: " + f.name.value.trim() +
       "\nEmail: " + f.email.value.trim() + "\nInstitution: " + f.institution.value.trim() +
@@ -1195,7 +1260,7 @@ document.querySelectorAll("a[href]").forEach(function (a) {
       location.href = "mailto:" + FALLBACK_TO + "?subject=" + encodeURIComponent(kind0() + ": " + current.slice(0, 90)) + "&body=" + encodeURIComponent(body);
       return;
     }
-    send.disabled = true; send.textContent = "Sending...";
+    send.disabled = true; send.textContent = TXT.sending;
     fetch("https://api.web3forms.com/submit", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
@@ -1206,12 +1271,12 @@ document.querySelectorAll("a[href]").forEach(function (a) {
       })
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j.success) throw new Error();
-      status.className = "req-status ok"; status.textContent = "Thank you. Your request has been sent.";
-      send.textContent = "Sent"; form.reset();
+      status.className = "req-status ok"; status.textContent = TXT.ok;
+      send.textContent = TXT.sent; form.reset();
       setTimeout(function () { dlg.close(); }, 1500);
     }).catch(function () {
-      send.disabled = false; send.textContent = "Send request";
-      status.className = "req-status err"; status.textContent = "Sending failed. Please try again later.";
+      send.disabled = false; send.textContent = TXT.send;
+      status.className = "req-status err"; status.textContent = TXT.fail;
     });
   });
 
@@ -1221,40 +1286,10 @@ document.querySelectorAll("a[href]").forEach(function (a) {
     if (/\[Supplementary material\]/.test(t)) return;
     var b = document.createElement("button");
     var label = span.getAttribute("data-label") || "Request a copy";
-    b.type = "button"; b.className = "req-btn"; b.textContent = label;
+    b.type = "button"; b.className = "req-btn"; b.textContent = LABELS[label] || label;
     b.addEventListener("click", function () { open(t, label); });
     p.appendChild(document.createTextNode(" ")); p.appendChild(b);
   });
-})();
-</script>
-<!-- ArtiBot: "Request a document" chat widget (free plan). To remove it, delete the line
-     "- assets/artibot.html" from include-after-body in _quarto.yml. -->
-<script type="text/javascript">!function(t,e){t.artibotApi={l:[],t:[],on:function(){this.l.push(arguments)},trigger:function(){this.t.push(arguments)}};var a=!1,i=e.createElement("script");i.async=!0,i.type="text/javascript",i.src="https://app.artibot.ai/loader.js",e.getElementsByTagName("head").item(0).appendChild(i),i.onreadystatechange=i.onload=function(){if(!(a||this.readyState&&"loaded"!=this.readyState&&"complete"!=this.readyState)){new window.ArtiBot({i:"fbe27081-6908-41c5-a187-3dbf0434f0ab"});a=!0}}}(window,document);</script>
-<style>
-/* ArtiBot launcher: small button in the navbar, right after the search icon */
-html body [class*="artibot-launcher-bubble"][class*="artibot-launcher"][class*="artibot"] { display: none !important; }
-html body button[class*="artibot-launcher"][class*="artibot-launcher"][class*="artibot"] {
-  transform: scale(.55) !important; transform-origin: top left !important;
-  right: auto !important; bottom: auto !important; transition: opacity .2s !important;
-}
-</style>
-<script>
-(function () {
-  function place() {
-    var l = document.querySelector('button[class*="artibot-launcher"]');
-    var s = document.querySelector('.aa-DetachedSearchButton');
-    if (!l || !s) return;
-    var r = s.getBoundingClientRect(), size = 33;
-    var left = window.innerWidth < 992 ? r.left - size - 8 : r.right + 8; // phones: just before the search icon
-    var h = document.getElementById('quarto-header');
-    var hidden = h && h.classList.contains('headroom--unpinned');
-    l.style.setProperty('left', left + 'px', 'important');
-    l.style.setProperty('top', (r.top + r.height / 2 - size / 2) + 'px', 'important');
-    l.style.setProperty('opacity', hidden ? '0' : '1', 'important');
-    l.style.setProperty('pointer-events', hidden ? 'none' : 'auto', 'important');
-  }
-  setInterval(place, 250);
-  window.addEventListener('resize', place);
 })();
 </script>
 <script>

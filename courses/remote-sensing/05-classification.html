@@ -102,6 +102,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
+<!-- English and French versions are written by hand: ask browsers and translation tools (Google, Edge, DeepL…) not to translate the pages -->
+<meta name="google" content="notranslate">
+<script>document.documentElement.setAttribute("translate", "no"); document.documentElement.classList.add("notranslate");</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" integrity="sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==" crossorigin="anonymous"></script>
 
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
@@ -197,6 +200,9 @@ window.Quarto = {
 
 
 
+<div style="text-align:right; margin:0 0 .5rem;">
+<p><a href="../../courses/remote-sensing/05-classification.fr.html" lang="fr" hreflang="fr">Français</a></p>
+</div>
 <div class="course-top">
 <p><span class="kicker">Remote sensing course · Chapter 5 of 5</span></p>
 <section id="land-cover-mapping-with-random-forest" class="level1">
@@ -317,7 +323,7 @@ Check the licence of your reference imagery
 </section>
 <section id="build-the-training-table-in-python" class="level2">
 <h2 data-anchor-id="build-the-training-table-in-python">Build the training table in Python</h2>
-<div id="25ed5676" class="cell" data-execution_count="2">
+<div id="0ee555ba" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> geopandas <span class="im">as</span> gpd</span>
@@ -332,7 +338,7 @@ Check the licence of your reference imagery
 <section id="load-the-image-and-the-points" class="level3">
 <h3 data-anchor-id="load-the-image-and-the-points">Load the image and the points</h3>
 <p>The points must be in the same coordinate system as the image, or they would be placed at the wrong location. We reproject them to the CRS of the raster whatever their original system.</p>
-<div id="b5590700" class="cell" data-execution_count="3">
+<div id="1a77c4af" class="cell" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>points <span class="op">=</span> gpd.read_file(points_path).dropna(subset<span class="op">=</span>[<span class="st">"class_id"</span>])</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>points[<span class="st">"class_id"</span>] <span class="op">=</span> points[<span class="st">"class_id"</span>].astype(<span class="bu">int</span>)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -360,7 +366,7 @@ Name: count, dtype: int64</code></pre>
 <section id="sample-the-pixel-values" class="level3">
 <h3 data-anchor-id="sample-the-pixel-values">Sample the pixel values</h3>
 <p><code>rasterio</code> can read the value of every band at a list of coordinates. Each row of the resulting table is a point, each column a band, and a last column holds the class to predict.</p>
-<div id="54f08150" class="cell" data-execution_count="4">
+<div id="a0ceb69e" class="cell" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>coords <span class="op">=</span> [(g.x, g.y) <span class="cf">for</span> g <span class="kw">in</span> points.geometry]</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> rasterio.<span class="bu">open</span>(image_path) <span class="im">as</span> src:</span>
@@ -462,7 +468,7 @@ Keep the order
 <section id="clean-the-data" class="level3">
 <h3 data-anchor-id="clean-the-data">Clean the data</h3>
 <p>Some points may fall on a pixel without valid data (masked, or just outside the image). These rows hold missing or infinite values and must be removed before training.</p>
-<div id="fb1359e8" class="cell" data-execution_count="5">
+<div id="4c032bfb" class="cell" data-execution_count="5">
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>samples <span class="op">=</span> samples.replace([np.inf, <span class="op">-</span>np.inf], np.nan).dropna().reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Valid points after cleaning: </span><span class="sc">{</span><span class="bu">len</span>(samples)<span class="sc">}</span><span class="ss">"</span>)</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>samples[<span class="st">"class_id"</span>].<span class="bu">map</span>(CLASSES).value_counts()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -482,7 +488,7 @@ Name: count, dtype: int64</code></pre>
 <section id="features-target-and-split" class="level3">
 <h3 data-anchor-id="features-target-and-split">Features, target and split</h3>
 <p>As in chapter 4, <code>X</code> holds the features (the six bands) and <code>y</code> the target. <code>stratify=y</code> keeps the same proportion of classes in the training and test sets, which matters when some classes have fewer points.</p>
-<div id="c6a2a0f7" class="cell" data-execution_count="6">
+<div id="40440b6a" class="cell" data-execution_count="6">
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> samples[band_names]</span>
@@ -532,7 +538,7 @@ Figure&nbsp;1: The training points on the 2025 Landsat composite (true colour).
 <section id="train-a-random-forest" class="level2">
 <h2 data-anchor-id="train-a-random-forest">Train a Random Forest</h2>
 <p>We train a <strong>Random Forest</strong>, described in the previous chapter. <code>n_estimators</code> sets the number of trees, and the other hyperparameters are left at their defaults for now.</p>
-<div id="c014530f" class="cell" data-execution_count="8">
+<div id="a0d668ec" class="cell" data-execution_count="8">
 <div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestClassifier</span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>rf <span class="op">=</span> RandomForestClassifier(n_estimators<span class="op">=</span><span class="dv">300</span>, random_state<span class="op">=</span><span class="dv">42</span>, n_jobs<span class="op">=-</span><span class="dv">1</span>)</span>
@@ -544,7 +550,7 @@ Figure&nbsp;1: The training points on the 2025 Landsat composite (true colour).
 <section id="evaluate-on-the-test-set" class="level3">
 <h3 data-anchor-id="evaluate-on-the-test-set">Evaluate on the test set</h3>
 <p>We apply the model to the <strong>test set</strong>, which it has never seen, to get an honest estimate of its performance. We compute the <strong>accuracy</strong>, the <strong>kappa</strong>, and the <strong>precision</strong>, <strong>recall</strong> and <strong>F1-score</strong> of each class.</p>
-<div id="fb902714" class="cell" data-execution_count="9">
+<div id="b6527b63" class="cell" data-execution_count="9">
 <div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> accuracy_score, cohen_kappa_score, classification_report</span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>names <span class="op">=</span> [CLASSES[c] <span class="cf">for</span> c <span class="kw">in</span> <span class="bu">sorted</span>(CLASSES)]</span>
@@ -643,7 +649,7 @@ How to read it
 </tr>
 </tbody>
 </table>
-<div id="98437367" class="cell" data-execution_count="11">
+<div id="a558e601" class="cell" data-execution_count="11">
 <div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> randint</span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> RandomizedSearchCV</span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -670,7 +676,7 @@ Best cross-validated accuracy: 0.909</code></pre>
 </div>
 </div>
 <p>Now compare the tuned model with the default one, both on the test set.</p>
-<div id="a6f191a8" class="cell" data-execution_count="12">
+<div id="f91e8fd7" class="cell" data-execution_count="12">
 <div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> cross_val_score</span>
 <span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>best_rf <span class="op">=</span> search.best_estimator_</span>
@@ -757,7 +763,7 @@ Figure&nbsp;3: Importance of each band in the tuned Random Forest.
 <pre class="text"><code>Stripe of N rows  -&gt;  reshape to (N x columns, bands)  -&gt;  predict
                   -&gt;  reshape to (N, columns)  -&gt;  write to the output raster</code></pre>
 <p>This works for an image of any size, whatever the available memory.</p>
-<div id="3bebb13b" class="cell" data-execution_count="14">
+<div id="cdf9a19c" class="cell" data-execution_count="14">
 <div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.base <span class="im">import</span> clone</span>
 <span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> rasterio.windows <span class="im">import</span> Window</span>
 <span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -793,7 +799,7 @@ Figure&nbsp;3: Importance of each band in the tuned Random Forest.
 <section id="quick-check" class="level3">
 <h3 data-anchor-id="quick-check">Quick check</h3>
 <p>We reopen the result to check its structure and count the pixels per class.</p>
-<div id="a8b057fd" class="cell" data-execution_count="15">
+<div id="9ec2893a" class="cell" data-execution_count="15">
 <div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> rasterio.<span class="bu">open</span>(output_path) <span class="im">as</span> src:</span>
 <span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>    classified <span class="op">=</span> src.read(<span class="dv">1</span>)</span>
 <span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    pixel_size <span class="op">=</span> <span class="bu">abs</span>(src.transform.a)</span>
@@ -864,7 +870,7 @@ Figure&nbsp;4: Land cover of the study area in 2025, from a Random Forest classi
 \text{Area}_c = N_c \times (\text{pixel size})^2
 \]</span></p>
 <p>Because the image is in a metric projection (UTM), the pixel size is the true size on the ground. This is why we exported the composites in UTM in chapter 2: counting pixels in Web Mercator would overestimate every area by about 8 % at this latitude.</p>
-<div id="2c2c5b26" class="cell" data-execution_count="17">
+<div id="9a4a289f" class="cell" data-execution_count="17">
 <div class="sourceCode cell-code" id="cb29"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>pixel_m2 <span class="op">=</span> pixel_size <span class="op">**</span> <span class="dv">2</span></span>
 <span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>area <span class="op">=</span> pd.DataFrame({</span>
 <span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Code"</span>: codes,</span>
@@ -966,7 +972,7 @@ Figure&nbsp;5: Share of the study area covered by each class.
 <section id="vectorise-the-result-optional" class="level2">
 <h2 data-anchor-id="vectorise-the-result-optional">Vectorise the result (optional)</h2>
 <p>The raster can be converted to <strong>polygons</strong> with <code>rasterio.features.shapes()</code>, to open it in QGIS as a GeoPackage, query its attributes or integrate it into an existing GIS.</p>
-<div id="1cccfc16" class="cell" data-execution_count="19">
+<div id="9beace3a" class="cell" data-execution_count="19">
 <div class="sourceCode cell-code" id="cb32"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> rasterio.features <span class="im">import</span> shapes</span>
 <span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> shapely.geometry <span class="im">import</span> shape</span>
 <span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a></span>
@@ -1061,6 +1067,50 @@ Figure&nbsp;5: Share of the study area covered by each class.
 
 </main> <!-- /main -->
 <script>
+// English / French: language switch in the navbar, and French labels for the navbar and footer on /fr/ pages
+// (Quarto cannot give a sub-folder its own navbar). English is the default; the browser language is ignored.
+(function () {
+  var fr = document.documentElement.lang === "fr";
+  var off = document.querySelector('meta[name="quarto:offset"]');
+  var base = new URL(off ? off.content : "./", location.href);          // site root
+  var rel = decodeURIComponent(location.pathname).slice(base.pathname.length);
+  if (rel === "" || rel.slice(-1) === "/") rel += "index.html";
+  if (!/\.[a-z]+$/i.test(rel)) rel += ".html";                           // /publications -> publications.html
+  var inFr = rel.indexOf("fr/") === 0, name = inFr ? rel.slice(3) : rel;
+  var PAGES = { "index.html": "Accueil", "publications.html": "Publications", "projects.html": "Projets", "courses.html": "Cours et guides", "cv.html": "CV" };
+  function page(n, french) { return new URL((french ? "fr/" : "") + n, base).href; }
+
+  if (fr) {
+    document.querySelectorAll(".navbar a[href]").forEach(function (a) {
+      var n = a.getAttribute("href").split("#")[0].split("/").pop() || "index.html";
+      if (n === "") n = "index.html";
+      var label = a.querySelector(".menu-text");
+      if (PAGES[n] && (label || a.classList.contains("navbar-brand"))) {
+        a.href = page(n, true);
+        if (label) label.textContent = PAGES[n];
+      }
+    });
+    document.querySelectorAll(".nav-footer a").forEach(function (a) {
+      if (a.textContent.trim() === "Email") a.textContent = "E-mail";
+    });
+  }
+
+  if (PAGES[name]) {                                                     // pages that exist in both languages
+    var list = document.querySelector(".navbar-nav");
+    if (list) {
+      var li = document.createElement("li"), a = document.createElement("a");
+      li.className = "nav-item"; a.className = "nav-link lang-switch";
+      a.href = page(name, !inFr);
+      a.lang = inFr ? "en" : "fr"; a.hreflang = a.lang;
+      a.title = inFr ? "English version" : "Version française";
+      a.innerHTML = '<span class="menu-text">' + (inFr ? "EN" : "FR") + "</span>";
+      a.addEventListener("click", function () { try { localStorage.setItem("siteLang", inFr ? "en" : "fr"); } catch (e) {} });
+      li.appendChild(a); list.appendChild(li);
+    }
+  }
+})();
+</script>
+<script>
 (function () {
   var main = document.querySelector("main.content"), wrap = document.getElementById("quarto-content");
   if (!main || !wrap || main.querySelector(".intro")) return;
@@ -1069,11 +1119,12 @@ Figure&nbsp;5: Share of the study area covered by each class.
   });
   if (heads.length < 2) return;
 
-  var KEY = "side-nav-collapsed";
+  var KEY = "side-nav-collapsed", FR = document.documentElement.lang === "fr";
+  var T_PAGE = FR ? "Sur cette page" : "On this page", T_SHOW = FR ? "Afficher les sections" : "Show sections", T_HIDE = FR ? "Masquer les sections" : "Hide sections";
   var nav = document.createElement("nav");
-  nav.id = "side-nav"; nav.setAttribute("aria-label", "On this page");
+  nav.id = "side-nav"; nav.setAttribute("aria-label", T_PAGE);
   nav.innerHTML = '<button type="button" class="side-toggle" aria-controls="side-list" aria-expanded="true">' +
-    '<span class="side-chevron" aria-hidden="true"></span><span class="side-title">On this page</span></button>' +
+    '<span class="side-chevron" aria-hidden="true"></span><span class="side-title">' + T_PAGE + '</span></button>' +
     '<ul id="side-list"></ul>';
   var list = nav.querySelector("ul"), links = {};
   heads.forEach(function (h) {
@@ -1088,7 +1139,7 @@ Figure&nbsp;5: Share of the study area covered by each class.
   function set(collapsed) {
     document.body.classList.toggle("side-collapsed", collapsed);
     btn.setAttribute("aria-expanded", String(!collapsed));
-    btn.title = collapsed ? "Show sections" : "Hide sections";
+    btn.title = collapsed ? T_SHOW : T_HIDE;
     try { localStorage.setItem(KEY, collapsed ? "1" : "0"); } catch (e) {}
   }
   var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
@@ -1124,6 +1175,20 @@ document.querySelectorAll("a[href]").forEach(function (a) {
 // The form is sent through Web3Forms; paste the public access key below.
 // While the key is empty, the form falls back to the visitor's mail client.
 (function () {
+  var FR = document.documentElement.lang === "fr";
+  // display strings (the message sent to the site owner stays in English)
+  var TXT = FR ? {
+    copy: "Demander une copie", presentation: "Demander la présentation", report: "Demander le rapport",
+    name: "Nom", email: "E-mail", inst: "Institution", opt: "(facultatif)", msg: "Message", ph: "Pour quel usage ?",
+    close: "Fermer", send: "Envoyer la demande", sending: "Envoi…", sent: "Envoyé",
+    invalid: "Merci d’indiquer votre nom et une adresse e-mail valide.", ok: "Merci. Votre demande a été envoyée.", fail: "Échec de l’envoi. Merci de réessayer plus tard."
+  } : {
+    copy: "Request a copy", presentation: "Request the presentation", report: "Request the report",
+    name: "Name", email: "Email", inst: "Institution", opt: "(optional)", msg: "Message", ph: "What would you like to use it for?",
+    close: "Close", send: "Send request", sending: "Sending...", sent: "Sent",
+    invalid: "Please enter your name and a valid email address.", ok: "Thank you. Your request has been sent.", fail: "Sending failed. Please try again later."
+  };
+  var LABELS = { "Request a copy": TXT.copy, "Request presentation": TXT.presentation, "Request report": TXT.report };
   var ACCESS_KEY = "59d1888f-85e0-48f4-aeb3-9bd40a5980d0";
   var FALLBACK_TO = "09.bachir.diop.10@gmail.com";
   var items = Array.prototype.filter.call(document.querySelectorAll(".pubs p, .entry .go p"), function (p) { return p.querySelector(".req-here") && !p.closest("details"); });
@@ -1133,15 +1198,15 @@ document.querySelectorAll("a[href]").forEach(function (a) {
   dlg.className = "req";
   dlg.innerHTML =
     '<form method="dialog" class="req-form" novalidate>' +
-    '<h3 class="req-title">Request a copy</h3>' +
+    '<h3 class="req-title">' + TXT.copy + '</h3>' +
     '<p class="req-ref"></p>' +
-    '<label>Name<input name="name" required autocomplete="name"></label>' +
-    '<label>Email<input name="email" type="email" required autocomplete="email"></label>' +
-    '<label>Institution <span>(optional)</span><input name="institution" autocomplete="organization"></label>' +
-    '<label>Message <span>(optional)</span><textarea name="message" rows="3" placeholder="What would you like to use it for?"></textarea></label>' +
+    '<label>' + TXT.name + '<input name="name" required autocomplete="name"></label>' +
+    '<label>' + TXT.email + '<input name="email" type="email" required autocomplete="email"></label>' +
+    '<label>' + TXT.inst + ' <span>' + TXT.opt + '</span><input name="institution" autocomplete="organization"></label>' +
+    '<label>' + TXT.msg + ' <span>' + TXT.opt + '</span><textarea name="message" rows="3" placeholder="' + TXT.ph + '"></textarea></label>' +
     '<input type="checkbox" name="botcheck" class="req-trap" tabindex="-1" autocomplete="off" aria-hidden="true">' +
     '<p class="req-status" role="status"></p>' +
-    '<div class="req-actions"><button type="button" class="req-cancel">Close</button><button type="submit" class="req-send">Send request</button></div>' +
+    '<div class="req-actions"><button type="button" class="req-cancel">' + TXT.close + '</button><button type="submit" class="req-send">' + TXT.send + '</button></div>' +
     '</form>';
   document.body.appendChild(dlg);
 
@@ -1150,8 +1215,8 @@ document.querySelectorAll("a[href]").forEach(function (a) {
   function kind0() { return kindNow; }
 
   function open(text, kind) {
-    kindNow = kind || "Request a copy"; current = text; title.textContent = kind === "Request presentation" ? "Request the presentation" : kind === "Request report" ? "Request the report" : "Request a copy"; ref.textContent = text; status.textContent = ""; status.className = "req-status";
-    send.disabled = false; send.textContent = "Send request";
+    kindNow = kind || "Request a copy"; current = text; title.textContent = LABELS[kind] || TXT.copy; ref.textContent = text; status.textContent = ""; status.className = "req-status";
+    send.disabled = false; send.textContent = TXT.send;
     dlg.showModal();
   }
   dlg.querySelector(".req-cancel").addEventListener("click", function () { dlg.close(); });
@@ -1161,7 +1226,7 @@ document.querySelectorAll("a[href]").forEach(function (a) {
     e.preventDefault();
     var f = form.elements;
     if (!f.name.value.trim() || !/^\S+@\S+\.\S+$/.test(f.email.value.trim())) {
-      status.className = "req-status err"; status.textContent = "Please enter your name and a valid email address."; return;
+      status.className = "req-status err"; status.textContent = TXT.invalid; return;
     }
     var body = kind0() + " for: " + current + "\n\nName: " + f.name.value.trim() +
       "\nEmail: " + f.email.value.trim() + "\nInstitution: " + f.institution.value.trim() +
@@ -1170,7 +1235,7 @@ document.querySelectorAll("a[href]").forEach(function (a) {
       location.href = "mailto:" + FALLBACK_TO + "?subject=" + encodeURIComponent(kind0() + ": " + current.slice(0, 90)) + "&body=" + encodeURIComponent(body);
       return;
     }
-    send.disabled = true; send.textContent = "Sending...";
+    send.disabled = true; send.textContent = TXT.sending;
     fetch("https://api.web3forms.com/submit", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
@@ -1181,12 +1246,12 @@ document.querySelectorAll("a[href]").forEach(function (a) {
       })
     }).then(function (r) { return r.json(); }).then(function (j) {
       if (!j.success) throw new Error();
-      status.className = "req-status ok"; status.textContent = "Thank you. Your request has been sent.";
-      send.textContent = "Sent"; form.reset();
+      status.className = "req-status ok"; status.textContent = TXT.ok;
+      send.textContent = TXT.sent; form.reset();
       setTimeout(function () { dlg.close(); }, 1500);
     }).catch(function () {
-      send.disabled = false; send.textContent = "Send request";
-      status.className = "req-status err"; status.textContent = "Sending failed. Please try again later.";
+      send.disabled = false; send.textContent = TXT.send;
+      status.className = "req-status err"; status.textContent = TXT.fail;
     });
   });
 
@@ -1196,40 +1261,10 @@ document.querySelectorAll("a[href]").forEach(function (a) {
     if (/\[Supplementary material\]/.test(t)) return;
     var b = document.createElement("button");
     var label = span.getAttribute("data-label") || "Request a copy";
-    b.type = "button"; b.className = "req-btn"; b.textContent = label;
+    b.type = "button"; b.className = "req-btn"; b.textContent = LABELS[label] || label;
     b.addEventListener("click", function () { open(t, label); });
     p.appendChild(document.createTextNode(" ")); p.appendChild(b);
   });
-})();
-</script>
-<!-- ArtiBot: "Request a document" chat widget (free plan). To remove it, delete the line
-     "- assets/artibot.html" from include-after-body in _quarto.yml. -->
-<script type="text/javascript">!function(t,e){t.artibotApi={l:[],t:[],on:function(){this.l.push(arguments)},trigger:function(){this.t.push(arguments)}};var a=!1,i=e.createElement("script");i.async=!0,i.type="text/javascript",i.src="https://app.artibot.ai/loader.js",e.getElementsByTagName("head").item(0).appendChild(i),i.onreadystatechange=i.onload=function(){if(!(a||this.readyState&&"loaded"!=this.readyState&&"complete"!=this.readyState)){new window.ArtiBot({i:"fbe27081-6908-41c5-a187-3dbf0434f0ab"});a=!0}}}(window,document);</script>
-<style>
-/* ArtiBot launcher: small button in the navbar, right after the search icon */
-html body [class*="artibot-launcher-bubble"][class*="artibot-launcher"][class*="artibot"] { display: none !important; }
-html body button[class*="artibot-launcher"][class*="artibot-launcher"][class*="artibot"] {
-  transform: scale(.55) !important; transform-origin: top left !important;
-  right: auto !important; bottom: auto !important; transition: opacity .2s !important;
-}
-</style>
-<script>
-(function () {
-  function place() {
-    var l = document.querySelector('button[class*="artibot-launcher"]');
-    var s = document.querySelector('.aa-DetachedSearchButton');
-    if (!l || !s) return;
-    var r = s.getBoundingClientRect(), size = 33;
-    var left = window.innerWidth < 992 ? r.left - size - 8 : r.right + 8; // phones: just before the search icon
-    var h = document.getElementById('quarto-header');
-    var hidden = h && h.classList.contains('headroom--unpinned');
-    l.style.setProperty('left', left + 'px', 'important');
-    l.style.setProperty('top', (r.top + r.height / 2 - size / 2) + 'px', 'important');
-    l.style.setProperty('opacity', hidden ? '0' : '1', 'important');
-    l.style.setProperty('pointer-events', hidden ? 'none' : 'auto', 'important');
-  }
-  setInterval(place, 250);
-  window.addEventListener('resize', place);
 })();
 </script>
 <script>

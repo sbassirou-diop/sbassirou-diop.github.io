@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.4.552">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Caler le modèle pluie-débit GR4J sur les débits observés avec le KGE, puis faire de même avec IHACRES.">
+
+<title>Calage du modèle | Cours de modélisation hydro-climatique</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark.min.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+<!-- English and French versions are written by hand: ask browsers and translation tools (Google, Edge, DeepL…) not to translate the pages -->
+<meta name="google" content="notranslate">
+<script>document.documentElement.setAttribute("translate", "no"); document.documentElement.classList.add("notranslate");</script>
+
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="hydro.css">
+<meta property="og:title" content="Calage du modèle | Cours de modélisation hydro-climatique">
+<meta property="og:description" content="Caler le modèle pluie-débit GR4J sur les débits observés avec le KGE, puis faire de même avec IHACRES.">
+<meta property="og:site_name" content="S. Bassirou Diop">
+</head>
+
+<body class="nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-md " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">S. Bassirou Diop</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../courses.html"> 
+<span class="menu-text">Courses &amp; Guides</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+          <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content column-page" id="quarto-document-content">
+
+
+
+
+<div style="text-align:right; margin:0 0 .5rem;">
+<p><a href="../../courses/hydro-modelling/04-calibration.html" lang="en" hreflang="en">English</a></p>
+</div>
+<div class="course-top">
+<p><span class="kicker">Cours de modélisation hydro-climatique · Chapitre 4 sur 7</span></p>
+<section id="calage-du-modèle-hydrologique-sur-la-période-historique" class="level1">
+<h1>Calage du modèle hydrologique sur la période historique</h1>
+<div class="lead-in">
+<p>Caler le modèle pluie-débit GR4J sur les débits observés avec le KGE, puis faire de même avec IHACRES.</p>
+</div>
+</section>
+</div>
+<section id="charger-les-bibliothèques-nécessaires" class="level2">
+<h2 data-anchor-id="charger-les-bibliothèques-nécessaires">Charger les bibliothèques nécessaires</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(airGR)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lubridate)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="charger-les-données-dobservation-prétraitées" class="level2">
+<h2 data-anchor-id="charger-les-données-dobservation-prétraitées">Charger les données d’observation prétraitées</h2>
+<p>Comme décrit dans la <a href="../../courses/hydro-modelling/03-database.fr.html#sec-exportpreprocessed"><strong>section sur la base de données</strong></a>, les jeux de données prétraités peuvent être rechargés efficacement avec la fonction <strong><code>readRDS()</code></strong>. Dans le bloc de code ci-dessous, nous rechargeons le jeu de données hydro-climatiques historiques préparé et exporté précédemment. Ce jeu de données sert d’entrée au calage des modèles hydrologiques dans les étapes suivantes.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>hist_obs <span class="ot">=</span> <span class="fu">readRDS</span>(<span class="st">"output_preprocessed/processed_obsdata_lez.rds"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(hist_obs)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>'data.frame':   10592 obs. of  5 variables:
+ $ Date: Date, format: "1977-01-01" "1977-01-02" ...
+ $ P   : num  2.85 0 0 1.7 6.4 5.95 0 0 0 0 ...
+ $ T   : num  6.84 4.6 3.34 2.95 3.98 ...
+ $ PET : num  0.75 0.9 1.55 2.25 1 0.7 1.75 2.1 1.2 0.6 ...
+ $ Q   : num  14.56 11.65 7.77 5.82 4.85 ...</code></pre>
+</div>
+</div>
+</section>
+<section id="sec-gr4jcalib" class="level2">
+<h2 data-anchor-id="sec-gr4jcalib">Calage du modèle GR4J</h2>
+<p>Le modèle <strong>GR4J</strong> (<strong><code>G</code></strong>énie <strong><code>R</code></strong>ural à <strong><code>4</code></strong> paramètres <strong><code>J</code></strong>ournalier) est un modèle pluie-débit conceptuel global et parcimonieux, très utilisé dans les études hydrologiques. Il représente les processus du bassin versant par un réservoir de production (humidité du sol), qui contrôle la transformation des précipitations en pluie efficace en tenant compte de l’évapotranspiration et du stockage d’eau dans le sol, et par un réservoir de routage, qui simule le transfert retardé de l’eau vers l’exutoire (<a href="#fig-gr4jschema" class="quarto-xref">Figure&nbsp;1</a>). Comme son nom l’indique, le modèle est gouverné par quatre paramètres : la capacité du réservoir de production (<span class="math inline">\(x_1\)</span>), le coefficient d’échange souterrain (<span class="math inline">\(x_2\)</span>), la capacité du réservoir de routage (<span class="math inline">\(x_3\)</span>) et le temps de base de l’hydrogramme unitaire (<span class="math inline">\(x_4\)</span>). Pour une description détaillée de la structure et de la paramétrisation du modèle, nous renvoyons à <span class="citation" data-cites="PERRIN2003275">Perrin et al. (<a href="#ref-PERRIN2003275" role="doc-biblioref">2003</a>)</span>.</p>
+<div id="fig-gr4jschema" class="quarto-figure quarto-figure-left quarto-float" alt="Structure schématique du modèle GR4J journalier">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-gr4jschema-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/gr4j-illustr.webp" class="img-fluid figure-img" style="width:35.0%" alt="Structure schématique du modèle GR4J journalier">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gr4jschema-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Structure schématique du <strong>modèle pluie-débit GR4J</strong> <span class="citation" data-cites="PERRIN2003275">(<a href="#ref-PERRIN2003275" role="doc-biblioref">Perrin et al., 2003</a>)</span>. <span class="math inline">\(P\)</span> désigne la pluie (mm), <span class="math inline">\(E\)</span> l’évapotranspiration potentielle (mm), <span class="math inline">\(S\)</span> le niveau du réservoir de production (mm), <span class="math inline">\(R\)</span> le niveau du réservoir de routage (mm) et <span class="math inline">\(Q\)</span> le débit simulé (mm). <span class="math inline">\(UH\)</span> désigne l’hydrogramme unitaire et <span class="math inline">\(F(X₂)\)</span> la fonction d’échange souterrain.
+</figcaption>
+</figure>
+</div>
+<p>Pour optimiser les quatre paramètres du <strong>modèle GR4J</strong> (<span class="math inline">\(x_1, x_2, x_3, x_4\)</span>), nous utilisons l’<strong><code>algorithme de calage de Michel</code></strong>, intégré dans le <strong><code>package R airGR</code></strong> <span class="citation" data-cites="CORON2017166">(<a href="#ref-CORON2017166" role="doc-biblioref">Coron et al., 2017</a>)</span>. L’<strong><code>algorithme de Michel</code></strong> est une méthode de recherche locale itérative sans gradient : il commence par explorer l’espace des paramètres sur une grille grossière prédéfinie pour repérer la région la plus prometteuse de « bons » jeux de paramètres. À partir du meilleur point de départ trouvé sur la grille, il effectue une recherche locale itérative, en ajustant les paramètres dans les directions qui maximisent une fonction objectif mesurant la qualité d’ajustement entre débits observés et simulés. Nous utilisons ici l’<strong>efficience de Kling-Gupta</strong> (KGE ; <span class="citation" data-cites="GUPTA200980">Gupta et al. (<a href="#ref-GUPTA200980" role="doc-biblioref">2009</a>)</span>) comme fonction objectif.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Mathématiques du KGE">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Mathématiques du KGE
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Le <strong>KGE</strong> est une décomposition de l’<strong>efficience de Nash-Sutcliffe</strong> (NSE ; <span class="citation" data-cites="NASH1970282">Nash &amp; Sutcliffe (<a href="#ref-NASH1970282" role="doc-biblioref">1970</a>)</span>) conçue pour offrir une évaluation plus équilibrée de la performance du modèle. Contrairement au <strong><code>NSE</code></strong>, qui peut mettre disproportionnellement l’accent sur les hautes eaux, le <strong>KGE</strong> prend en compte conjointement la corrélation <span class="math inline">\((r)\)</span>, le biais <span class="math inline">\((\beta)\)</span> et la variabilité <span class="math inline">\((\alpha)\)</span>. Les valeurs du <strong>KGE</strong> vont de <span class="math inline">\(-∞\)</span> à <span class="math inline">\(1\)</span>, <span class="math inline">\(1\)</span> indiquant un accord parfait avec les observations.</p>
+<p><span class="math display">\[
+\text{KGE} = 1 - \sqrt{(r-1)^2 + (\alpha-1)^2 + (\beta-1)^2}
+\]</span></p>
+<p>où :</p>
+<ul>
+<li><span class="math inline">\(r\)</span> est la corrélation linéaire entre débits simulés et observés,</li>
+<li><span class="math inline">\(\alpha = \frac{\sigma_s}{\sigma_o}\)</span> est le rapport des écarts-types des séries simulée (<span class="math inline">\(\sigma_s\)</span>) et observée (<span class="math inline">\(\sigma_o\)</span>),<br>
+</li>
+<li><span class="math inline">\(\beta = \frac{\mu_s}{\mu_o}\)</span> est le rapport des débits moyens simulé (<span class="math inline">\(\mu_s\)</span>) et observé (<span class="math inline">\(\mu_o\)</span>).</li>
+</ul>
+</div>
+</div>
+<p>Les étapes décrites ci-dessus sont adaptées du <a href="https://hydrogr.github.io/airGR/"><strong><code>site d'airGR</code></strong></a>, qui donne un aperçu complet du package, des descriptions détaillées de ses fonctions et des tutoriels pratiques pour débuter en modélisation hydrologique avec <strong><code>R</code></strong>.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Préparer les entrées des modèles **`airGR`**">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Préparer les entrées des modèles <strong><code>airGR</code></strong>
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Pour exécuter un modèle hydrologique avec le package <strong><code>airGR</code></strong>, les fonctions exigent des données et des options dans des formats précis. Pour simplifier cette étape, le package fournit des fonctions dédiées :</p>
+<ul>
+<li><strong><code>CreateInputsModel()</code></strong> – prépare les entrées du modèle, comme les séries temporelles de dates, de précipitations et de débits observés.<br>
+</li>
+<li><strong><code>CreateRunOptions()</code></strong> – définit les paramètres d’exécution du modèle, dont les périodes de mise en route et de calage.<br>
+</li>
+<li><strong><code>CreateInputsCrit()</code></strong> – précise le critère d’efficience et les éventuelles transformations du débit (par exemple log ou racine carrée).<br>
+</li>
+<li><strong><code>CreateCalibOptions()</code></strong> – configure l’algorithme de calage, notamment les paramètres à optimiser et les valeurs prédéfinies des paramètres fixes.</li>
+</ul>
+<p>Ces fonctions utilitaires garantissent que toutes les entrées requises sont correctement structurées pour une exécution du modèle fluide et sans erreur.</p>
+</div>
+</div>
+<p>Nous convertissons d’abord la colonne <strong><code>Date</code></strong> au format POSIXt requis par l’<strong><code>écosystème airGR</code></strong>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>hist_obs<span class="sc">$</span>Date <span class="ot">=</span> <span class="fu">as.POSIXct</span>(hist_obs<span class="sc">$</span>Date)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(hist_obs<span class="sc">$</span>Date)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> POSIXct[1:10592], format: "1977-01-01" "1977-01-02" "1977-01-03" "1977-01-04" "1977-01-05" ...</code></pre>
+</div>
+</div>
+<p>Ensuite, nous préparons les données d’entrée avec la fonction <strong><code>CreateInputsModel()</code></strong>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>InputsModel <span class="ot">=</span> <span class="fu">CreateInputsModel</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">FUN_MOD =</span> RunModel_GR4J, </span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">DatesR =</span> hist_obs<span class="sc">$</span>Date,</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">Precip =</span> hist_obs<span class="sc">$</span>P, </span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">PotEvap =</span> hist_obs<span class="sc">$</span>PET</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(InputsModel)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>List of 3
+ $ DatesR : POSIXlt[1:10592], format: "1977-01-01" "1977-01-02" ...
+ $ Precip : num [1:10592] 2.85 0 0 1.7 6.4 5.95 0 0 0 0 ...
+ $ PotEvap: num [1:10592] 0.75 0.9 1.55 2.25 1 0.7 1.75 2.1 1.2 0.6 ...
+ - attr(*, "FeatFUN_MOD")=List of 11
+  ..$ CodeMod     : chr "GR4J"
+  ..$ NameMod     : chr "GR4J"
+  ..$ NbParam     : int 4
+  ..$ TimeUnit    : chr "daily"
+  ..$ Id          : logi NA
+  ..$ Class       : chr [1:2] "daily" "GR"
+  ..$ Pkg         : chr "airGR"
+  ..$ NameFunMod  : chr "RunModel_GR4J"
+  ..$ TimeStep    : num 86400
+  ..$ TimeStepMean: int 86400
+  ..$ CodeModHydro: chr "GR4J"
+ - attr(*, "class")= chr [1:3] "InputsModel" "daily" "GR"</code></pre>
+</div>
+</div>
+<p>Avant d’exécuter le <strong>modèle GR4J</strong>, nous devons choisir la période sur laquelle l’exécuter. Il est recommandé d’inclure une <strong>période de mise en route</strong> d’au moins un an. Elle permet aux réservoirs internes du modèle d’atteindre des états initiaux réalistes et évite des simulations de débit de mauvaise qualité au début de l’exécution, dues à une initialisation inexacte.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># définir deux ans de période de mise en route</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>ind_WarmUp <span class="ot">=</span> <span class="fu">seq</span>(</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">which</span>(hist_obs<span class="sc">$</span>Date <span class="sc">==</span> <span class="fu">min</span>(hist_obs<span class="sc">$</span>Date)), </span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">which</span>(hist_obs<span class="sc">$</span>Date <span class="sc">==</span> hist_obs<span class="sc">$</span>Date[<span class="dv">2</span>]<span class="sc">+</span><span class="fu">years</span>(<span class="dv">2</span>))</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(ind_WarmUp)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> int [1:732] 1 2 3 4 5 6 7 8 9 10 ...</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># période d'exécution</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>ind_Run <span class="ot">=</span> <span class="fu">seq</span>(</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">max</span>(ind_WarmUp) <span class="sc">+</span> <span class="dv">1</span>, </span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">which</span>(hist_obs<span class="sc">$</span>Date <span class="sc">==</span> <span class="fu">max</span>(hist_obs<span class="sc">$</span>Date))</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(ind_Run)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code> int [1:9860] 733 734 735 736 737 738 739 740 741 742 ...</code></pre>
+</div>
+</div>
+<p>Nous pouvons maintenant créer les options d’exécution en passant les objets <strong><code>InputsModel</code></strong>, <strong><code>ind_WarmUp</code></strong> et <strong><code>ind_Run</code></strong> comme arguments de la fonction <strong><code>CreateRunOptions()</code></strong>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>RunOptions <span class="ot">=</span> <span class="fu">CreateRunOptions</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">FUN_MOD =</span> RunModel_GR4J,</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">InputsModel =</span> InputsModel,</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">IndPeriod_WarmUp =</span> ind_WarmUp,</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">IndPeriod_Run =</span> ind_Run, </span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(RunOptions)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>List of 8
+ $ IndPeriod_WarmUp: int [1:732] 1 2 3 4 5 6 7 8 9 10 ...
+ $ IndPeriod_Run   : int [1:9860] 733 734 735 736 737 738 739 740 741 742 ...
+ $ IniStates       : Named num [1:71] 350 90 0 0 0 0 0 0 0 0 ...
+  ..- attr(*, "names")= chr [1:71] "Store.Prod" "Store.Rout" "Store.Exp" "Store.Int" ...
+ $ IniResLevels    : num [1:4] 0.3 0.5 NA NA
+ $ Outputs_Cal     : chr [1:2] "Qsim" "Param"
+ $ Outputs_Sim     : Named chr [1:22] "DatesR" "PotEvap" "Precip" "Prod" ...
+  ..- attr(*, "names")= chr [1:22] "" "GR1" "GR2" "GR3" ...
+ $ FortranOutputs  :List of 2
+  ..$ GR: chr [1:18] "PotEvap" "Precip" "Prod" "Pn" ...
+  ..$ CN: NULL
+ $ FeatFUN_MOD     :List of 12
+  ..$ CodeMod     : chr "GR4J"
+  ..$ NameMod     : chr "GR4J"
+  ..$ NbParam     : int 4
+  ..$ TimeUnit    : chr "daily"
+  ..$ Id          : logi NA
+  ..$ Class       : chr [1:2] "daily" "GR"
+  ..$ Pkg         : chr "airGR"
+  ..$ NameFunMod  : chr "RunModel_GR4J"
+  ..$ TimeStep    : num 86400
+  ..$ TimeStepMean: int 86400
+  ..$ CodeModHydro: chr "GR4J"
+  ..$ IsSD        : logi FALSE
+ - attr(*, "class")= chr [1:3] "RunOptions" "daily" "GR"</code></pre>
+</div>
+</div>
+<p>Nous utilisons ensuite la fonction <strong><code>CreateInputsCrit()</code></strong>, qui rassemble toutes les données et informations nécessaires au calcul du critère de calage.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>InputsCrit <span class="ot">=</span> <span class="fu">CreateInputsCrit</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># le nom des fonctions de critère d'erreur :</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>      <span class="co">#* ErrorCrit_RMSE() : racine de l'erreur quadratique moyenne (RMSE)</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>      <span class="co">#* ErrorCrit_NSE() : coefficient d'efficience de Nash-Sutcliffe (NSE)</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>      <span class="co">#* ErrorCrit_KGE() : critère d'efficience de Kling-Gupta (KGE)</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>      <span class="co">#* ErrorCrit_KGE2() : critère d'efficience de Kling-Gupta modifié (KGE')</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">FUN_CRIT =</span> ErrorCrit_KGE, </span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  <span class="co">#* les entrées du modèle hydrologique préparées précédemment par la </span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  <span class="co">#* fonction CreateInputsModel()</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">InputsModel =</span> InputsModel, </span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>  <span class="co">#* les options du modèle hydrologique préparées précédemment par la </span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>  <span class="co">#* fonction CreateRunOptions()</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">RunOptions =</span> RunOptions,      </span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>  <span class="co"># le nom de la variable considérée (par défaut "Q" pour le débit)</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">VarObs =</span> <span class="st">"Q"</span>,       </span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>  <span class="co"># série temporelle de la variable observée (par exemple le débit exprimé en mm/pas de temps)</span></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">Obs =</span> hist_obs<span class="sc">$</span>Q[ind_Run]   </span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(InputsCrit)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>List of 8
+ $ FUN_CRIT:function (InputsCrit, OutputsModel, warnings = TRUE, verbose = TRUE)  
+  ..- attr(*, "class")= chr [1:2] "FUN_CRIT" "function"
+ $ Obs     : num [1:9860] 0.849 1.277 1.796 2.582 2.776 ...
+ $ VarObs  : chr "Q"
+ $ BoolCrit: logi [1:9860] TRUE TRUE TRUE TRUE TRUE TRUE ...
+ $ idLayer : logi NA
+ $ transfo : chr ""
+ $ epsilon : NULL
+ $ Weights : NULL
+ - attr(*, "class")= chr [1:2] "Single" "InputsCrit"</code></pre>
+</div>
+</div>
+<p>Avant d’utiliser l’outil de calage automatique, nous devons préparer les options de calage avec la fonction <strong><code>CreateCalibOptions()</code></strong>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>CalibOptions <span class="ot">=</span> <span class="fu">CreateCalibOptions</span>(  </span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">FUN_MOD =</span> RunModel_GR4J,        <span class="co"># le nom de la fonction du modèle</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">FUN_CALIB =</span> Calibration_Michel  <span class="co"># le nom de l'algorithme de calage</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(CalibOptions)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>List of 4
+ $ FixedParam       : logi [1:4] NA NA NA NA
+ $ SearchRanges     : num [1:2, 1:4] 4.59e-05 2.18e+04 -1.09e+04 1.09e+04 4.59e-05 ...
+ $ FUN_TRANSFO      :function (ParamIn, Direction)  
+ $ StartParamDistrib: num [1:3, 1:4] 169.017 247.151 432.681 -2.376 -0.649 ...
+ - attr(*, "class")= chr [1:4] "CalibOptions" "daily" "GR" "HBAN"</code></pre>
+</div>
+</div>
+<p>Nous sommes maintenant prêts à caler le modèle GR4J avec la fonction <strong><code>Calibration_Michel()</code></strong>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>OutputsCalib <span class="ot">=</span> <span class="fu">Calibration_Michel</span>(</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>  <span class="co">#* les entrées du modèle hydrologique préparées précédemment par la </span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>  <span class="co">#* fonction CreateInputsModel()</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">InputsModel =</span> InputsModel, </span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>  <span class="co">#* les options du modèle hydrologique préparées précédemment par la </span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>  <span class="co">#* fonction CreateRunOptions()</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">RunOptions =</span> RunOptions,</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>  <span class="co">#* les options du modèle hydrologique préparées précédemment par la </span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>  <span class="co">#* fonction CreateInputsCrit()</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">InputsCrit =</span> InputsCrit, </span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>  <span class="co">#* les options du modèle de calage hydrologique préparées précédemment par  </span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>  <span class="co">#* la fonction CreateCalibOptions()</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">CalibOptions =</span> CalibOptions,</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>  <span class="co">#* le modèle à utiliser </span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">FUN_MOD =</span> RunModel_GR4J</span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>La fonction <strong><code>Calibration_Michel()</code></strong> renvoie un vecteur contenant les paramètres optimisés du <strong>modèle GR4J</strong>. Nous pouvons extraire ces valeurs pour les réutiliser dans les simulations et analyses suivantes.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>gr4j_params <span class="ot">=</span> OutputsCalib<span class="sc">$</span>ParamFinalR</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>kge <span class="ot">=</span> OutputsCalib<span class="sc">$</span>CritFinal</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code> Résumé du calage 
+    X1:  247.1511 
+    X2:  1.319029 
+    X3:  116.7459 
+    X4:  1.202703 
+ ------------------------------
+    KGE:  0.88 
+ ==============================</code></pre>
+</div>
+</div>
+<p>Enfin, nous pouvons visualiser les résultats du calage du modèle GR4J. Le package <strong><code>airGR</code></strong> permet d’utiliser la fonction <strong><code>plot()</code></strong>. Les titres et légendes de ce graphique sont produits par le package en anglais.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>OutputsModel <span class="ot">=</span> <span class="fu">RunModel_GR4J</span>(</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">InputsModel =</span> InputsModel, </span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">RunOptions =</span> RunOptions, </span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">Param =</span> gr4j_params</span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(OutputsModel, <span class="at">Qobs =</span> hist_obs<span class="sc">$</span>Q[ind_Run])</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output-display">
+<div id="fig-calibgr4j" class="quarto-figure quarto-figure-left quarto-float">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-calibgr4j-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="04-calibration.fr_files/figure-html/fig-calibgr4j-1.png" class="img-fluid figure-img" width="1650">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-calibgr4j-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Résultats du calage du modèle GR4J : la première ligne montre la série temporelle des précipitations totales ; la deuxième compare débits observés et simulés ; la troisième (en bas à gauche) présente la moyenne interannuelle des débits journaliers simulés et observés ; en bas au milieu, le graphique des fréquences cumulées des débits simulés et observés ; et en bas à droite, la corrélation entre débits simulés et observés.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Comme pour le prétraitement des données, le <strong>modèle GR4J calé</strong> est réutilisé dans les sections suivantes. Travailler directement avec les paramètres optimisés assure la cohérence méthodologique, évite des recalages inutiles et fournit une base fiable pour les analyses et simulations ultérieures.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Créer un répertoire de sortie s'il n'existe pas</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">dir.exists</span>(<span class="st">"output_modelcalibration"</span>)) <span class="fu">dir.create</span>(<span class="st">"output_modelcalibration"</span>)</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Exporter avec saveRDS</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(gr4j_params, <span class="at">file=</span><span class="st">"output_modelcalibration/fittedGR4J_lez.rds"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="sec-ihacrescalib" class="level2">
+<h2 data-anchor-id="sec-ihacrescalib">Pour aller plus loin : calage du modèle IHACRES</h2>
+<p>Bien que le <strong>modèle GR4J</strong> soit utilisé pour le reste des travaux pratiques, une analyse complémentaire peut inclure le calage du <strong>modèle IHACRES</strong>. <strong>IHACRES</strong> est l’acronyme anglais de <em>Identification of unit Hydrographs And Component flows from Rainfall, Evaporation and Streamflow data</em> (identification d’hydrogrammes unitaires et de composantes de l’écoulement à partir de données de pluie, d’évaporation et de débit). Le modèle IHACRES est un modèle pluie-débit conceptuel global dont l’architecture se divise en deux modules fondamentaux (<a href="#fig-ihacresschema" class="quarto-xref">Figure&nbsp;3</a>). Le <strong>module de perte non linéaire</strong> convertit la pluie observée en pluie efficace en tenant compte des conditions d’humidité antérieures par un indice d’humidité du bassin, contrôlé par un petit nombre de paramètres régissant l’assèchement du bassin et l’efficacité pluie-débit, généralement influencés par la température ou l’évapotranspiration potentielle (<a href="#fig-ihacresschema" class="quarto-xref">Figure&nbsp;3</a>). Le <strong>module de routage linéaire</strong> transforme ensuite cette pluie efficace en débit à l’aide de réservoirs linéaires dont les paramètres contrôlent le temps de réponse et la contribution relative de l’écoulement rapide (ruissellement de surface ou de proche surface) et de l’écoulement lent (contribution des eaux souterraines ou débit de base). Pour une description détaillée de la structure et de la paramétrisation du modèle, nous renvoyons à <span class="citation" data-cites="Jakeman93WR00877">Jakeman &amp; Hornberger (<a href="#ref-Jakeman93WR00877" role="doc-biblioref">1993</a>)</span>.</p>
+<div id="fig-ihacresschema" class="quarto-figure quarto-figure-left quarto-float" alt="Structure schématique du modèle IHACRES">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ihacresschema-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/ihacres-illustr.webp" class="img-fluid figure-img" style="width:100.0%" alt="Structure schématique du modèle IHACRES">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ihacresschema-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Structure schématique du modèle IHACRES <span class="citation" data-cites="Zhaonh2019047">(<a href="#ref-Zhaonh2019047" role="doc-biblioref">Zhao et al., 2019</a>)</span>. <span class="math inline">\(C\)</span> représente le bilan de masse qui garantit que le volume de pluie efficace à long terme correspond au débit observé, <span class="math inline">\(\tau_s\)</span> est le taux d’assèchement de référence, qui définit la vitesse d’assèchement du sol à une température de référence, et <span class="math inline">\(f\)</span> est la modulation du taux d’assèchement par la température
+</figcaption>
+</figure>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled" title="Remarque sur l'installation du package **`hydromad`**">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Remarque sur l’installation du package <strong><code>hydromad</code></strong>
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Sous <strong><code>R</code></strong>, la façon la plus courante et la plus robuste d’utiliser le modèle <strong><code>IHACRES</code></strong> passe par le <strong><code>package hydromad</code></strong>. Il est spécifiquement conçu pour la modélisation pluie-débit conceptuelle et permet de traiter séparément ou conjointement les modules de <strong>perte non linéaire</strong> et de <strong>routage linéaire</strong>.</p>
+<p>Pour les versions récentes de <strong><code>R</code></strong>, <strong><code>hydromad</code></strong> n’est plus disponible. Sous <strong>Windows</strong>, il faut l’installer depuis les sources en deux étapes : installer d’abord les <strong>compilateurs C/Fortran (Rtools)</strong> pour que Windows puisse « compiler » le code, puis récupérer les sources sur GitHub.</p>
+<ol type="1">
+<li>Télécharger <strong><code>Rtools</code> dans la même version que votre <code>R</code></strong> depuis le <a href="https://cran.r-project.org/bin/windows/Rtools/"><strong>CRAN</strong></a>.</li>
+<li>Lancer l’installateur</li>
+<li>Redémarrer RStudio après l’installation.</li>
+<li>Installer les dépendances</li>
+</ol>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Installer le package 'remotes' pour gérer les téléchargements GitHub</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">require</span>(<span class="st">"remotes"</span>)) <span class="fu">install.packages</span>(<span class="st">"remotes"</span>)</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Installer les dépendances obligatoires depuis le CRAN</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"zoo"</span>, <span class="st">"latticeExtra"</span>, <span class="st">"polynom"</span>, <span class="st">"car"</span>, </span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>                   <span class="st">"Hmisc"</span>, <span class="st">"reshape"</span>, <span class="st">"DEoptim"</span>, <span class="st">"dream"</span>))</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<ol start="5" type="1">
+<li>Installer hydromad depuis les sources (GitHub) : dans ces travaux pratiques, nous utilisons <strong><code>R 4.5</code></strong>, mais le code source de <strong><code>hydromad</code></strong> est un peu plus ancien. L’<strong><code>erreur error: 'PI' undeclared</code></strong> peut apparaître parce que les <strong>compilateurs C modernes (comme celui de Rtools45)</strong> ne reconnaissent plus automatiquement <strong><code>PI</code></strong> ; ils attendent <strong><code>M_PI</code></strong> de la bibliothèque <strong><code>math</code></strong>. Comme le code source sur GitHub n’a pas encore été mis à jour pour <strong><code>R 4.5</code></strong>, voici une façon de contourner le problème :</li>
+</ol>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Définir les options du compilateur pour ignorer certaines erreurs et inclure les constantes mathématiques</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="fu">Sys.setenv</span>(<span class="at">PKG_CPPFLAGS =</span> <span class="st">"-DPI=3.14159265358979323846"</span>)</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Essayer maintenant l'installation</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">"JosephGuillaume/hydromad"</span>)</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Réinitialiser la variable ensuite (pour ne pas affecter les autres packages)</span></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a><span class="fu">Sys.unsetenv</span>(<span class="st">"PKG_CPPFLAGS"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</div>
+</div>
+<p>Le modèle <strong>IHACRES</strong> nécessite un objet de série temporelle (<strong><code>zoo</code></strong> ou <strong><code>xts</code></strong>) contenant la pluie (<span class="math inline">\(P\)</span>), la température (<span class="math inline">\(T\)</span>) ou l’évapotranspiration potentielle (<span class="math inline">\(E\)</span>), et le débit observé (<span class="math inline">\(Q\)</span>).</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(hydromad)</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Convertir les données en objet zoo</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>hist_obs<span class="sc">$</span>Date <span class="ot">=</span> <span class="fu">as.Date</span>(hist_obs<span class="sc">$</span>Date)</span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>ts_data <span class="ot">=</span> <span class="fu">with</span>(</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>  hist_obs, </span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">zoo</span>(<span class="fu">cbind</span>(<span class="at">P =</span> P, <span class="at">E =</span> PET, <span class="at">Q =</span> Q), <span class="at">order.by =</span> Date)</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(ts_data)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>              P    E         Q
+1977-01-01 2.85 0.75 14.561798
+1977-01-02 0.00 0.90 11.649438
+1977-01-03 0.00 1.55  7.766292
+1977-01-04 1.70 2.25  5.824719
+1977-01-05 6.40 1.00  4.853933
+1977-01-06 5.95 0.70  3.994787</code></pre>
+</div>
+</div>
+<p>Nous définissons ensuite la structure du <strong>modèle IHACRES</strong> en précisant les deux modules. Dans le bloc ci-dessous, nous utilisons l’<strong><code>indice d'humidité du bassin (CWI, Catchment Wetness Index)</code></strong> pour le <strong>module de perte</strong> et l’<strong><code>hydrogramme unitaire exponentiel (expuh)</code></strong> pour le <strong>routage</strong>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Définir la structure du modèle</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="co"># sma : comptabilité de l'humidité du sol (perte non linéaire)</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="co"># routing : routage linéaire (écoulements rapide et lent)</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>ihacres <span class="ot">=</span> <span class="fu">hydromad</span>(ts_data, </span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>                   <span class="at">sma =</span> <span class="st">"cwi"</span>, </span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>                   <span class="at">routing =</span> <span class="st">"expuh"</span>,</span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>                   <span class="co"># Définir les bornes des paramètres (exemple)</span></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>                   <span class="at">tau_q =</span> <span class="fu">c</span>(<span class="fl">0.1</span>, <span class="dv">2</span>),   <span class="co"># Constante de temps de l'écoulement rapide</span></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>                   <span class="at">tau_s =</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">100</span>),  <span class="co"># Constante de temps de l'écoulement lent</span></span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>                   <span class="at">v_s =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>))       <span class="co"># Volume relatif de l'écoulement lent</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<p>Pour caler les paramètres du <strong>modèle IHACRES</strong>, nous utilisons l’optimiseur global <strong>Shuffled Complex Evolution (SCE)</strong>. L’<strong><code>algorithme SCE</code></strong>, développé à l’<strong>Université d’Arizona</strong> <span class="citation" data-cites="DUAN1994265">(<a href="#ref-DUAN1994265" role="doc-biblioref">Duan et al., 1994</a>)</span>, est une stratégie d’optimisation globale conçue spécifiquement pour explorer efficacement des espaces de paramètres complexes et de grande dimension où existent plusieurs optima locaux. Notons que le <strong>modèle IHACRES</strong> compte jusqu’à neuf (9) paramètres à optimiser (cf. <span class="citation" data-cites="KIM2015543">Kim (<a href="#ref-KIM2015543" role="doc-biblioref">2015</a>)</span>). Nous définissons d’abord une fonction objectif <strong>KGE</strong> robuste pour <strong><code>hydromad</code></strong>.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>kge_fun <span class="ot">=</span> <span class="cf">function</span>(Q, X, ...) </span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>{</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Supprimer les valeurs manquantes pour éviter que cor/sd renvoient NA</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>  ok <span class="ot">=</span> <span class="fu">complete.cases</span>(Q, X)</span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (<span class="fu">sum</span>(ok) <span class="sc">&lt;</span> <span class="dv">2</span>) <span class="fu">return</span>(<span class="cn">NA</span>)</span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>  Q <span class="ot">=</span> Q[ok]</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>  X <span class="ot">=</span> X[ok]</span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a>  r <span class="ot">=</span> <span class="fu">cor</span>(X, Q)                     <span class="co"># corrélation</span></span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a>  alpha <span class="ot">=</span> <span class="fu">sd</span>(X) <span class="sc">/</span> <span class="fu">sd</span>(Q)             <span class="co"># rapport de variabilité</span></span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a>  beta <span class="ot">=</span> <span class="fu">mean</span>(X) <span class="sc">/</span> <span class="fu">mean</span>(Q)          <span class="co"># rapport de biais</span></span>
+<span id="cb28-13"><a href="#cb28-13" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb28-14"><a href="#cb28-14" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Calculer le KGE</span></span>
+<span id="cb28-15"><a href="#cb28-15" aria-hidden="true" tabindex="-1"></a>  val <span class="ot">=</span> <span class="dv">1</span> <span class="sc">-</span> <span class="fu">sqrt</span>((r <span class="sc">-</span> <span class="dv">1</span>)<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> (alpha <span class="sc">-</span> <span class="dv">1</span>)<span class="sc">^</span><span class="dv">2</span> <span class="sc">+</span> (beta <span class="sc">-</span> <span class="dv">1</span>)<span class="sc">^</span><span class="dv">2</span>)</span>
+<span id="cb28-16"><a href="#cb28-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-17"><a href="#cb28-17" aria-hidden="true" tabindex="-1"></a>  val</span>
+<span id="cb28-18"><a href="#cb28-18" aria-hidden="true" tabindex="-1"></a>}</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled" title="Remarque sur la durée du calage">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Remarque sur la durée du calage
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Le calage du <strong>modèle IHACRES</strong> avec l’<strong><code>algorithme SCE</code></strong> peut être <strong>très coûteux en calcul</strong>. Selon la <strong>longueur de la série temporelle</strong> et la <strong>puissance de l’ordinateur</strong>, cette étape <strong>peut prendre plusieurs minutes</strong>. Soyez patient et évitez d’interrompre le processus. Pour des tests, la liste <strong><code>control</code></strong> (par exemple <code>maxit</code>, <code>ncomplex</code>) peut être ajustée pour réduire le temps d’exécution.</p>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Lancer le calage avec l'algorithme SCE et le KGE comme fonction objectif</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>fit_ihacres <span class="ot">=</span> <span class="fu">fitBySCE</span>(</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  ihacres, </span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">objective =</span> kge_fun,</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Lancer SCE avec seulement 5 itérations (très court, juste pour tester)</span></span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Utiliser 2 complexes dans la population (là aussi, un minimum).</span></span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">control =</span> <span class="fu">list</span>(<span class="at">maxit =</span> <span class="dv">5</span>, <span class="at">ncomplex =</span> <span class="dv">2</span>)</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Résumé des paramètres calés</span></span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fit_ihacres)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+hydromad(DATA = ts_data, tau_q = 1.99927, tau_s = 64.4353, v_s = 0.0978197, 
+    sma = "cwi", routing = "expuh", tw = 21.3439, f = 1.11166, 
+    scale = 0.00190425)
+
+Time steps: 10492 (0 missing).
+Runoff ratio (Q/P): (1.03 / 2.393) = 0.4303
+rel bias: -4.182e-08
+r squared: 0.6154
+r sq sqrt: 0.481
+r sq log: 0.3484
+
+For definitions see ?hydromad.stats</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Extraire la valeur du KGE</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>kge_val <span class="ot">=</span> <span class="fu">objFunVal</span>(fit_ihacres, <span class="at">objective =</span> kge_fun)</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"KGE du calage IHACRES :"</span>, kge_val)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>KGE du calage IHACRES : 0.8099425</code></pre>
+</div>
+</div>
+<p>Contrairement au <strong><code>package airGR</code></strong>, qui fournit une <strong>fonction graphique intégrée</strong> dédiée à la visualisation des résultats de calage, le <strong><code>package hydromad</code></strong> n’offre pas de sortie graphique complète équivalente. Nous limitons donc l’évaluation graphique à une comparaison directe des séries temporelles de débits observés et simulés, ce qui donne néanmoins une évaluation claire et instructive de la performance du modèle (<a href="#fig-calibihacres" class="quarto-xref">Figure&nbsp;4</a>).</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Afficher le code</summary>
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>qsim <span class="ot">=</span> <span class="fu">fitted</span>(fit_ihacres, <span class="at">all =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>qobs <span class="ot">=</span> ts_data[, <span class="st">"Q"</span>]</span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>ihacres_plot <span class="ot">=</span> <span class="fu">rbind</span>(</span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">Date =</span> <span class="fu">index</span>(qobs), <span class="at">Q =</span> <span class="fu">as.numeric</span>(qobs), <span class="at">Series =</span> <span class="st">"Observé"</span>),</span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">Date =</span> <span class="fu">index</span>(qsim), <span class="at">Q =</span> <span class="fu">as.numeric</span>(qsim), <span class="at">Series =</span> <span class="st">"IHACRES"</span>)</span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a>ihacres_plot<span class="sc">$</span>Series <span class="ot">=</span> <span class="fu">factor</span>(ihacres_plot<span class="sc">$</span>Series, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Observé"</span>, <span class="st">"IHACRES"</span>))</span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(ihacres_plot, <span class="fu">aes</span>(Date, Q, <span class="at">colour =</span> Series)) <span class="sc">+</span></span>
+<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> .<span class="dv">35</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(Observé <span class="ot">=</span> ev<span class="sc">$</span>ocean, <span class="at">IHACRES =</span> ev<span class="sc">$</span>rust)) <span class="sc">+</span></span>
+<span id="cb33-15"><a href="#cb33-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_date</span>(<span class="at">date_breaks =</span> <span class="st">"5 years"</span>, <span class="at">date_labels =</span> <span class="st">"%Y"</span>) <span class="sc">+</span></span>
+<span id="cb33-16"><a href="#cb33-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"Débit (mm/jour)"</span>, <span class="at">colour =</span> <span class="st">"Série"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-calibihacres" class="quarto-figure quarto-figure-left quarto-float">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-calibihacres-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="04-calibration.fr_files/figure-html/fig-calibihacres-1.png" class="img-fluid figure-img" width="1350">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-calibihacres-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Résultats du calage du modèle IHACRES : débits journaliers observés et simulés (mm/jour).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Comme pour le modèle GR4J, nous pouvons sauvegarder le modèle IHACRES calé pour un usage ultérieur.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(fit_ihacres, <span class="at">file=</span><span class="st">"output_modelcalibration/fittedIHACRES_lez.rds"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="références" class="level2">
+<h2 data-anchor-id="références">Références</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-CORON2017166" class="csl-entry" role="listitem">
+Coron, L., Thirel, G., Delaigue, O., Perrin, C., &amp; Andréassian, V. (2017). The suite of lumped GR hydrological models in an R package. <em>Environmental Modelling &amp; Software</em>, <em>94</em>, 166‑171. https://doi.org/<a href="https://doi.org/10.1016/j.envsoft.2017.05.002">https://doi.org/10.1016/j.envsoft.2017.05.002</a>
+</div>
+<div id="ref-DUAN1994265" class="csl-entry" role="listitem">
+Duan, Q., Sorooshian, S., &amp; Gupta, V. K. (1994). Optimal use of the SCE-UA global optimization method for calibrating watershed models. <em>Journal of Hydrology</em>, <em>158</em>(3), 265‑284. https://doi.org/<a href="https://doi.org/10.1016/0022-1694(94)90057-4">https://doi.org/10.1016/0022-1694(94)90057-4</a>
+</div>
+<div id="ref-GUPTA200980" class="csl-entry" role="listitem">
+Gupta, H. V., Kling, H., Yilmaz, K. K., &amp; Martinez, G. F. (2009). Decomposition of the mean squared error and NSE performance criteria: Implications for improving hydrological modelling. <em>Journal of Hydrology</em>, <em>377</em>(1), 80‑91. https://doi.org/<a href="https://doi.org/10.1016/j.jhydrol.2009.08.003">https://doi.org/10.1016/j.jhydrol.2009.08.003</a>
+</div>
+<div id="ref-Jakeman93WR00877" class="csl-entry" role="listitem">
+Jakeman, A. J., &amp; Hornberger, G. M. (1993). How much complexity is warranted in a rainfall-runoff model? <em>Water Resources Research</em>, <em>29</em>(8), 2637‑2649. https://doi.org/<a href="https://doi.org/10.1029/93WR00877">https://doi.org/10.1029/93WR00877</a>
+</div>
+<div id="ref-KIM2015543" class="csl-entry" role="listitem">
+Kim, H. S. (2015). Application of a baseflow filter for evaluating model structure suitability of the IHACRES CMD. <em>Journal of Hydrology</em>, <em>521</em>, 543‑555. https://doi.org/<a href="https://doi.org/10.1016/j.jhydrol.2014.12.030">https://doi.org/10.1016/j.jhydrol.2014.12.030</a>
+</div>
+<div id="ref-NASH1970282" class="csl-entry" role="listitem">
+Nash, J. E., &amp; Sutcliffe, J. V. (1970). River flow forecasting through conceptual models part I — A discussion of principles. <em>Journal of Hydrology</em>, <em>10</em>(3), 282‑290. https://doi.org/<a href="https://doi.org/10.1016/0022-1694(70)90255-6">https://doi.org/10.1016/0022-1694(70)90255-6</a>
+</div>
+<div id="ref-PERRIN2003275" class="csl-entry" role="listitem">
+Perrin, C., Michel, C., &amp; Andréassian, V. (2003). Improvement of a parsimonious model for streamflow simulation. <em>Journal of Hydrology</em>, <em>279</em>(1), 275‑289. https://doi.org/<a href="https://doi.org/10.1016/S0022-1694(03)00225-7">https://doi.org/10.1016/S0022-1694(03)00225-7</a>
+</div>
+<div id="ref-Zhaonh2019047" class="csl-entry" role="listitem">
+Zhao, B., Mao, J., Dai, Q., Han, D., Dai, H., &amp; Rong, G. (2019). Exploration on hydrological model calibration by considering the hydro-meteorological variability. <em>Hydrology Research</em>, <em>51</em>(1), 30‑46.
+</div>
+</div>
+<div class="course-nav">
+<p><a href="../../courses/hydro-modelling/03-database.fr.html" class="prev"><span class="dir">Précédent</span><span class="ttl">Chapitre 3 : Base de données</span></a> <a href="../../courses/hydro-modelling/05-bias-correction.fr.html" class="next"><span class="dir">Suivant</span><span class="ttl">Chapitre 5 : Correction de biais</span></a></p>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+// English / French: language switch in the navbar, and French labels for the navbar and footer on /fr/ pages
+// (Quarto cannot give a sub-folder its own navbar). English is the default; the browser language is ignored.
+(function () {
+  var fr = document.documentElement.lang === "fr";
+  var off = document.querySelector('meta[name="quarto:offset"]');
+  var base = new URL(off ? off.content : "./", location.href);          // site root
+  var rel = decodeURIComponent(location.pathname).slice(base.pathname.length);
+  if (rel === "" || rel.slice(-1) === "/") rel += "index.html";
+  if (!/\.[a-z]+$/i.test(rel)) rel += ".html";                           // /publications -> publications.html
+  var inFr = rel.indexOf("fr/") === 0, name = inFr ? rel.slice(3) : rel;
+  var PAGES = { "index.html": "Accueil", "publications.html": "Publications", "projects.html": "Projets", "courses.html": "Cours et guides", "cv.html": "CV" };
+  function page(n, french) { return new URL((french ? "fr/" : "") + n, base).href; }
+
+  if (fr) {
+    document.querySelectorAll(".navbar a[href]").forEach(function (a) {
+      var n = a.getAttribute("href").split("#")[0].split("/").pop() || "index.html";
+      if (n === "") n = "index.html";
+      var label = a.querySelector(".menu-text");
+      if (PAGES[n] && (label || a.classList.contains("navbar-brand"))) {
+        a.href = page(n, true);
+        if (label) label.textContent = PAGES[n];
+      }
+    });
+    document.querySelectorAll(".nav-footer a").forEach(function (a) {
+      if (a.textContent.trim() === "Email") a.textContent = "E-mail";
+    });
+  }
+
+  if (PAGES[name]) {                                                     // pages that exist in both languages
+    var list = document.querySelector(".navbar-nav");
+    if (list) {
+      var li = document.createElement("li"), a = document.createElement("a");
+      li.className = "nav-item"; a.className = "nav-link lang-switch";
+      a.href = page(name, !inFr);
+      a.lang = inFr ? "en" : "fr"; a.hreflang = a.lang;
+      a.title = inFr ? "English version" : "Version française";
+      a.innerHTML = '<span class="menu-text">' + (inFr ? "EN" : "FR") + "</span>";
+      a.addEventListener("click", function () { try { localStorage.setItem("siteLang", inFr ? "en" : "fr"); } catch (e) {} });
+      li.appendChild(a); list.appendChild(li);
+    }
+  }
+})();
+</script>
+<script>
+(function () {
+  var main = document.querySelector("main.content"), wrap = document.getElementById("quarto-content");
+  if (!main || !wrap || main.querySelector(".intro")) return;
+  var heads = Array.prototype.slice.call(main.querySelectorAll("h2")).filter(function (h) {
+    var s = h.closest("section"); return (h.id || (s && s.id));
+  });
+  if (heads.length < 2) return;
+
+  var KEY = "side-nav-collapsed", FR = document.documentElement.lang === "fr";
+  var T_PAGE = FR ? "Sur cette page" : "On this page", T_SHOW = FR ? "Afficher les sections" : "Show sections", T_HIDE = FR ? "Masquer les sections" : "Hide sections";
+  var nav = document.createElement("nav");
+  nav.id = "side-nav"; nav.setAttribute("aria-label", T_PAGE);
+  nav.innerHTML = '<button type="button" class="side-toggle" aria-controls="side-list" aria-expanded="true">' +
+    '<span class="side-chevron" aria-hidden="true"></span><span class="side-title">' + T_PAGE + '</span></button>' +
+    '<ul id="side-list"></ul>';
+  var list = nav.querySelector("ul"), links = {};
+  heads.forEach(function (h) {
+    var id = h.id || h.closest("section").id, li = document.createElement("li"), a = document.createElement("a");
+    a.href = "#" + id; a.textContent = h.textContent.replace(/^\s*[\d.]+\s+/, "");
+    li.appendChild(a); list.appendChild(li); links[id] = a; h.dataset.sideId = id;
+  });
+  wrap.insertBefore(nav, main);
+  document.body.classList.add("has-side-nav");
+
+  var btn = nav.querySelector("button");
+  function set(collapsed) {
+    document.body.classList.toggle("side-collapsed", collapsed);
+    btn.setAttribute("aria-expanded", String(!collapsed));
+    btn.title = collapsed ? T_SHOW : T_HIDE;
+    try { localStorage.setItem(KEY, collapsed ? "1" : "0"); } catch (e) {}
+  }
+  var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+  set(saved === "1");
+  btn.addEventListener("click", function () { set(!document.body.classList.contains("side-collapsed")); });
+
+  var current = null;
+  function mark() {
+    var y = window.scrollY + 120, active = heads[0];
+    heads.forEach(function (h) { if (h.getBoundingClientRect().top + window.scrollY <= y) active = h; });
+    if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) active = heads[heads.length - 1];
+    var id = active.dataset.sideId;
+    if (id === current) return;
+    current = id;
+    Object.keys(links).forEach(function (k) {
+      if (k === id) links[k].setAttribute("aria-current", "true"); else links[k].removeAttribute("aria-current");
+    });
+  }
+  window.addEventListener("scroll", mark, { passive: true }); window.addEventListener("resize", mark); mark();
+})();
+</script>
+<script>
+// Open every link that leaves the site in a new tab.
+document.querySelectorAll("a[href]").forEach(function (a) {
+  if (/^(https?:)?\/\//.test(a.getAttribute("href")) && a.hostname !== location.hostname) {
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+  }
+});
+</script>
+<script>
+// "Request a copy" buttons on items marked with an empty []{.req-here} span, and the form they open.
+// The form is sent through Web3Forms; paste the public access key below.
+// While the key is empty, the form falls back to the visitor's mail client.
+(function () {
+  var FR = document.documentElement.lang === "fr";
+  // display strings (the message sent to the site owner stays in English)
+  var TXT = FR ? {
+    copy: "Demander une copie", presentation: "Demander la présentation", report: "Demander le rapport",
+    name: "Nom", email: "E-mail", inst: "Institution", opt: "(facultatif)", msg: "Message", ph: "Pour quel usage ?",
+    close: "Fermer", send: "Envoyer la demande", sending: "Envoi…", sent: "Envoyé",
+    invalid: "Merci d’indiquer votre nom et une adresse e-mail valide.", ok: "Merci. Votre demande a été envoyée.", fail: "Échec de l’envoi. Merci de réessayer plus tard."
+  } : {
+    copy: "Request a copy", presentation: "Request the presentation", report: "Request the report",
+    name: "Name", email: "Email", inst: "Institution", opt: "(optional)", msg: "Message", ph: "What would you like to use it for?",
+    close: "Close", send: "Send request", sending: "Sending...", sent: "Sent",
+    invalid: "Please enter your name and a valid email address.", ok: "Thank you. Your request has been sent.", fail: "Sending failed. Please try again later."
+  };
+  var LABELS = { "Request a copy": TXT.copy, "Request presentation": TXT.presentation, "Request report": TXT.report };
+  var ACCESS_KEY = "59d1888f-85e0-48f4-aeb3-9bd40a5980d0";
+  var FALLBACK_TO = "09.bachir.diop.10@gmail.com";
+  var items = Array.prototype.filter.call(document.querySelectorAll(".pubs p, .entry .go p"), function (p) { return p.querySelector(".req-here") && !p.closest("details"); });
+  if (!items.length) return;
+
+  var dlg = document.createElement("dialog");
+  dlg.className = "req";
+  dlg.innerHTML =
+    '<form method="dialog" class="req-form" novalidate>' +
+    '<h3 class="req-title">' + TXT.copy + '</h3>' +
+    '<p class="req-ref"></p>' +
+    '<label>' + TXT.name + '<input name="name" required autocomplete="name"></label>' +
+    '<label>' + TXT.email + '<input name="email" type="email" required autocomplete="email"></label>' +
+    '<label>' + TXT.inst + ' <span>' + TXT.opt + '</span><input name="institution" autocomplete="organization"></label>' +
+    '<label>' + TXT.msg + ' <span>' + TXT.opt + '</span><textarea name="message" rows="3" placeholder="' + TXT.ph + '"></textarea></label>' +
+    '<input type="checkbox" name="botcheck" class="req-trap" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+    '<p class="req-status" role="status"></p>' +
+    '<div class="req-actions"><button type="button" class="req-cancel">' + TXT.close + '</button><button type="submit" class="req-send">' + TXT.send + '</button></div>' +
+    '</form>';
+  document.body.appendChild(dlg);
+
+  var form = dlg.querySelector("form"), ref = dlg.querySelector(".req-ref"),
+      status = dlg.querySelector(".req-status"), title = dlg.querySelector(".req-title"), send = dlg.querySelector(".req-send"), current = "", kindNow = "Request a copy";
+  function kind0() { return kindNow; }
+
+  function open(text, kind) {
+    kindNow = kind || "Request a copy"; current = text; title.textContent = LABELS[kind] || TXT.copy; ref.textContent = text; status.textContent = ""; status.className = "req-status";
+    send.disabled = false; send.textContent = TXT.send;
+    dlg.showModal();
+  }
+  dlg.querySelector(".req-cancel").addEventListener("click", function () { dlg.close(); });
+  dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = form.elements;
+    if (!f.name.value.trim() || !/^\S+@\S+\.\S+$/.test(f.email.value.trim())) {
+      status.className = "req-status err"; status.textContent = TXT.invalid; return;
+    }
+    var body = kind0() + " for: " + current + "\n\nName: " + f.name.value.trim() +
+      "\nEmail: " + f.email.value.trim() + "\nInstitution: " + f.institution.value.trim() +
+      "\n\n" + f.message.value.trim();
+    if (!ACCESS_KEY) {
+      location.href = "mailto:" + FALLBACK_TO + "?subject=" + encodeURIComponent(kind0() + ": " + current.slice(0, 90)) + "&body=" + encodeURIComponent(body);
+      return;
+    }
+    send.disabled = true; send.textContent = TXT.sending;
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        access_key: ACCESS_KEY, subject: kind0() + ": " + current.slice(0, 90),
+        from_name: f.name.value.trim(), email: f.email.value.trim(),
+        message: body, botcheck: f.botcheck.checked
+      })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.success) throw new Error();
+      status.className = "req-status ok"; status.textContent = TXT.ok;
+      send.textContent = TXT.sent; form.reset();
+      setTimeout(function () { dlg.close(); }, 1500);
+    }).catch(function () {
+      send.disabled = false; send.textContent = TXT.send;
+      status.className = "req-status err"; status.textContent = TXT.fail;
+    });
+  });
+
+  items.forEach(function (p) {
+    var span = p.querySelector(".req-here");
+    var t = span.getAttribute("data-ref") || p.textContent.replace(/\s+/g, " ").trim();
+    if (/\[Supplementary material\]/.test(t)) return;
+    var b = document.createElement("button");
+    var label = span.getAttribute("data-label") || "Request a copy";
+    b.type = "button"; b.className = "req-btn"; b.textContent = LABELS[label] || label;
+    b.addEventListener("click", function () { open(t, label); });
+    p.appendChild(document.createTextNode(" ")); p.appendChild(b);
+  });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = false;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button', {
+    text: function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+  });
+  clipboard.on('success', function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copié");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copié");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  });
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/sbassirou-diop\.github\.io");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+          // target, if specified
+          link.setAttribute("target", "_blank");
+          if (link.getAttribute("rel") === null) {
+            link.setAttribute("rel", "noopener");
+          }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 S. Bassirou Diop</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p><a href="mailto:09.bachir.diop.10@gmail.com" class="email">Email</a> <a href="https://scholar.google.com/citations?user=NmzPtpwAAAAJ">Google Scholar</a> <a href="https://orcid.org/0009-0002-8743-3660">ORCID</a> <a href="https://www.researchgate.net/profile/Serigne-Bassirou-Diop">ResearchGate</a> <a href="https://www.linkedin.com/in/s-bassirou-diop-b78961259/">LinkedIn</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

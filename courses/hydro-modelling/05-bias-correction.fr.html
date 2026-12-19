@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.4.552">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Calculer l’évapotranspiration potentielle à partir des sorties du modèle climatique et corriger précipitations et ETP avec l’algorithme multivarié MBCn.">
+
+<title>Correction de biais | Cours de modélisation hydro-climatique</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark.min.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+<!-- English and French versions are written by hand: ask browsers and translation tools (Google, Edge, DeepL…) not to translate the pages -->
+<meta name="google" content="notranslate">
+<script>document.documentElement.setAttribute("translate", "no"); document.documentElement.classList.add("notranslate");</script>
+
+
+<link rel="stylesheet" href="hydro.css">
+<meta property="og:title" content="Correction de biais | Cours de modélisation hydro-climatique">
+<meta property="og:description" content="Calculer l’évapotranspiration potentielle à partir des sorties du modèle climatique et corriger précipitations et ETP avec l’algorithme multivarié MBCn.">
+<meta property="og:site_name" content="S. Bassirou Diop">
+</head>
+
+<body class="nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-md " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">S. Bassirou Diop</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../courses.html"> 
+<span class="menu-text">Courses &amp; Guides</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+          <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content column-page" id="quarto-document-content">
+
+
+
+
+<div style="text-align:right; margin:0 0 .5rem;">
+<p><a href="../../courses/hydro-modelling/05-bias-correction.html" lang="en" hreflang="en">English</a></p>
+</div>
+<div class="course-top">
+<p><span class="kicker">Cours de modélisation hydro-climatique · Chapitre 5 sur 7</span></p>
+<section id="correction-des-biais-des-modèles-climatiques" class="level1">
+<h1>Correction des biais des modèles climatiques</h1>
+<div class="lead-in">
+<p>Calculer l’évapotranspiration potentielle à partir des sorties du modèle climatique et corriger précipitations et ETP avec l’algorithme multivarié MBCn.</p>
+</div>
+</section>
+</div>
+<section id="charger-les-bibliothèques-nécessaires" class="level2">
+<h2 data-anchor-id="charger-les-bibliothèques-nécessaires">Charger les bibliothèques nécessaires</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(zoo)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(MBC)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lubridate)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(EnvStats)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="charger-les-données-prétraitées" class="level2">
+<h2 data-anchor-id="charger-les-données-prétraitées">Charger les données prétraitées</h2>
+<p>Comme décrit dans la <a href="../../courses/hydro-modelling/03-database.fr.html#sec-exportpreprocessed"><strong>section sur la base de données</strong></a>, les jeux de données prétraités peuvent être rechargés efficacement avec la fonction <strong><code>readRDS()</code></strong>. Dans le bloc de code ci-dessous, nous rechargeons le jeu de données d’observations et de projections climatiques préparé et exporté précédemment. La structure des <strong>objets R</strong> est entièrement préservée : les données observées sont stockées dans un data frame, tandis que les projections climatiques sont organisées en liste imbriquée, ce qui permet de les réutiliser sans difficulté dans les analyses suivantes.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>hist_obs <span class="ot">=</span> <span class="fu">readRDS</span>(<span class="st">"output_preprocessed/processed_obsdata_lez.rds"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">names</span>(hist_obs) <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"Date"</span>, <span class="st">"PR"</span>, <span class="st">"T"</span>, <span class="st">"PET"</span>, <span class="st">"Q"</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(hist_obs)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>        Date   PR      T  PET         Q
+1 1977-01-01 2.85 6.8425 0.75 14.561798
+2 1977-01-02 0.00 4.6035 0.90 11.649438
+3 1977-01-03 0.00 3.3415 1.55  7.766292
+4 1977-01-04 1.70 2.9455 2.25  5.824719
+5 1977-01-05 6.40 3.9835 1.00  4.853933
+6 1977-01-06 5.95 4.8015 0.70  3.994787</code></pre>
+</div>
+</div>
+<p>Bien que les données aient été préparées et stockées pour trois modèles climatiques, seul le modèle CNRM est utilisé ici à titre de démonstration. Les lecteurs qui souhaitent aller plus loin peuvent tester les autres modèles en exercice facultatif.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>clim_proj <span class="ot">=</span> <span class="fu">readRDS</span>(<span class="st">"output_preprocessed/processed_climatedata_lez.rds"</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>climdataCNRM <span class="ot">=</span> clim_proj[[<span class="st">"climdataCNRM"</span>]]</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">lapply</span>(climdataCNRM, <span class="cf">function</span>(df) <span class="fu">head</span>(df, <span class="dv">5</span>))</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$hist
+        Date PR   TMAX    TMIN
+1 1977-01-01  0 6.4188 -4.5737
+2 1977-01-02  0 6.5757 -4.8144
+3 1977-01-03  0 7.9662 -2.2713
+4 1977-01-04  0 6.7198 -3.4396
+5 1977-01-05  0 7.9568 -3.7383
+
+$rcp45
+        Date        PR   TMAX    TMIN
+1 2070-01-01 0.0000000 2.5586 -6.2192
+2 2070-01-02 1.1682000 4.4052 -2.5317
+3 2070-01-03 0.0019633 9.8453 -1.0744
+4 2070-01-04 0.1963200 8.2983 -1.3186
+5 2070-01-05 3.1049000 4.6736 -2.7440
+
+$rcp85
+        Date       PR    TMAX    TMIN
+1 2070-01-01 0.290380 10.0550 1.87530
+2 2070-01-02 3.892100  9.8889 0.77607
+3 2070-01-03 0.623500 12.8670 5.34700
+4 2070-01-04 0.000000 15.0420 4.20750
+5 2070-01-05 0.080232 15.0380 1.70360</code></pre>
+</div>
+</div>
+</section>
+<section id="calculer-lévapotranspiration-potentielle-etp" class="level2">
+<h2 data-anchor-id="calculer-lévapotranspiration-potentielle-etp">Calculer l’évapotranspiration potentielle (ETP)</h2>
+<p>Avant d’appliquer la correction de biais, nous calculons d’abord l’<strong>ETP</strong> à partir des données du modèle climatique. Nous utilisons l’équation de <strong><code>Hargreaves et Samani</code></strong> <span class="citation" data-cites="Hargreaves1985">(<a href="#ref-Hargreaves1985" role="doc-biblioref">Hargreaves &amp; Samani, 1985</a>)</span>, une méthode fondée sur la température très répandue, qui estime l’<strong>ETP</strong> à partir des extrêmes de température journaliers et du rayonnement extraterrestre. Calculer l’<strong>ETP</strong> à ce stade garantit que précipitations et évapotranspiration sont représentées de façon cohérente, ce qui est essentiel pour la modélisation hydrologique et les procédures de correction de biais qui suivent. Pour simplifier, nous fournissons une fonction prête à l’emploi nommée <a href="https://github.com/diopBachir/tp_modhydroclimat/blob/main/helper_functions/calc_hargreaves.R"><strong><code>calc_hargreaves(...)</code></strong></a>, disponible dans le <a href="https://github.com/diopBachir/tp_modhydroclimat/blob/main/helper_functions/">dossier des fonctions utilitaires</a> du dépôt de ces travaux pratiques. Le bloc ci-dessous charge cette fonction :</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="fu">file.path</span>(<span class="st">"helper_functions"</span>, <span class="st">"calc_hargreaves.R"</span>))</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Appliquer la fonction calc_hargreaves() à 'hist', 'rcp45' et 'rcp85'</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>climdataCNRM <span class="ot">=</span> <span class="fu">lapply</span>(climdataCNRM, </span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>                      <span class="cf">function</span>(df) </span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>                      {</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>                        df<span class="sc">$</span>PET <span class="ot">=</span> <span class="fu">calc_hargreaves</span>(df, <span class="at">lat =</span> <span class="fl">44.1958</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>                        df[, <span class="fu">c</span>(<span class="st">"Date"</span>, <span class="st">"PR"</span>, <span class="st">"PET"</span>)]</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>                      })</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="fu">lapply</span>(climdataCNRM, <span class="cf">function</span>(df) <span class="fu">head</span>(df, <span class="dv">5</span>))</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>$hist
+        Date PR       PET
+1 1977-01-01  0 0.6549132
+2 1977-01-02  0 0.6684382
+3 1977-01-03  0 0.7041511
+4 1977-01-04  0 0.6641879
+5 1977-01-05  0 0.7342219
+
+$rcp45
+        Date        PR       PET
+1 2070-01-01 0.0000000 0.4991833
+2 2070-01-02 1.1682000 0.5232178
+3 2070-01-03 0.0019633 0.7814048
+4 2070-01-04 0.1963200 0.7076990
+5 2070-01-05 3.1049000 0.5511199
+
+$rcp85
+        Date       PR       PET
+1 2070-01-01 0.290380 0.7171000
+2 2070-01-02 3.892100 0.7403796
+3 2070-01-03 0.623500 0.7864600
+4 2070-01-04 0.000000 0.9676216
+5 2070-01-05 0.080232 1.0305621</code></pre>
+</div>
+</div>
+</section>
+<section id="correction-de-biais-des-données-de-modèles-climatiques" class="level2">
+<h2 data-anchor-id="correction-de-biais-des-données-de-modèles-climatiques">Correction de biais des données de modèles climatiques</h2>
+<p>Les techniques de correction de biais sont couramment appliquées pour réduire les écarts systématiques entre simulations des modèles climatiques et observations, afin de rendre les projections climatiques utilisables pour des applications hydrologiques. De nombreuses méthodes ont été développées pour corriger les biais des variables climatiques simulées. Dans ces travaux pratiques, nous appliquons la <strong><code>méthode MBC</code></strong>. La <strong><em><code>M</code>ultivariate <code>B</code>ias <code>C</code>orrection</em></strong> (correction de biais multivariée) est conçue pour <strong>calibrer</strong> et <strong>appliquer des algorithmes de correction de biais multivariés</strong> aux simulations de modèles climatiques portant simultanément sur <strong>plusieurs variables climatiques</strong> <span class="citation" data-cites="Alex2015 Alex2016 Alex2018">(<a href="#ref-Alex2015" role="doc-biblioref">Cannon et al., 2015</a>; <a href="#ref-Alex2016" role="doc-biblioref">Cannon, 2016</a>, <a href="#ref-Alex2018" role="doc-biblioref">2018</a>)</span>.</p>
+<p><strong><code>MBC</code></strong> et <strong><code>CDF-t</code></strong> visent tous deux à réduire les biais des sorties de modèles climatiques, mais diffèrent par leur portée et leur complexité. <strong><code>MBC</code></strong> traite plusieurs variables simultanément en tenant compte des corrélations entre variables, alors que <strong><code>CDF-t</code></strong> se concentre sur les distributions d’une seule variable : plus simple, mais limitée à la correction univariée. En pratique, le choix de la méthode dépend des variables étudiées et de la nécessité de préserver les structures de dépendance multivariées dans les études d’impact.</p>
+<section id="application-de-lalgorithme-mbcn" class="level3">
+<h3 data-anchor-id="application-de-lalgorithme-mbcn">Application de l’algorithme MBCn</h3>
+<p>Nous utilisons l’<strong>algorithme <code>MBCn</code> (correction de biais multivariée à N dimensions)</strong>, du <strong>package <code>MBC</code></strong>, pour réaliser la correction de biais. La <strong>méthode <code>MBCn</code></strong> repose sur une <strong>transformation de la fonction de densité de probabilité</strong>, ce qui en fait une approche puissante pour corriger les biais des sorties de modèles climatiques (voir <span class="citation" data-cites="Alex2018">Cannon (<a href="#ref-Alex2018" role="doc-biblioref">2018</a>)</span> pour les détails méthodologiques).</p>
+<p>Contrairement aux méthodes univariées traditionnelles qui ajustent chaque variable indépendamment, <strong><code>MBCn</code></strong> corrige plusieurs variables simultanément, comme les <strong>précipitations</strong> et l’<strong>évapotranspiration potentielle (ETP)</strong>, tout en préservant explicitement leur <strong>structure de dépendance multivariée</strong>. Cette propriété est particulièrement importante en modélisation hydrologique, où les interactions entre variables climatiques influencent directement la dynamique de l’humidité du sol, l’évapotranspiration et la génération du ruissellement.</p>
+<section id="prise-en-compte-de-la-saisonnalité" class="level4">
+<h4 data-anchor-id="prise-en-compte-de-la-saisonnalité">Prise en compte de la saisonnalité</h4>
+<p>Pour bien tenir compte de la <strong>saisonnalité</strong>, la procédure de correction de biais est appliquée <strong>séparément pour chaque mois civil</strong>. Les données sont d’abord divisées en sous-ensembles mensuels (tous les janviers ensemble, tous les févriers ensemble, etc.). L’<strong>algorithme <code>MBCn</code></strong> est ensuite appliqué indépendamment à chaque « tranche » mensuelle, puis les données corrigées sont recombinées en séries temporelles continues.</p>
+<p>Cette stratification saisonnière garantit que les relations statistiques apprises pour les <strong>pluies d’été</strong> ne sont pas appliquées par inadvertance aux <strong>précipitations d’hiver</strong>, ce qui améliore la cohérence physique et la fiabilité des variables climatiques corrigées.</p>
+</section>
+<section id="appliquer-la-correction-de-biais" class="level4">
+<h4 data-anchor-id="appliquer-la-correction-de-biais">Appliquer la correction de biais</h4>
+<p>La fonction utilitaire <a href="https://github.com/diopBachir/tp_modhydroclimat/blob/main/helper_functions/seasonalMBCn.R"><strong><code>seasonalMBCn(...)</code></strong></a>, chargée dans le bloc ci-dessous, fournit une enveloppe simple autour de la routine <strong><code>MBCn()</code></strong>. Elle extrait automatiquement les composantes de date, applique la correction de biais multivariée aux simulations historiques et futures, et renvoie des jeux de données corrigés prêts pour la modélisation hydrologique qui suit.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="fu">file.path</span>(<span class="st">"helper_functions"</span>, <span class="st">"seasonalMBCn.R"</span>))</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># corriger RCP45</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>MBCnSeasonalRCP45 <span class="ot">=</span> <span class="fu">seasonalMBCn</span>(hist_obs, </span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>                                 climdataCNRM[[<span class="st">"hist"</span>]], </span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>                                 climdataCNRM[[<span class="st">"rcp45"</span>]])</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co"># corriger RCP85</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>MBCnSeasonalRCP85 <span class="ot">=</span> <span class="fu">seasonalMBCn</span>(hist_obs, </span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>                                 climdataCNRM[[<span class="st">"hist"</span>]], </span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>                                 climdataCNRM[[<span class="st">"rcp85"</span>]])</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="co"># extraire les données corrigées</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>histCNRM_MBCn_adj <span class="ot">=</span> MBCnSeasonalRCP45[[<span class="st">'hist'</span>]]</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>rcp45CNRM_MBCn_adj <span class="ot">=</span> MBCnSeasonalRCP45[[<span class="st">'proj'</span>]]</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>rcp85CNRM_MBCn_adj <span class="ot">=</span> MBCnSeasonalRCP85[[<span class="st">'proj'</span>]]</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+<section id="visualiser-les-résultats-de-la-correction-de-biais" class="level4">
+<h4 data-anchor-id="visualiser-les-résultats-de-la-correction-de-biais">Visualiser les résultats de la correction de biais</h4>
+<p>Pour visualiser les résultats de la correction de biais, nous comparons d’abord les quantiles des distributions observée et simulée avec des <strong>graphiques Q-Q</strong>, afin de vérifier l’efficacité de l’<strong><code>algorithme MBCn</code></strong>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Afficher le code</summary>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Graphique Q-Q du modèle brut et corrigé contre les observations</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>plot_qq_correction <span class="ot">=</span> <span class="cf">function</span>(obs_df, mod_df, <span class="at">vars =</span> <span class="fu">c</span>(<span class="st">"PR"</span>, <span class="st">"PET"</span>)) {</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  labels <span class="ot">=</span> <span class="fu">c</span>(<span class="at">PR =</span> <span class="st">"Précipitations, jours pluvieux (mm/jour)"</span>, <span class="at">PET =</span> <span class="st">"ETP (mm/jour)"</span>)</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  probs <span class="ot">=</span> <span class="fu">seq</span>(.<span class="dv">001</span>, .<span class="dv">999</span>, <span class="at">length.out =</span> <span class="dv">400</span>)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  qq <span class="ot">=</span> <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(vars, <span class="cf">function</span>(v) {</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    keep <span class="ot">=</span> <span class="cf">function</span>(x) {</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>      x <span class="ot">=</span> x[<span class="sc">!</span><span class="fu">is.na</span>(x)]</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>      <span class="cf">if</span> (v <span class="sc">==</span> <span class="st">"PR"</span>) x[x <span class="sc">&gt;</span> <span class="fl">0.1</span>] <span class="cf">else</span> x</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    q <span class="ot">=</span> <span class="cf">function</span>(x) <span class="fu">as.numeric</span>(<span class="fu">quantile</span>(<span class="fu">keep</span>(x), probs))</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    obs <span class="ot">=</span> <span class="fu">q</span>(obs_df[[v]])</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rbind</span>(</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>      <span class="fu">data.frame</span>(<span class="at">Variable =</span> labels[[v]], <span class="at">Obs =</span> obs, <span class="at">Model =</span> <span class="fu">q</span>(mod_df[[v]]), <span class="at">Series =</span> <span class="st">"RCM brut"</span>),</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>      <span class="fu">data.frame</span>(<span class="at">Variable =</span> labels[[v]], <span class="at">Obs =</span> obs, <span class="at">Model =</span> <span class="fu">q</span>(mod_df[[<span class="fu">paste0</span>(v, <span class="st">"_adj"</span>)]]), <span class="at">Series =</span> <span class="st">"RCM corrigé"</span>)</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>  }))</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>  qq<span class="sc">$</span>Variable <span class="ot">=</span> <span class="fu">factor</span>(qq<span class="sc">$</span>Variable, <span class="at">levels =</span> labels[vars])</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>  qq<span class="sc">$</span>Series <span class="ot">=</span> <span class="fu">factor</span>(qq<span class="sc">$</span>Series, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"RCM brut"</span>, <span class="st">"RCM corrigé"</span>))</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(qq, <span class="fu">aes</span>(Obs, Model, <span class="at">colour =</span> Series)) <span class="sc">+</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_abline</span>(<span class="at">colour =</span> ev<span class="sc">$</span>grey, <span class="at">linetype =</span> <span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="fl">1.3</span>, <span class="at">alpha =</span> .<span class="dv">75</span>) <span class="sc">+</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"RCM brut"</span> <span class="ot">=</span> ev<span class="sc">$</span>rust, <span class="st">"RCM corrigé"</span> <span class="ot">=</span> ev<span class="sc">$</span>river)) <span class="sc">+</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">facet_wrap</span>(<span class="sc">~</span> Variable, <span class="at">scales =</span> <span class="st">"free"</span>) <span class="sc">+</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Quantiles observés"</span>, <span class="at">y =</span> <span class="st">"Quantiles du modèle"</span>, <span class="at">colour =</span> <span class="st">"Série"</span>) <span class="sc">+</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">strip.text =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">colour =</span> ev<span class="sc">$</span>ocean))</span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_qq_correction</span>(hist_obs, histCNRM_MBCn_adj)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-biascorr_hist" class="quarto-figure quarto-figure-left quarto-float">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-biascorr_hist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-bias-correction.fr_files/figure-html/fig-biascorr_hist-1.png" class="img-fluid figure-img" width="1350">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-biascorr_hist-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Graphiques Q-Q des précipitations journalières (jours pluvieux) et de l’ETP sur la période historique : simulations CNRM brutes et corrigées contre les observations. La ligne en pointillés est la droite 1:1.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Pour mieux comprendre les régimes saisonniers des précipitations et de l’évapotranspiration potentielle, nous calculons le cycle journalier moyen sur toutes les années. Contrairement à l’année civile standard, nous alignons le cycle journalier sur l’année hydrologique, qui commence le 1er septembre. Cela permet de saisir de façon cohérente la dynamique saisonnière des périodes humides et sèches. Pour réduire la variabilité d’un jour à l’autre et faire ressortir le signal saisonnier sous-jacent, les séries journalières obtenues sont ensuite lissées par une moyenne mobile centrée sur 30 jours avant d’être visualisées.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Afficher le code</summary>
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Jour de l'année hydrologique (1 = 1er septembre)</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>hydro_doy <span class="ot">=</span> <span class="cf">function</span>(dates) {</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  start_year <span class="ot">=</span> <span class="fu">year</span>(dates) <span class="sc">-</span> (<span class="fu">month</span>(dates) <span class="sc">&lt;</span> <span class="dv">9</span>)</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  doy <span class="ot">=</span> <span class="fu">as.integer</span>(<span class="fu">as.Date</span>(dates) <span class="sc">-</span> <span class="fu">as.Date</span>(<span class="fu">paste0</span>(start_year, <span class="st">"-09-01"</span>))) <span class="sc">+</span> <span class="dv">1</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pmin</span>(doy, <span class="dv">365</span>)</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Cycle journalier moyen, lissé par une moyenne mobile centrée sur 30 jours</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="co"># (circulaire, pour que fin août se raccorde au début de septembre)</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>daily_cycle <span class="ot">=</span> <span class="cf">function</span>(dates, x) {</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>  clim <span class="ot">=</span> <span class="fu">as.numeric</span>(<span class="fu">tapply</span>(x, <span class="fu">hydro_doy</span>(dates), mean, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.numeric</span>(stats<span class="sc">::</span><span class="fu">filter</span>(clim, <span class="fu">rep</span>(<span class="dv">1</span> <span class="sc">/</span> <span class="dv">30</span>, <span class="dv">30</span>), <span class="at">sides =</span> <span class="dv">2</span>, <span class="at">circular =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>plot_cycle_correction <span class="ot">=</span> <span class="cf">function</span>(obs_df, mod_df, <span class="at">vars =</span> <span class="fu">c</span>(<span class="st">"PR"</span>, <span class="st">"PET"</span>)) {</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>  labels <span class="ot">=</span> <span class="fu">c</span>(<span class="at">PR =</span> <span class="st">"Précipitations (mm/jour)"</span>, <span class="at">PET =</span> <span class="st">"ETP (mm/jour)"</span>)</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>  series <span class="ot">=</span> <span class="fu">c</span>(<span class="st">"Observé"</span>, <span class="st">"RCM brut"</span>, <span class="st">"RCM corrigé"</span>)</span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>  cyc <span class="ot">=</span> <span class="fu">bind_rows</span>(<span class="fu">lapply</span>(vars, <span class="cf">function</span>(v) {</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">data.frame</span>(</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>      <span class="at">Variable =</span> labels[[v]],</span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>      <span class="at">Day =</span> <span class="fu">rep</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">365</span>, <span class="dv">3</span>),</span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>      <span class="at">Value =</span> <span class="fu">c</span>(<span class="fu">daily_cycle</span>(obs_df<span class="sc">$</span>Date, obs_df[[v]]),</span>
+<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>                <span class="fu">daily_cycle</span>(mod_df<span class="sc">$</span>Date, mod_df[[v]]),</span>
+<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>                <span class="fu">daily_cycle</span>(mod_df<span class="sc">$</span>Date, mod_df[[<span class="fu">paste0</span>(v, <span class="st">"_adj"</span>)]])),</span>
+<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>      <span class="at">Series =</span> <span class="fu">rep</span>(series, <span class="at">each =</span> <span class="dv">365</span>)</span>
+<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>  }))</span>
+<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>  cyc<span class="sc">$</span>Variable <span class="ot">=</span> <span class="fu">factor</span>(cyc<span class="sc">$</span>Variable, <span class="at">levels =</span> labels[vars])</span>
+<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>  cyc<span class="sc">$</span>Series <span class="ot">=</span> <span class="fu">factor</span>(cyc<span class="sc">$</span>Series, <span class="at">levels =</span> series)</span>
+<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-32"><a href="#cb12-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(cyc, <span class="fu">aes</span>(Day, Value, <span class="at">colour =</span> Series)) <span class="sc">+</span></span>
+<span id="cb12-33"><a href="#cb12-33" aria-hidden="true" tabindex="-1"></a>    <span class="fu">geom_line</span>(<span class="at">linewidth =</span> .<span class="dv">8</span>) <span class="sc">+</span></span>
+<span id="cb12-34"><a href="#cb12-34" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">setNames</span>(<span class="fu">c</span>(ev<span class="sc">$</span>ocean, ev<span class="sc">$</span>rust, ev<span class="sc">$</span>river), series)) <span class="sc">+</span></span>
+<span id="cb12-35"><a href="#cb12-35" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">62</span>, <span class="dv">123</span>, <span class="dv">182</span>, <span class="dv">243</span>, <span class="dv">304</span>),</span>
+<span id="cb12-36"><a href="#cb12-36" aria-hidden="true" tabindex="-1"></a>                       <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"Sep"</span>, <span class="st">"Nov"</span>, <span class="st">"Jan"</span>, <span class="st">"Mar"</span>, <span class="st">"Mai"</span>, <span class="st">"Juil"</span>)) <span class="sc">+</span></span>
+<span id="cb12-37"><a href="#cb12-37" aria-hidden="true" tabindex="-1"></a>    <span class="fu">facet_wrap</span>(<span class="sc">~</span> Variable, <span class="at">scales =</span> <span class="st">"free_y"</span>) <span class="sc">+</span></span>
+<span id="cb12-38"><a href="#cb12-38" aria-hidden="true" tabindex="-1"></a>    <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">colour =</span> <span class="st">"Série"</span>) <span class="sc">+</span></span>
+<span id="cb12-39"><a href="#cb12-39" aria-hidden="true" tabindex="-1"></a>    <span class="fu">theme</span>(<span class="at">strip.text =</span> <span class="fu">element_text</span>(<span class="at">face =</span> <span class="st">"bold"</span>, <span class="at">colour =</span> ev<span class="sc">$</span>ocean))</span>
+<span id="cb12-40"><a href="#cb12-40" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb12-41"><a href="#cb12-41" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-42"><a href="#cb12-42" aria-hidden="true" tabindex="-1"></a><span class="fu">plot_cycle_correction</span>(hist_obs, histCNRM_MBCn_adj)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div id="fig-biascorr_acycle" class="quarto-figure quarto-figure-left quarto-float">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-biascorr_acycle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-bias-correction.fr_files/figure-html/fig-biascorr_acycle-1.png" class="img-fluid figure-img" width="1350">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-biascorr_acycle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Cycle saisonnier moyen des précipitations (à gauche) et de l’ETP (à droite) sur la période historique, par année hydrologique : observations, simulation CNRM brute et simulation corrigée par MBCn.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Comme dans les sections précédentes, les jeux de données climatiques corrigés sont sauvegardés avec la fonction <strong><code>saveRDS()</code></strong>. Cette approche préserve la structure interne des <strong>objets R</strong> (listes et data frames) et facilite leur rechargement et leur réutilisation efficaces dans les étapes de traitement suivantes.</p>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Créer un répertoire de sortie s'il n'existe pas</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">dir.exists</span>(<span class="st">"output_biascorrection"</span>)) <span class="fu">dir.create</span>(<span class="st">"output_biascorrection"</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Sauvegarder les données climatiques corrigées en préservant la structure des objets</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(<span class="fu">list</span>(<span class="st">"histCNRM_adj"</span> <span class="ot">=</span> histCNRM_MBCn_adj,</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>             <span class="st">"rcp45CNRM_adj"</span> <span class="ot">=</span> rcp45CNRM_MBCn_adj,</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>             <span class="st">"rcp85CNRM_adj"</span> <span class="ot">=</span> rcp85CNRM_MBCn_adj), </span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>        <span class="at">file=</span><span class="st">"output_biascorrection/biascorrectedCNRM-MBCn.rds"</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</section>
+</section>
+<section id="exercice" class="level3">
+<h3 data-anchor-id="exercice">Exercice</h3>
+<p>Maintenant que nous avons corrigé avec succès le jeu de données CNRM, il est temps d’appliquer la même rigueur au second modèle climatique régional (RCM) de notre base de données : le modèle <strong><code>SMHI-MPI</code></strong>.</p>
+<div class="callout callout-style-default callout-note callout-titled" title="Indice : charger les données">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Indice : charger les données
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>clim_proj <span class="ot">=</span> <span class="fu">readRDS</span>(<span class="st">"output_preprocessed/processed_climatedata_lez.rds"</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>climdata_SMHI_MPI <span class="ot">=</span> clim_proj[[<span class="st">"climdataSHMI_MPI"</span>]]</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co"># lapply(climdata_SMHI_MPI, function(df) head(df, 5))</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note callout-titled" title="Indice : calculer l'évapotranspiration potentielle (ETP)">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Indice : calculer l’évapotranspiration potentielle (ETP)
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<div class="cell">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Appliquer la fonction calc_hargreaves() à 'hist', 'rcp45' et 'rcp85'</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>climdata_SMHI_MPI <span class="ot">=</span> <span class="fu">lapply</span>(climdata_SMHI_MPI, </span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>                           <span class="cf">function</span>(df) </span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>                           {</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>                              df<span class="sc">$</span>PET <span class="ot">=</span> <span class="fu">calc_hargreaves</span>(df, <span class="at">lat =</span> <span class="fl">44.1958</span>)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>                              df[, <span class="fu">c</span>(<span class="st">"Date"</span>, <span class="st">"PR"</span>, <span class="st">"PET"</span>)]</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>                           })</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="co"># lapply(climdata_SMHI_MPI, function(df) head(df, 5))</span></span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</div>
+</div>
+<p>Les projections <strong><code>SMHI-MPI</code></strong> étant chargées et l’ETP calculée, voici vos tâches :</p>
+<ul>
+<li><p>Exécuter la correction : lancer la fonction <strong><code>seasonalMBCn(...)</code></strong> sur votre matrice de variables (précipitations et ETP).</p></li>
+<li><p>Validation : utiliser la série de visualisations fournie pour produire des graphiques comparatifs.</p></li>
+<li><p>Analyse : observer comment la distribution des données SMHI-MPI corrigées s’aligne sur les observations de référence, par rapport à la sortie brute du modèle.</p></li>
+<li><p>Sauvegarde des résultats : enregistrer les données corrigées dans <strong><code>output_biascorrection/biascorrectedSMHI-MPI.rds</code></strong>.</p></li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled" title="Indice : résultats de référence">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Indice : résultats de référence
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Une fois que la fonction <strong><code>seasonalMBCn(...)</code></strong> a terminé, vos visualisations de sortie doivent démontrer l’efficacité de la correction. Plus précisément, vous devez observer l’« effondrement » des erreurs systématiques du modèle vers la référence des observations historiques.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-biascorr_hist_smhi" class="quarto-figure quarto-figure-left quarto-float">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-biascorr_hist_smhi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-bias-correction.fr_files/figure-html/fig-biascorr_hist_smhi-1.png" class="img-fluid figure-img" width="1350">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-biascorr_hist_smhi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Graphiques Q-Q des précipitations journalières (jours pluvieux) et de l’ETP sur la période historique : simulations SMHI-MPI brutes et corrigées contre les observations. La ligne en pointillés est la droite 1:1.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-biascorr_acycle_smhi" class="quarto-figure quarto-figure-left quarto-float">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-biascorr_acycle_smhi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-bias-correction.fr_files/figure-html/fig-biascorr_acycle_smhi-1.png" class="img-fluid figure-img" width="1350">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-biascorr_acycle_smhi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Cycle saisonnier moyen des précipitations (à gauche) et de l’ETP (à droite) sur la période historique, par année hydrologique : observations, simulation SMHI-MPI brute et simulation corrigée par MBCn.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="ce-que-la-correction-de-biais-ne-fait-pas" class="level2">
+<h2 data-anchor-id="ce-que-la-correction-de-biais-ne-fait-pas">Ce que la correction de biais NE fait PAS</h2>
+<p>Les <strong><code>jours</code></strong> utilisés dans les modèles climatiques ne correspondent souvent pas exactement aux <strong>jours du calendrier réel</strong>. Ce n’est <strong>pas une erreur</strong>, mais une <strong>simplification mathématique</strong> délibérée qui rend plus maniables les calculs considérables nécessaires aux projections climatiques. Ainsi, différents modèles climatiques utilisent des calendriers différents, comme le <strong><code>calendrier à 360 jours</code></strong> ou le <strong><code>calendrier à 365 jours (sans année bissextile)</code></strong>. Seuls quelques modèles climatiques suivent le <strong>calendrier standard (grégorien)</strong>, avec <strong>365 jours les années non bissextiles et 366 les années bissextiles</strong>. Par conséquent, comme cela a été fait pour les données utilisées dans ces travaux pratiques, il est recommandé de convertir les sorties des modèles climatiques en calendrier grégorien standard avant d’appliquer la correction de biais.</p>
+</section>
+<section id="références" class="level2">
+<h2 data-anchor-id="références">Références</h2>
+<div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-Alex2016" class="csl-entry" role="listitem">
+Cannon, A. J. (2016). Multivariate bias correction of climate model output: Matching marginal distributons and inter-variable dependence structure. <em>Journal of Climate</em>, <em>29</em>, 7045‑7064. <a href="https://doi.org/10.1175/JCLI-D-15-0679.1">https://doi.org/10.1175/JCLI-D-15-0679.1</a>
+</div>
+<div id="ref-Alex2018" class="csl-entry" role="listitem">
+Cannon, A. J. (2018). Multivariate quantile mapping bias correction: An N-dimensional probability density function transform for climate model simulations of multiple variables. <em>Climate Dynamics</em>, <em>50(1-2)</em>, 31‑49. <a href="https://doi.org/10.1007/s00382-017-3580-6">https://doi.org/10.1007/s00382-017-3580-6</a>
+</div>
+<div id="ref-Alex2015" class="csl-entry" role="listitem">
+Cannon, A. J., Sobie, S. R., &amp; Murdock, T. Q. (2015). Bias correction of GCM precipitation by quantile mapping: How well do methods preserve changes in quantiles and extremes? <em>Journal of Climate</em>, <em>28</em>, 6938‑6959. <a href="https://doi.org/10.1175/JCLI-D-14-00754.1">https://doi.org/10.1175/JCLI-D-14-00754.1</a>
+</div>
+<div id="ref-Hargreaves1985" class="csl-entry" role="listitem">
+Hargreaves, G. H., &amp; Samani, Z. A. (1985). Reference Crop Evapotranspiration from Temperature. <em>Applied Engineering in Agriculture</em>, <em>1</em>(2), 96‑99. <a href="https://doi.org/10.13031/2013.26773">https://doi.org/10.13031/2013.26773</a>
+</div>
+</div>
+<div class="course-nav">
+<p><a href="../../courses/hydro-modelling/04-calibration.fr.html" class="prev"><span class="dir">Précédent</span><span class="ttl">Chapitre 4 : Calage du modèle</span></a> <a href="../../courses/hydro-modelling/06-validation.fr.html" class="next"><span class="dir">Suivant</span><span class="ttl">Chapitre 6 : Validation hydrologique</span></a></p>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script>
+// English / French: language switch in the navbar, and French labels for the navbar and footer on /fr/ pages
+// (Quarto cannot give a sub-folder its own navbar). English is the default; the browser language is ignored.
+(function () {
+  var fr = document.documentElement.lang === "fr";
+  var off = document.querySelector('meta[name="quarto:offset"]');
+  var base = new URL(off ? off.content : "./", location.href);          // site root
+  var rel = decodeURIComponent(location.pathname).slice(base.pathname.length);
+  if (rel === "" || rel.slice(-1) === "/") rel += "index.html";
+  if (!/\.[a-z]+$/i.test(rel)) rel += ".html";                           // /publications -> publications.html
+  var inFr = rel.indexOf("fr/") === 0, name = inFr ? rel.slice(3) : rel;
+  var PAGES = { "index.html": "Accueil", "publications.html": "Publications", "projects.html": "Projets", "courses.html": "Cours et guides", "cv.html": "CV" };
+  function page(n, french) { return new URL((french ? "fr/" : "") + n, base).href; }
+
+  if (fr) {
+    document.querySelectorAll(".navbar a[href]").forEach(function (a) {
+      var n = a.getAttribute("href").split("#")[0].split("/").pop() || "index.html";
+      if (n === "") n = "index.html";
+      var label = a.querySelector(".menu-text");
+      if (PAGES[n] && (label || a.classList.contains("navbar-brand"))) {
+        a.href = page(n, true);
+        if (label) label.textContent = PAGES[n];
+      }
+    });
+    document.querySelectorAll(".nav-footer a").forEach(function (a) {
+      if (a.textContent.trim() === "Email") a.textContent = "E-mail";
+    });
+  }
+
+  if (PAGES[name]) {                                                     // pages that exist in both languages
+    var list = document.querySelector(".navbar-nav");
+    if (list) {
+      var li = document.createElement("li"), a = document.createElement("a");
+      li.className = "nav-item"; a.className = "nav-link lang-switch";
+      a.href = page(name, !inFr);
+      a.lang = inFr ? "en" : "fr"; a.hreflang = a.lang;
+      a.title = inFr ? "English version" : "Version française";
+      a.innerHTML = '<span class="menu-text">' + (inFr ? "EN" : "FR") + "</span>";
+      a.addEventListener("click", function () { try { localStorage.setItem("siteLang", inFr ? "en" : "fr"); } catch (e) {} });
+      li.appendChild(a); list.appendChild(li);
+    }
+  }
+})();
+</script>
+<script>
+(function () {
+  var main = document.querySelector("main.content"), wrap = document.getElementById("quarto-content");
+  if (!main || !wrap || main.querySelector(".intro")) return;
+  var heads = Array.prototype.slice.call(main.querySelectorAll("h2")).filter(function (h) {
+    var s = h.closest("section"); return (h.id || (s && s.id));
+  });
+  if (heads.length < 2) return;
+
+  var KEY = "side-nav-collapsed", FR = document.documentElement.lang === "fr";
+  var T_PAGE = FR ? "Sur cette page" : "On this page", T_SHOW = FR ? "Afficher les sections" : "Show sections", T_HIDE = FR ? "Masquer les sections" : "Hide sections";
+  var nav = document.createElement("nav");
+  nav.id = "side-nav"; nav.setAttribute("aria-label", T_PAGE);
+  nav.innerHTML = '<button type="button" class="side-toggle" aria-controls="side-list" aria-expanded="true">' +
+    '<span class="side-chevron" aria-hidden="true"></span><span class="side-title">' + T_PAGE + '</span></button>' +
+    '<ul id="side-list"></ul>';
+  var list = nav.querySelector("ul"), links = {};
+  heads.forEach(function (h) {
+    var id = h.id || h.closest("section").id, li = document.createElement("li"), a = document.createElement("a");
+    a.href = "#" + id; a.textContent = h.textContent.replace(/^\s*[\d.]+\s+/, "");
+    li.appendChild(a); list.appendChild(li); links[id] = a; h.dataset.sideId = id;
+  });
+  wrap.insertBefore(nav, main);
+  document.body.classList.add("has-side-nav");
+
+  var btn = nav.querySelector("button");
+  function set(collapsed) {
+    document.body.classList.toggle("side-collapsed", collapsed);
+    btn.setAttribute("aria-expanded", String(!collapsed));
+    btn.title = collapsed ? T_SHOW : T_HIDE;
+    try { localStorage.setItem(KEY, collapsed ? "1" : "0"); } catch (e) {}
+  }
+  var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+  set(saved === "1");
+  btn.addEventListener("click", function () { set(!document.body.classList.contains("side-collapsed")); });
+
+  var current = null;
+  function mark() {
+    var y = window.scrollY + 120, active = heads[0];
+    heads.forEach(function (h) { if (h.getBoundingClientRect().top + window.scrollY <= y) active = h; });
+    if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) active = heads[heads.length - 1];
+    var id = active.dataset.sideId;
+    if (id === current) return;
+    current = id;
+    Object.keys(links).forEach(function (k) {
+      if (k === id) links[k].setAttribute("aria-current", "true"); else links[k].removeAttribute("aria-current");
+    });
+  }
+  window.addEventListener("scroll", mark, { passive: true }); window.addEventListener("resize", mark); mark();
+})();
+</script>
+<script>
+// Open every link that leaves the site in a new tab.
+document.querySelectorAll("a[href]").forEach(function (a) {
+  if (/^(https?:)?\/\//.test(a.getAttribute("href")) && a.hostname !== location.hostname) {
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+  }
+});
+</script>
+<script>
+// "Request a copy" buttons on items marked with an empty []{.req-here} span, and the form they open.
+// The form is sent through Web3Forms; paste the public access key below.
+// While the key is empty, the form falls back to the visitor's mail client.
+(function () {
+  var FR = document.documentElement.lang === "fr";
+  // display strings (the message sent to the site owner stays in English)
+  var TXT = FR ? {
+    copy: "Demander une copie", presentation: "Demander la présentation", report: "Demander le rapport",
+    name: "Nom", email: "E-mail", inst: "Institution", opt: "(facultatif)", msg: "Message", ph: "Pour quel usage ?",
+    close: "Fermer", send: "Envoyer la demande", sending: "Envoi…", sent: "Envoyé",
+    invalid: "Merci d’indiquer votre nom et une adresse e-mail valide.", ok: "Merci. Votre demande a été envoyée.", fail: "Échec de l’envoi. Merci de réessayer plus tard."
+  } : {
+    copy: "Request a copy", presentation: "Request the presentation", report: "Request the report",
+    name: "Name", email: "Email", inst: "Institution", opt: "(optional)", msg: "Message", ph: "What would you like to use it for?",
+    close: "Close", send: "Send request", sending: "Sending...", sent: "Sent",
+    invalid: "Please enter your name and a valid email address.", ok: "Thank you. Your request has been sent.", fail: "Sending failed. Please try again later."
+  };
+  var LABELS = { "Request a copy": TXT.copy, "Request presentation": TXT.presentation, "Request report": TXT.report };
+  var ACCESS_KEY = "59d1888f-85e0-48f4-aeb3-9bd40a5980d0";
+  var FALLBACK_TO = "09.bachir.diop.10@gmail.com";
+  var items = Array.prototype.filter.call(document.querySelectorAll(".pubs p, .entry .go p"), function (p) { return p.querySelector(".req-here") && !p.closest("details"); });
+  if (!items.length) return;
+
+  var dlg = document.createElement("dialog");
+  dlg.className = "req";
+  dlg.innerHTML =
+    '<form method="dialog" class="req-form" novalidate>' +
+    '<h3 class="req-title">' + TXT.copy + '</h3>' +
+    '<p class="req-ref"></p>' +
+    '<label>' + TXT.name + '<input name="name" required autocomplete="name"></label>' +
+    '<label>' + TXT.email + '<input name="email" type="email" required autocomplete="email"></label>' +
+    '<label>' + TXT.inst + ' <span>' + TXT.opt + '</span><input name="institution" autocomplete="organization"></label>' +
+    '<label>' + TXT.msg + ' <span>' + TXT.opt + '</span><textarea name="message" rows="3" placeholder="' + TXT.ph + '"></textarea></label>' +
+    '<input type="checkbox" name="botcheck" class="req-trap" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+    '<p class="req-status" role="status"></p>' +
+    '<div class="req-actions"><button type="button" class="req-cancel">' + TXT.close + '</button><button type="submit" class="req-send">' + TXT.send + '</button></div>' +
+    '</form>';
+  document.body.appendChild(dlg);
+
+  var form = dlg.querySelector("form"), ref = dlg.querySelector(".req-ref"),
+      status = dlg.querySelector(".req-status"), title = dlg.querySelector(".req-title"), send = dlg.querySelector(".req-send"), current = "", kindNow = "Request a copy";
+  function kind0() { return kindNow; }
+
+  function open(text, kind) {
+    kindNow = kind || "Request a copy"; current = text; title.textContent = LABELS[kind] || TXT.copy; ref.textContent = text; status.textContent = ""; status.className = "req-status";
+    send.disabled = false; send.textContent = TXT.send;
+    dlg.showModal();
+  }
+  dlg.querySelector(".req-cancel").addEventListener("click", function () { dlg.close(); });
+  dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = form.elements;
+    if (!f.name.value.trim() || !/^\S+@\S+\.\S+$/.test(f.email.value.trim())) {
+      status.className = "req-status err"; status.textContent = TXT.invalid; return;
+    }
+    var body = kind0() + " for: " + current + "\n\nName: " + f.name.value.trim() +
+      "\nEmail: " + f.email.value.trim() + "\nInstitution: " + f.institution.value.trim() +
+      "\n\n" + f.message.value.trim();
+    if (!ACCESS_KEY) {
+      location.href = "mailto:" + FALLBACK_TO + "?subject=" + encodeURIComponent(kind0() + ": " + current.slice(0, 90)) + "&body=" + encodeURIComponent(body);
+      return;
+    }
+    send.disabled = true; send.textContent = TXT.sending;
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        access_key: ACCESS_KEY, subject: kind0() + ": " + current.slice(0, 90),
+        from_name: f.name.value.trim(), email: f.email.value.trim(),
+        message: body, botcheck: f.botcheck.checked
+      })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.success) throw new Error();
+      status.className = "req-status ok"; status.textContent = TXT.ok;
+      send.textContent = TXT.sent; form.reset();
+      setTimeout(function () { dlg.close(); }, 1500);
+    }).catch(function () {
+      send.disabled = false; send.textContent = TXT.send;
+      status.className = "req-status err"; status.textContent = TXT.fail;
+    });
+  });
+
+  items.forEach(function (p) {
+    var span = p.querySelector(".req-here");
+    var t = span.getAttribute("data-ref") || p.textContent.replace(/\s+/g, " ").trim();
+    if (/\[Supplementary material\]/.test(t)) return;
+    var b = document.createElement("button");
+    var label = span.getAttribute("data-label") || "Request a copy";
+    b.type = "button"; b.className = "req-btn"; b.textContent = LABELS[label] || label;
+    b.addEventListener("click", function () { open(t, label); });
+    p.appendChild(document.createTextNode(" ")); p.appendChild(b);
+  });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = false;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button', {
+    text: function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+  });
+  clipboard.on('success', function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copié");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copié");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  });
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/sbassirou-diop\.github\.io");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+          // target, if specified
+          link.setAttribute("target", "_blank");
+          if (link.getAttribute("rel") === null) {
+            link.setAttribute("rel", "noopener");
+          }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 S. Bassirou Diop</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p><a href="mailto:09.bachir.diop.10@gmail.com" class="email">Email</a> <a href="https://scholar.google.com/citations?user=NmzPtpwAAAAJ">Google Scholar</a> <a href="https://orcid.org/0009-0002-8743-3660">ORCID</a> <a href="https://www.researchgate.net/profile/Serigne-Bassirou-Diop">ResearchGate</a> <a href="https://www.linkedin.com/in/s-bassirou-diop-b78961259/">LinkedIn</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>

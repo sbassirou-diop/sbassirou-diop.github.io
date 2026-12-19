@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="fr" xml:lang="fr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.4.552">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Les idées derrière la classification supervisée : variables, données d’entraînement et de test, biais et variance, évaluation et principaux algorithmes.">
+
+<title>Notions d’apprentissage automatique | Cours de télédétection</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js" integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==" crossorigin="anonymous"></script><script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark.min.css" rel="prefetch" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "Pas de résultats",
+    "search-matching-documents-text": "documents trouvés",
+    "search-copy-link-title": "Copier le lien vers la recherche",
+    "search-hide-matches-text": "Cacher les correspondances additionnelles",
+    "search-more-match-text": "correspondance de plus dans ce document",
+    "search-more-matches-text": "correspondances de plus dans ce document",
+    "search-clear-button-title": "Effacer",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Annuler",
+    "search-submit-button-title": "Envoyer",
+    "search-label": "Recherche"
+  }
+}</script>
+<!-- English and French versions are written by hand: ask browsers and translation tools (Google, Edge, DeepL…) not to translate the pages -->
+<meta name="google" content="notranslate">
+<script>document.documentElement.setAttribute("translate", "no"); document.documentElement.classList.add("notranslate");</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" integrity="sha512-c3Nl8+7g4LMSTdrm621y7kf9v3SDPnhxLNhcjFJbKECVnmZHTdo+IRO05sNLTH/D3vA6u1X32ehoLC7WFVdheg==" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
+
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<meta property="og:title" content="Notions d’apprentissage automatique | Cours de télédétection">
+<meta property="og:description" content="Les idées derrière la classification supervisée : variables, données d’entraînement et de test, biais et variance, évaluation et principaux algorithmes.">
+<meta property="og:site_name" content="S. Bassirou Diop">
+</head>
+
+<body class="nav-fixed">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-md " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">S. Bassirou Diop</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Recherche"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Basculer la navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../publications.html"> 
+<span class="menu-text">Publications</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../projects.html"> 
+<span class="menu-text">Projects</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../courses.html"> 
+<span class="menu-text">Courses &amp; Guides</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../cv.html"> 
+<span class="menu-text">CV</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+          <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Basculer le mode sombre"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-full page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content column-page" id="quarto-document-content">
+
+
+
+
+<div style="text-align:right; margin:0 0 .5rem;">
+<p><a href="../../courses/remote-sensing/04-ml-concepts.html" lang="en" hreflang="en">English</a></p>
+</div>
+<div class="course-top">
+<p><span class="kicker">Cours de télédétection · Chapitre 4 sur 5</span></p>
+<section id="notions-dapprentissage-automatique" class="level1">
+<h1>Notions d’apprentissage automatique</h1>
+<div class="lead-in">
+<p>Tout ce qu’il faut comprendre avant d’entraîner un classifieur : ce qu’apprend un modèle, comment éviter de se tromper soi-même, et en quoi les principaux algorithmes diffèrent.</p>
+</div>
+</section>
+</div>
+<section id="introduction" class="level2">
+<h2 data-anchor-id="introduction">Introduction</h2>
+<p>La <strong>classification</strong> est une tâche centrale de l’apprentissage automatique (<em>machine learning</em>, ML). Elle affecte une observation à l’une d’un ensemble de catégories prédéfinies à l’aide de variables explicatives. En télédétection, l’observation est un pixel, les variables sont ses réflectances, et les catégories sont des classes d’occupation du sol comme l’eau, la végétation, le sol nu ou les zones bâties.</p>
+<p>L’idée est d’apprendre une <strong>règle de décision à partir d’exemples dont la classe est connue</strong>, puis de l’appliquer à de nouveaux pixels. L’apprentissage automatique est une famille de méthodes qui permettent à un ordinateur d’apprendre à partir de données au lieu d’être programmé règle par règle. Elles se répartissent en trois groupes : l’apprentissage supervisé, non supervisé et par renforcement.</p>
+</section>
+<section id="apprentissage-supervisé-et-non-supervisé" class="level2">
+<h2 data-anchor-id="apprentissage-supervisé-et-non-supervisé">Apprentissage supervisé et non supervisé</h2>
+<section id="apprentissage-supervisé" class="level3">
+<h3 data-anchor-id="apprentissage-supervisé">Apprentissage supervisé</h3>
+<p>En <strong>apprentissage supervisé</strong>, le modèle est entraîné sur des exemples dont la réponse est connue. Chaque exemple a une <strong>cible</strong> (ou étiquette) que l’algorithme essaie de prédire à partir des variables explicatives. Il y a deux types de problèmes :</p>
+<table class="table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Régression</th>
+<th>Classification</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>La cible est un nombre continu</td>
+<td>La cible est une catégorie</td>
+</tr>
+<tr class="even">
+<td>Débit, température, pluie</td>
+<td>Type d’occupation du sol, crue / pas de crue</td>
+</tr>
+<tr class="odd">
+<td>« Combien de mm de pluie ? »</td>
+<td>« Quelle est la classe de ce pixel ? »</td>
+</tr>
+</tbody>
+</table>
+<p>Les algorithmes typiques sont la régression logistique, les arbres de décision, la forêt aléatoire (<em>Random Forest</em>), les machines à vecteurs de support (SVM) et les réseaux de neurones. Ils fonctionnent bien quand les données étiquetées sont fiables et représentatives.</p>
+<p>Voici à quoi ressemble une <strong>table d’entraînement</strong>. Chaque ligne est un point dont nous connaissons la classe, et les colonnes sont les réflectances et deux indices spectraux calculés en ce point. Ces valeurs viennent des données du cours, et la table montre un point typique par classe :</p>
+<div id="1313be50" class="cell" data-execution_count="2">
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>da <span class="op">=</span> rxr.open_rasterio(<span class="st">"data/images_landsat/L08_2025.tif"</span>, masked<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>da <span class="op">=</span> da.assign_coords(band<span class="op">=</span><span class="bu">list</span>(da.attrs[<span class="st">"long_name"</span>])).clip(<span class="bu">min</span><span class="op">=</span><span class="dv">0</span>, <span class="bu">max</span><span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>points <span class="op">=</span> gpd.read_file(<span class="st">"data/training/training_points_2025.gpkg"</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>NAMES <span class="op">=</span> {<span class="dv">1</span>: <span class="st">"Eau"</span>, <span class="dv">2</span>: <span class="st">"Végétation"</span>, <span class="dv">3</span>: <span class="st">"Bâti"</span>, <span class="dv">4</span>: <span class="st">"Sol nu"</span>}</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>sample <span class="op">=</span> da.sel(x<span class="op">=</span>points.geometry.x.to_xarray(), y<span class="op">=</span>points.geometry.y.to_xarray(), method<span class="op">=</span><span class="st">"nearest"</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>table <span class="op">=</span> pd.DataFrame(sample.values.T, columns<span class="op">=</span><span class="bu">list</span>(da.band.values))</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>table[<span class="st">"NDVI"</span>] <span class="op">=</span> (table[<span class="st">"NIR"</span>] <span class="op">-</span> table[<span class="st">"Red"</span>]) <span class="op">/</span> (table[<span class="st">"NIR"</span>] <span class="op">+</span> table[<span class="st">"Red"</span>])</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>table[<span class="st">"NDBI"</span>] <span class="op">=</span> (table[<span class="st">"SWIR1"</span>] <span class="op">-</span> table[<span class="st">"NIR"</span>]) <span class="op">/</span> (table[<span class="st">"SWIR1"</span>] <span class="op">+</span> table[<span class="st">"NIR"</span>])</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>table[<span class="st">"Classe"</span>] <span class="op">=</span> points[<span class="st">"class_id"</span>].<span class="bu">map</span>(NAMES).values</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>table <span class="op">=</span> table.dropna().reset_index(drop<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>bands <span class="op">=</span> [<span class="st">"Blue"</span>, <span class="st">"Green"</span>, <span class="st">"Red"</span>, <span class="st">"NIR"</span>, <span class="st">"SWIR1"</span>, <span class="st">"SWIR2"</span>]</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> typical(name):                  <span class="co"># le point le plus proche de la médiane de sa classe</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    sub <span class="op">=</span> table[table[<span class="st">"Classe"</span>] <span class="op">==</span> name]</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> ((sub[bands] <span class="op">-</span> sub[bands].median()) <span class="op">**</span> <span class="dv">2</span>).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>).idxmin()</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>table.loc[[typical(n) <span class="cf">for</span> n <span class="kw">in</span> NAMES.values()]].<span class="bu">round</span>(<span class="dv">2</span>).reset_index(drop<span class="op">=</span><span class="va">True</span>)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="2">
+<div>
+<div>
+
+
+<table class="dataframe table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Blue</th>
+<th data-quarto-table-cell-role="th">Green</th>
+<th data-quarto-table-cell-role="th">Red</th>
+<th data-quarto-table-cell-role="th">NIR</th>
+<th data-quarto-table-cell-role="th">SWIR1</th>
+<th data-quarto-table-cell-role="th">SWIR2</th>
+<th data-quarto-table-cell-role="th">NDVI</th>
+<th data-quarto-table-cell-role="th">NDBI</th>
+<th data-quarto-table-cell-role="th">Classe</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">0</td>
+<td>0.04</td>
+<td>0.08</td>
+<td>0.07</td>
+<td>0.04</td>
+<td>0.02</td>
+<td>0.02</td>
+<td>-0.31</td>
+<td>-0.29</td>
+<td>Eau</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">1</td>
+<td>0.04</td>
+<td>0.07</td>
+<td>0.08</td>
+<td>0.24</td>
+<td>0.18</td>
+<td>0.12</td>
+<td>0.48</td>
+<td>-0.13</td>
+<td>Végétation</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">2</td>
+<td>0.11</td>
+<td>0.17</td>
+<td>0.21</td>
+<td>0.29</td>
+<td>0.34</td>
+<td>0.31</td>
+<td>0.15</td>
+<td>0.08</td>
+<td>Bâti</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">3</td>
+<td>0.15</td>
+<td>0.23</td>
+<td>0.30</td>
+<td>0.41</td>
+<td>0.53</td>
+<td>0.48</td>
+<td>0.16</td>
+<td>0.13</td>
+<td>Sol nu</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="apprentissage-non-supervisé" class="level3">
+<h3 data-anchor-id="apprentissage-non-supervisé">Apprentissage non supervisé</h3>
+<p>En <strong>apprentissage non supervisé</strong>, aucune étiquette n’est fournie. L’algorithme cherche une structure par lui-même, par exemple en regroupant les observations semblables en <strong>clusters</strong>. C’est utile pour explorer des données inconnues, mais les groupes doivent ensuite être interprétés par l’utilisateur. La méthode la plus connue est le <strong>K-means</strong>, qui forme des groupes compacts autour de centres. Une autre tâche non supervisée est la <strong>réduction de dimension</strong>, qui résume de nombreuses variables par quelques composantes.</p>
+<p>La figure ci-dessous montre deux fois les mêmes pixels, avec seulement les réflectances du rouge et du PIR. À gauche, les étiquettes sont connues et utilisées (supervisé). À droite, elles sont cachées, et le K-means cherche quatre groupes.</p>
+<div id="cell-fig-supervised" class="cell" data-fig-height="4" data-fig-width="10" data-execution_count="3">
+<details class="code-fold">
+<summary>Afficher le code de cette figure</summary>
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.cluster <span class="im">import</span> KMeans</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>fig, (a, b) <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="dv">4</span>), sharex<span class="op">=</span><span class="va">True</span>, sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, colour <span class="kw">in</span> CLASS_COLOURS.items():</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    sub <span class="op">=</span> table[table[<span class="st">"Classe"</span>] <span class="op">==</span> name]</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    a.scatter(sub[<span class="st">"Red"</span>], sub[<span class="st">"NIR"</span>], s<span class="op">=</span><span class="dv">22</span>, color<span class="op">=</span>colour, label<span class="op">=</span>name, alpha<span class="op">=</span><span class="fl">0.9</span>)</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>a.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Réflectance du rouge"</span>, ylabel<span class="op">=</span><span class="st">"Réflectance du PIR"</span>)<span class="op">;</span> a.set_title(<span class="st">"Étiquettes connues"</span>, loc<span class="op">=</span><span class="st">"left"</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>a.legend(frameon<span class="op">=</span><span class="va">False</span>, fontsize<span class="op">=</span><span class="dv">9</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>clusters <span class="op">=</span> KMeans(n_clusters<span class="op">=</span><span class="dv">4</span>, n_init<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span><span class="dv">0</span>).fit_predict(table[[<span class="st">"Red"</span>, <span class="st">"NIR"</span>]])</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>b.scatter(table[<span class="st">"Red"</span>], table[<span class="st">"NIR"</span>], s<span class="op">=</span><span class="dv">22</span>, c<span class="op">=</span>clusters, cmap<span class="op">=</span><span class="st">"Set2"</span>, alpha<span class="op">=</span><span class="fl">0.9</span>)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>b.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Réflectance du rouge"</span>)<span class="op">;</span> b.set_title(<span class="st">"Étiquettes cachées : clusters K-means"</span>, loc<span class="op">=</span><span class="st">"left"</span>)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-supervised" class="quarto-figure quarto-figure-left quarto-float" alt="Deux nuages de points de la réflectance du PIR contre celle du rouge. À gauche, les points sont colorés par leur classe connue. À droite, ils sont colorés par le cluster trouvé par le K-means.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-supervised-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="04-ml-concepts.fr_files/figure-html/fig-supervised-output-1.png" class="img-fluid figure-img" alt="Deux nuages de points de la réflectance du PIR contre celle du rouge. À gauche, les points sont colorés par leur classe connue. À droite, ils sont colorés par le cluster trouvé par le K-means.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-supervised-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: La classification supervisée (à gauche) utilise des étiquettes connues. Le clustering non supervisé (à droite) trouve des groupes sans elles.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="apprentissage-par-renforcement" class="level3">
+<h3 data-anchor-id="apprentissage-par-renforcement">Apprentissage par renforcement</h3>
+<p>En <strong>apprentissage par renforcement</strong>, un agent apprend à prendre des décisions en interagissant avec un environnement. Après chaque action, il reçoit une récompense ou une pénalité, et améliore peu à peu sa stratégie. On l’utilise en robotique, en contrôle et dans les jeux. Il sort du cadre de ce cours.</p>
+</section>
+</section>
+<section id="variables-et-cible" class="level2">
+<h2 data-anchor-id="variables-et-cible">Variables et cible</h2>
+<p>Dans tout problème supervisé, on distingue :</p>
+<ul>
+<li>les <strong>variables</strong> (explicatives) : l’information que le modèle utilise pour prédire. En télédétection, elles viennent d’images satellite : bandes spectrales, indices spectraux, altitude, variables climatiques ou toute variable dérivée.</li>
+<li>la <strong>cible</strong> (ou étiquette) : ce que nous voulons prédire. En classification, c’est une catégorie.</li>
+</ul>
+<p>Le modèle apprend la relation entre variables et cible afin de pouvoir prédire la cible de nouvelles données.</p>
+<div id="0428f63c" class="cell" data-execution_count="4">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> table[[<span class="st">"Blue"</span>, <span class="st">"Green"</span>, <span class="st">"Red"</span>, <span class="st">"NIR"</span>, <span class="st">"SWIR1"</span>, <span class="st">"SWIR2"</span>]]   <span class="co"># variables</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> table[<span class="st">"Classe"</span>]                                              <span class="co"># cible</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Variables :"</span>, X.shape, <span class="st">"| cible :"</span>, y.shape)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>y.value_counts()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Variables : (236, 6) | cible : (236,)</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="4">
+<pre><code>Classe
+Sol nu        71
+Végétation    65
+Eau           51
+Bâti          49
+Name: count, dtype: int64</code></pre>
+</div>
+</div>
+</section>
+<section id="ensemble-dentraînement-et-ensemble-de-test" class="level2">
+<h2 data-anchor-id="ensemble-dentraînement-et-ensemble-de-test">Ensemble d’entraînement et ensemble de test</h2>
+<p>Pour juger un modèle équitablement, nous séparons les données étiquetées en deux :</p>
+<ul>
+<li>l’<strong>ensemble d’entraînement</strong> sert à ajuster le modèle,</li>
+<li>l’<strong>ensemble de test</strong> sert <strong>uniquement</strong> à l’évaluer sur des données qu’il n’a jamais vues.</li>
+</ul>
+<div id="cell-fig-split" class="cell" data-fig-height="1.5" data-fig-width="8" data-execution_count="5">
+<details class="code-fold">
+<summary>Afficher le code de cette figure</summary>
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">8</span>, <span class="fl">1.5</span>))</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>ax.add_patch(Rectangle((<span class="dv">0</span>, <span class="dv">0</span>), <span class="fl">0.7</span>, <span class="dv">1</span>, color<span class="op">=</span>RIVER))<span class="op">;</span> ax.add_patch(Rectangle((<span class="fl">0.7</span>, <span class="dv">0</span>), <span class="fl">0.3</span>, <span class="dv">1</span>, color<span class="op">=</span>LATERITE))</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>ax.text(<span class="fl">0.35</span>, <span class="fl">0.5</span>, <span class="st">"Ensemble d'entraînement (70 %)</span><span class="ch">\n</span><span class="st">le modèle apprend ici"</span>, ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"center"</span>, color<span class="op">=</span><span class="st">"white"</span>, fontsize<span class="op">=</span><span class="dv">11</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>ax.text(<span class="fl">0.85</span>, <span class="fl">0.5</span>, <span class="st">"Ensemble de test (30 %)</span><span class="ch">\n</span><span class="st">évaluation finale"</span>, ha<span class="op">=</span><span class="st">"center"</span>, va<span class="op">=</span><span class="st">"center"</span>, color<span class="op">=</span><span class="st">"white"</span>, fontsize<span class="op">=</span><span class="dv">11</span>)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlim<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">1</span>), ylim<span class="op">=</span>(<span class="dv">0</span>, <span class="dv">1</span>))<span class="op">;</span> ax.axis(<span class="st">"off"</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()<span class="op">;</span> plt.show()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-split" class="quarto-figure quarto-figure-left quarto-float" alt="Une longue barre divisée en une grande partie bleue étiquetée ensemble d'entraînement et une petite partie orange étiquetée ensemble de test.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-split-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="04-ml-concepts.fr_files/figure-html/fig-split-output-1.png" class="img-fluid figure-img" alt="Une longue barre divisée en une grande partie bleue étiquetée ensemble d'entraînement et une petite partie orange étiquetée ensemble de test.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-split-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Les données étiquetées sont séparées en un ensemble d’entraînement et un ensemble de test.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Cela évite une erreur fréquente : évaluer un modèle sur les mêmes données que celles dont il a appris. En télédétection, cela revient à entraîner un classifieur sur un jeu de pixels de référence puis à vérifier comment il classe des pixels indépendants.</p>
+</section>
+<section id="biais-et-variance" class="level2">
+<h2 data-anchor-id="biais-et-variance">Biais et variance</h2>
+<p>Pour comprendre pourquoi certains modèles fonctionnent mieux que d’autres, il faut deux notions au cœur de la plupart des problèmes d’apprentissage automatique : le <strong>biais</strong> et la <strong>variance</strong>. Un modèle peut échouer de deux façons :</p>
+<ul>
+<li>il peut être <strong>trop simple</strong> et manquer les vraies relations dans les données,</li>
+<li>il peut être <strong>trop complexe</strong> et apprendre des détails de l’ensemble d’entraînement qui n’apparaissent pas dans de nouvelles données.</li>
+</ul>
+<p>Le <strong>biais</strong> mesure la capacité d’un modèle à représenter la vraie relation. Un modèle à fort biais est trop simple et <strong>sous-ajuste</strong> : ses erreurs sont élevées sur les données d’entraînement <em>et</em> sur les données de test. Exemples : une régression linéaire pour un problème très non linéaire, un arbre très peu profond, un modèle avec trop peu de variables.</p>
+<p>La <strong>variance</strong> mesure la sensibilité d’un modèle aux données d’entraînement. Un modèle à forte variance <strong>sur-ajuste</strong> : il épouse presque parfaitement les exemples, bruit compris, mais un petit changement des données modifie beaucoup ses prédictions.</p>
+<table class="table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Fort biais</th>
+<th>Forte variance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Modèle trop simple</td>
+<td>Modèle trop complexe</td>
+</tr>
+<tr class="even">
+<td>Sous-ajustement</td>
+<td>Sur-ajustement</td>
+</tr>
+<tr class="odd">
+<td>Mauvais sur les données d’entraînement</td>
+<td>Très bon sur les données d’entraînement</td>
+</tr>
+<tr class="even">
+<td>Mauvais sur les données de test</td>
+<td>Mauvais sur les données de test</td>
+</tr>
+<tr class="odd">
+<td>Manque les relations</td>
+<td>Mémorise le bruit</td>
+</tr>
+</tbody>
+</table>
+<p>Le meilleur modèle <strong>équilibre les deux</strong> : il minimise l’erreur totale. La figure le montre sur un exemple simple. Nous ajustons des polynômes de complexité croissante à des échantillons bruités d’une courbe, et mesurons l’erreur sur les données utilisées pour l’ajustement et sur de nouvelles données.</p>
+<div id="cell-fig-bias-variance" class="cell" data-fig-height="3.4" data-fig-width="12" data-execution_count="6">
+<details class="code-fold">
+<summary>Afficher le code de cette figure</summary>
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">3</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>truth <span class="op">=</span> <span class="kw">lambda</span> x: np.sin(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> x)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>x_tr <span class="op">=</span> rng.uniform(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">20</span>)<span class="op">;</span> y_tr <span class="op">=</span> truth(x_tr) <span class="op">+</span> rng.normal(<span class="dv">0</span>, <span class="fl">0.25</span>, <span class="dv">20</span>)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>x_te <span class="op">=</span> rng.uniform(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">200</span>)<span class="op">;</span> y_te <span class="op">=</span> truth(x_te) <span class="op">+</span> rng.normal(<span class="dv">0</span>, <span class="fl">0.25</span>, <span class="dv">200</span>)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>grid <span class="op">=</span> np.linspace(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">300</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> errors(degree):</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> np.polyfit(x_tr, y_tr, degree)</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.mean((np.polyval(c, x_tr) <span class="op">-</span> y_tr) <span class="op">**</span> <span class="dv">2</span>), np.mean((np.polyval(c, x_te) <span class="op">-</span> y_te) <span class="op">**</span> <span class="dv">2</span>), c</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">4</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="fl">3.4</span>))</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, (deg, title) <span class="kw">in</span> <span class="bu">zip</span>(axes[:<span class="dv">3</span>], [(<span class="dv">1</span>, <span class="st">"Fort biais</span><span class="ch">\n</span><span class="st">(sous-ajustement)"</span>), (<span class="dv">3</span>, <span class="st">"Équilibré"</span>), (<span class="dv">9</span>, <span class="st">"Forte variance</span><span class="ch">\n</span><span class="st">(sur-ajustement)"</span>)]):</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    tr, te, c <span class="op">=</span> errors(deg)</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    ax.scatter(x_tr, y_tr, s<span class="op">=</span><span class="dv">18</span>, color<span class="op">=</span>RIVER)</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    ax.plot(grid, truth(grid), color<span class="op">=</span>MUTE, ls<span class="op">=</span><span class="st">"--"</span>, lw<span class="op">=</span><span class="fl">1.2</span>)</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    ax.plot(grid, np.clip(np.polyval(c, grid), <span class="op">-</span><span class="dv">2</span>, <span class="dv">2</span>), color<span class="op">=</span>LATERITE, lw<span class="op">=</span><span class="fl">2.2</span>)</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    ax.<span class="bu">set</span>(ylim<span class="op">=</span>(<span class="op">-</span><span class="fl">1.8</span>, <span class="fl">1.8</span>), xticks<span class="op">=</span>[], yticks<span class="op">=</span>[])<span class="op">;</span> ax.set_title(<span class="ss">f"</span><span class="sc">{</span>title<span class="sc">}</span><span class="ch">\n</span><span class="ss">entraînement </span><span class="sc">{</span>tr<span class="sc">:.2f}</span><span class="ss"> · test </span><span class="sc">{</span>te<span class="sc">:.2f}</span><span class="ss">"</span>, fontsize<span class="op">=</span><span class="dv">10</span>, loc<span class="op">=</span><span class="st">"left"</span>)</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>degrees <span class="op">=</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">10</span>)</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> np.array([errors(d)[:<span class="dv">2</span>] <span class="cf">for</span> d <span class="kw">in</span> degrees])</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> axes[<span class="dv">3</span>]</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>ax.plot(degrees, res[:, <span class="dv">0</span>], color<span class="op">=</span>RIVER, lw<span class="op">=</span><span class="fl">2.2</span>, label<span class="op">=</span><span class="st">"Erreur d'entraînement"</span>)</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>ax.plot(degrees, res[:, <span class="dv">1</span>], color<span class="op">=</span>LATERITE, lw<span class="op">=</span><span class="fl">2.2</span>, label<span class="op">=</span><span class="st">"Erreur de test"</span>)</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Complexité (degré)"</span>, ylabel<span class="op">=</span><span class="st">"Erreur"</span>, ylim<span class="op">=</span>(<span class="dv">0</span>, <span class="fl">0.6</span>))<span class="op">;</span> ax.legend(frameon<span class="op">=</span><span class="va">False</span>, fontsize<span class="op">=</span><span class="dv">9</span>)</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()<span class="op">;</span> plt.show()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-bias-variance" class="quarto-figure quarto-figure-left quarto-float" alt="Trois panneaux montrent une droite, une courbe lisse et une courbe sinueuse ajustées à des points bruités. Un quatrième panneau montre l'erreur d'entraînement qui baisse sans cesse tandis que l'erreur de test baisse puis remonte.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bias-variance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="04-ml-concepts.fr_files/figure-html/fig-bias-variance-output-1.png" class="img-fluid figure-img" alt="Trois panneaux montrent une droite, une courbe lisse et une courbe sinueuse ajustées à des points bruités. Un quatrième panneau montre l'erreur d'entraînement qui baisse sans cesse tandis que l'erreur de test baisse puis remonte.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bias-variance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Sous-ajustement, bon ajustement et sur-ajustement (trois panneaux de gauche), et erreur sur les données d’entraînement et de test quand le modèle se complexifie (à droite).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="hyperparamètres" class="level2">
+<h2 data-anchor-id="hyperparamètres">Hyperparamètres</h2>
+<p>Tous les paramètres d’un modèle ne sont pas obtenus de la même façon.</p>
+<ul>
+<li>Les <strong>paramètres</strong> sont appris à partir des données pendant l’entraînement : les coefficients d’une régression, les seuils d’un arbre de décision, les poids d’un réseau de neurones.</li>
+<li>Les <strong>hyperparamètres</strong> sont choisis <strong>avant</strong> l’entraînement et guident la façon dont l’algorithme apprend : le nombre d’arbres d’une forêt, la profondeur maximale d’un arbre, le taux d’apprentissage. Ils façonnent la complexité du modèle et sa capacité à généraliser.</li>
+</ul>
+<p>Une analogie : quand un étudiant prépare un examen, ce qu’il apprend correspond aux paramètres, tandis que les heures d’étude par jour et la méthode de travail correspondent aux hyperparamètres. Deux modèles entraînés exactement sur les mêmes données peuvent donner des résultats très différents avec des hyperparamètres différents.</p>
+<p>Les hyperparamètres se règlent en essayant plusieurs valeurs et en comparant les résultats par <strong>validation croisée</strong>, que nous décrivons maintenant.</p>
+</section>
+<section id="évaluer-un-classifieur" class="level2">
+<h2 data-anchor-id="évaluer-un-classifieur">Évaluer un classifieur</h2>
+<p>Construire un classifieur n’est que la première étape. Nous devons évaluer si ses prédictions sont fiables sur des données qu’il n’a jamais vues. Un modèle qui excelle sur ses données d’entraînement n’est pas forcément un bon modèle : ce qui compte, c’est sa performance sur de nouvelles observations.</p>
+<section id="ensemble-de-test" class="level3">
+<h3 data-anchor-id="ensemble-de-test">Ensemble de test</h3>
+<p>Le modèle n’apprend que de l’ensemble d’entraînement. Une fois entraîné, il est évalué sur l’ensemble de test, ce qui donne une estimation de sa performance sur de nouvelles données.</p>
+</section>
+<section id="validation-croisée" class="level3">
+<h3 data-anchor-id="validation-croisée">Validation croisée</h3>
+<p>Le résultat d’une seule séparation entraînement/test peut dépendre fortement des points qui se sont retrouvés dans chaque partie. La <strong>validation croisée</strong> donne une estimation plus robuste. Dans la validation croisée <strong>k-fold</strong> avec <em>k</em> = 5 :</p>
+<ol type="1">
+<li>séparer les données en 5 groupes (<em>folds</em>),</li>
+<li>entraîner sur 4 d’entre eux et évaluer sur le dernier,</li>
+<li>répéter 5 fois pour que chaque groupe serve une fois à l’évaluation,</li>
+<li>faire la moyenne des cinq scores.</li>
+</ol>
+<div id="cell-fig-kfold" class="cell" data-fig-height="2.8" data-fig-width="7.5" data-execution_count="7">
+<details class="code-fold">
+<summary>Afficher le code de cette figure</summary>
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">7.5</span>, <span class="fl">2.8</span>))</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5</span>):</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> j <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5</span>):</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>        ax.add_patch(Rectangle((j, <span class="dv">4</span> <span class="op">-</span> i), <span class="fl">0.94</span>, <span class="fl">0.8</span>, color<span class="op">=</span>LATERITE <span class="cf">if</span> i <span class="op">==</span> j <span class="cf">else</span> RIVER))</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    ax.text(<span class="op">-</span><span class="fl">0.15</span>, <span class="dv">4</span> <span class="op">-</span> i <span class="op">+</span> <span class="fl">0.4</span>, <span class="ss">f"Tour </span><span class="sc">{</span>i <span class="op">+</span> <span class="dv">1</span><span class="sc">}</span><span class="ss">"</span>, ha<span class="op">=</span><span class="st">"right"</span>, va<span class="op">=</span><span class="st">"center"</span>, fontsize<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>ax.text(<span class="fl">2.5</span>, <span class="fl">5.2</span>, <span class="st">"Bleu : entraînement   ·   Orange : évaluation"</span>, ha<span class="op">=</span><span class="st">"center"</span>, color<span class="op">=</span>MUTE, fontsize<span class="op">=</span><span class="dv">10</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlim<span class="op">=</span>(<span class="op">-</span><span class="fl">1.3</span>, <span class="dv">5</span>), ylim<span class="op">=</span>(<span class="op">-</span><span class="fl">0.2</span>, <span class="fl">5.6</span>))<span class="op">;</span> ax.axis(<span class="st">"off"</span>)</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()<span class="op">;</span> plt.show()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-kfold" class="quarto-figure quarto-figure-left quarto-float" alt="Cinq barres horizontales, chacune divisée en cinq blocs. Dans chaque barre, un bloc différent est orange (évaluation) et les autres sont bleus (entraînement).">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-kfold-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="04-ml-concepts.fr_files/figure-html/fig-kfold-output-1.png" class="img-fluid figure-img" alt="Cinq barres horizontales, chacune divisée en cinq blocs. Dans chaque barre, un bloc différent est orange (évaluation) et les autres sont bleus (entraînement).">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-kfold-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Validation croisée à cinq folds : chaque fold sert une fois d’ensemble d’évaluation.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="matrice-de-confusion" class="level3">
+<h3 data-anchor-id="matrice-de-confusion">Matrice de confusion</h3>
+<p>La <strong>matrice de confusion</strong> compare les classes observées aux classes prédites. Pour un problème à deux classes, il y a quatre cas :</p>
+<table class="table">
+<thead>
+<tr class="header">
+<th></th>
+<th>Observé positif</th>
+<th>Observé négatif</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Prédit positif</strong></td>
+<td>Vrai positif (VP)</td>
+<td>Faux positif (FP)</td>
+</tr>
+<tr class="even">
+<td><strong>Prédit négatif</strong></td>
+<td>Faux négatif (FN)</td>
+<td>Vrai négatif (VN)</td>
+</tr>
+</tbody>
+</table>
+<p>Elle montre quel type d’erreurs fait le modèle. En télédétection, elle vous dit par exemple si les zones urbaines sont régulièrement confondues avec du sol nu, ou l’eau avec de la végétation. Avec plusieurs classes, la matrice a une ligne et une colonne par classe ; la diagonale contient les prédictions correctes.</p>
+</section>
+<section id="métriques" class="level3">
+<h3 data-anchor-id="métriques">Métriques</h3>
+<p>L’<strong>exactitude</strong> (<em>accuracy</em>) est la proportion de prédictions correctes :</p>
+<p><span class="math display">\[
+\text{Exactitude} = \frac{VP + VN}{VP + VN + FP + FN}
+\]</span></p>
+<p>Elle est simple mais peut tromper quand les classes sont déséquilibrées. Si 95 % des pixels sont de la végétation, un modèle qui répond toujours « végétation » obtient 95 % tout en étant inutile.</p>
+<p>La <strong>précision</strong> répond à la question : parmi les pixels prédits dans une classe, quelle proportion lui appartient réellement ? Une précision faible signifie beaucoup de faux positifs.</p>
+<p><span class="math display">\[
+\text{Précision} = \frac{VP}{VP + FP}
+\]</span></p>
+<p>Le <strong>rappel</strong> répond à la question : parmi les pixels qui appartiennent réellement à une classe, combien ont été retrouvés ? Un rappel faible signifie que beaucoup sont manqués.</p>
+<p><span class="math display">\[
+\text{Rappel} = \frac{VP}{VP + FN}
+\]</span></p>
+<p>Le <strong>score F1</strong> combine les deux en un seul nombre, et est utile quand les classes sont déséquilibrées :</p>
+<p><span class="math display">\[
+F1 = 2 \times \frac{\text{Précision} \times \text{Rappel}}{\text{Précision} + \text{Rappel}}
+\]</span></p>
+<p>Le <strong>kappa de Cohen</strong> compare l’exactitude observée à celle attendue par hasard. Il vaut 1 pour une classification parfaite et environ 0 pour une classification pas meilleure que le hasard, et il est largement rapporté en télédétection.</p>
+<p>Le piège de l’exactitude est facile à reproduire. Ici, une fausse carte est à 95 % de la végétation, et un « modèle » répond toujours végétation :</p>
+<div id="34212fb1" class="cell" data-execution_count="8">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> accuracy_score, f1_score, cohen_kappa_score</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>observed <span class="op">=</span> np.array([<span class="st">"végétation"</span>] <span class="op">*</span> <span class="dv">95</span> <span class="op">+</span> [<span class="st">"eau"</span>] <span class="op">*</span> <span class="dv">5</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>always_vegetation <span class="op">=</span> np.array([<span class="st">"végétation"</span>] <span class="op">*</span> <span class="dv">100</span>)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Exactitude :"</span>, accuracy_score(observed, always_vegetation))</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"F1 de la classe eau :"</span>, f1_score(observed, always_vegetation, pos_label<span class="op">=</span><span class="st">"eau"</span>, zero_division<span class="op">=</span><span class="dv">0</span>))</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Kappa :"</span>, cohen_kappa_score(observed, always_vegetation))</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Exactitude : 0.95
+F1 de la classe eau : 0.0
+Kappa : 0.0</code></pre>
+</div>
+</div>
+<p>Une exactitude de 95 %, et pourtant la classe eau n’est jamais retrouvée : le score F1 de cette classe et le kappa le révèlent.</p>
+</section>
+</section>
+<section id="algorithmes-de-classification-dans-scikit-learn" class="level2">
+<h2 data-anchor-id="algorithmes-de-classification-dans-scikit-learn">Algorithmes de classification dans scikit-learn</h2>
+<p><strong>scikit-learn</strong> est la bibliothèque Python de référence pour l’apprentissage automatique. Elle offre classification, régression, clustering, validation croisée, sélection de variables et réglage d’hyperparamètres, et tous ses modèles partagent la même interface. Le flux de travail standard est :</p>
+<ol type="1">
+<li>Préparer les données.</li>
+<li>Séparer en ensembles d’entraînement et de test.</li>
+<li>Créer le modèle.</li>
+<li>L’entraîner avec <code>.fit()</code>.</li>
+<li>Prédire avec <code>.predict()</code>.</li>
+<li>Évaluer la performance.</li>
+</ol>
+<p>Le choix d’un algorithme dépend de la taille du jeu de données, du nombre de variables, du bruit, de la séparation entre classes et du besoin d’expliquer le résultat. Les modèles simples sont faciles à expliquer, tandis que les plus puissants sont plus sensibles à leurs réglages.</p>
+<section id="k-plus-proches-voisins-knn" class="level3">
+<h3 data-anchor-id="k-plus-proches-voisins-knn">K plus proches voisins (KNN)</h3>
+<p>Le KNN classe une observation selon ses <strong>k plus proches voisins</strong> dans l’espace des variables. Il n’y a pas vraiment d’étape d’entraînement : la prédiction repose directement sur les distances.</p>
+<div id="cell-fig-knn" class="cell" data-fig-height="3.7" data-fig-width="5.2" data-execution_count="9">
+<details class="code-fold">
+<summary>Afficher le code de cette figure</summary>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.neighbors <span class="im">import</span> NearestNeighbors</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>xy <span class="op">=</span> table[[<span class="st">"Red"</span>, <span class="st">"NIR"</span>]].values</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>new <span class="op">=</span> np.array([[<span class="fl">0.20</span>, <span class="fl">0.27</span>]])</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>dist, idx <span class="op">=</span> NearestNeighbors(n_neighbors<span class="op">=</span><span class="dv">5</span>).fit(xy).kneighbors(new)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="fl">5.2</span>, <span class="fl">3.7</span>))</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, colour <span class="kw">in</span> CLASS_COLOURS.items():</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    sub <span class="op">=</span> table[table[<span class="st">"Classe"</span>] <span class="op">==</span> name]<span class="op">;</span> ax.scatter(sub[<span class="st">"Red"</span>], sub[<span class="st">"NIR"</span>], s<span class="op">=</span><span class="dv">20</span>, color<span class="op">=</span>colour, alpha<span class="op">=</span><span class="fl">0.8</span>, label<span class="op">=</span>name)</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>ax.add_patch(plt.Circle(new[<span class="dv">0</span>], dist.<span class="bu">max</span>() <span class="op">*</span> <span class="fl">1.05</span>, fill<span class="op">=</span><span class="va">False</span>, color<span class="op">=</span>OCEAN, lw<span class="op">=</span><span class="fl">1.4</span>, ls<span class="op">=</span><span class="st">"--"</span>))</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>ax.scatter(<span class="op">*</span>new[<span class="dv">0</span>], marker<span class="op">=</span><span class="st">"*"</span>, s<span class="op">=</span><span class="dv">260</span>, color<span class="op">=</span>OCEAN, zorder<span class="op">=</span><span class="dv">5</span>)</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Réflectance du rouge"</span>, ylabel<span class="op">=</span><span class="st">"Réflectance du PIR"</span>, xlim<span class="op">=</span>(<span class="dv">0</span>, <span class="fl">0.45</span>), ylim<span class="op">=</span>(<span class="dv">0</span>, <span class="fl">0.6</span>))<span class="op">;</span> ax.legend(frameon<span class="op">=</span><span class="va">False</span>, fontsize<span class="op">=</span><span class="dv">9</span>, loc<span class="op">=</span><span class="st">"upper left"</span>)</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Classes des 5 voisins :"</span>, table.loc[idx[<span class="dv">0</span>], <span class="st">"Classe"</span>].tolist())</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()<span class="op">;</span> plt.show()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Classes des 5 voisins : ['Bâti', 'Bâti', 'Bâti', 'Bâti', 'Bâti']</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div id="fig-knn" class="quarto-figure quarto-figure-left quarto-float" alt="Un nuage de points étiquetés en quatre couleurs, avec une étoile et un cercle tracé autour de ses cinq plus proches voisins.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-knn-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="04-ml-concepts.fr_files/figure-html/fig-knn-output-2.png" class="img-fluid figure-img" alt="Un nuage de points étiquetés en quatre couleurs, avec une étoile et un cercle tracé autour de ses cinq plus proches voisins.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-knn-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: KNN avec k = 5 : le nouveau pixel (étoile) prend la classe majoritaire de ses cinq points étiquetés les plus proches.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<ul>
+<li><strong>Points forts :</strong> simple à comprendre, pas d’entraînement complexe, bon quand les classes sont bien séparées.</li>
+<li><strong>Points faibles :</strong> sensible à l’échelle des variables (standardisez-les d’abord), lent à prédire sur de grands jeux de données, sensible au bruit, et perd en efficacité avec beaucoup de variables.</li>
+<li><strong>Principaux hyperparamètres :</strong> <code>n_neighbors</code>, <code>weights</code>, <code>metric</code>.</li>
+</ul>
+</section>
+<section id="machine-à-vecteurs-de-support-svm" class="level3">
+<h3 data-anchor-id="machine-à-vecteurs-de-support-svm">Machine à vecteurs de support (SVM)</h3>
+<p>Un SVM cherche la frontière de décision qui <strong>maximise la marge</strong> entre les classes. Avec un <em>noyau</em> (<em>kernel</em>), il peut séparer les classes de façon non linéaire.</p>
+<section id="lidée-de-la-marge-maximale" class="level4">
+<h4 data-anchor-id="lidée-de-la-marge-maximale">L’idée de la marge maximale</h4>
+<p>De nombreuses droites peuvent séparer deux groupes de points. Le SVM garde celle qui reste <strong>aussi loin que possible des deux groupes</strong>. La bande vide autour de cette droite est la <strong>marge</strong>, et les points qui touchent ses bords sont les <strong>vecteurs de support</strong>. Seuls ces points définissent la frontière : retirer n’importe quel autre point ne changerait pas le résultat.</p>
+<div id="cell-fig-svm-margin" class="cell" data-fig-height="3.6" data-fig-width="5.2" data-execution_count="10">
+<div class="cell-output cell-output-display">
+<div id="fig-svm-margin" class="quarto-figure quarto-figure-left quarto-float" alt="Un nuage de points de la réflectance du rouge contre celle du proche infrarouge, avec des points de végétation vert foncé en haut à gauche et des points de sol nu beiges en bas à droite, séparés par une droite bordée d'une ligne en pointillés de chaque côté et quelques points entourés.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-svm-margin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="04-ml-concepts.fr_files/figure-html/fig-svm-margin-output-1.png" class="img-fluid figure-img" alt="Un nuage de points de la réflectance du rouge contre celle du proche infrarouge, avec des points de végétation vert foncé en haut à gauche et des points de sol nu beiges en bas à droite, séparés par une droite bordée d'une ligne en pointillés de chaque côté et quelques points entourés.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-svm-margin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: Un SVM linéaire entre végétation et sol nu. La ligne pleine est la frontière, les lignes en pointillés délimitent la marge, et les points entourés sont les vecteurs de support.
+</figcaption>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>10 vecteurs de support sur 136 points</code></pre>
+</div>
+</div>
+<p>Les vraies classes se chevauchent un peu : le SVM tolère donc quelques points dans la marge, voire du mauvais côté. C’est ce qu’on appelle une <strong>marge souple</strong>, et le paramètre <code>C</code> règle sa rigueur : un <code>C</code> grand punit lourdement les erreurs (marge étroite, risque de sur-ajustement), un <code>C</code> petit en accepte davantage (marge plus large, frontière plus lisse). Dans cet exemple, 10 points sur 136 sont des vecteurs de support, ce qui montre que la plupart des données ne jouent aucun rôle dans la frontière.</p>
+</section>
+<section id="noyaux-frontières-courbes" class="level4">
+<h4 data-anchor-id="noyaux-frontières-courbes">Noyaux : frontières courbes</h4>
+<p>Quand les classes ne peuvent pas être séparées par une droite, l’astuce du <strong>noyau</strong> permet au SVM de travailler comme si les données vivaient dans un espace de dimension plus élevée, où une frontière plane existe. Vu de retour dans nos deux variables, cela donne une frontière <strong>courbe</strong>. Le choix le plus courant est le <strong>noyau RBF</strong>, contrôlé par <code>C</code> et <code>gamma</code>.</p>
+<div id="cell-fig-svm-kernels" class="cell" data-fig-height="4.2" data-fig-width="10" data-execution_count="11">
+<div class="cell-output cell-output-display">
+<div id="fig-svm-kernels" class="quarto-figure quarto-figure-left quarto-float" alt="Deux nuages de points de la réflectance du rouge contre celle du proche infrarouge avec des régions de fond colorées : régions à bords droits à gauche et régions courbes à droite, une couleur par classe.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-svm-kernels-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="04-ml-concepts.fr_files/figure-html/fig-svm-kernels-output-1.png" class="img-fluid figure-img" alt="Deux nuages de points de la réflectance du rouge contre celle du proche infrarouge avec des régions de fond colorées : régions à bords droits à gauche et régions courbes à droite, une couleur par classe.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-svm-kernels-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;7: Régions de décision d’un SVM à noyau linéaire (à gauche) et à noyau RBF (à droite) sur les quatre classes. Les frontières courbes du noyau RBF suivent les groupes de plus près.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Dans le panneau de droite, les frontières se courbent autour des groupes, ce qu’une droite ne peut pas faire. Deux avertissements : un noyau très flexible peut <strong>sur-ajuster</strong> (voir la section biais-variance), et les variables doivent être <strong>standardisées</strong>, car le SVM repose sur des distances, comme le KNN.</p>
+<ul>
+<li><strong>Points forts :</strong> très performant sur de nombreux problèmes, fonctionne avec des jeux de données de taille modérée, gère les frontières non linéaires.</li>
+<li><strong>Points faibles :</strong> exige des variables mises à l’échelle, lent sur de très grands jeux de données, moins interprétable, et sensible au choix du noyau et des paramètres.</li>
+<li><strong>Principaux hyperparamètres :</strong> <code>C</code> (pénalité sur les erreurs), <code>kernel</code>, <code>gamma</code>, <code>class_weight</code>.</li>
+</ul>
+</section>
+</section>
+<section id="arbres-de-décision-et-forêt-aléatoire" class="level3">
+<h3 data-anchor-id="arbres-de-décision-et-forêt-aléatoire">Arbres de décision et forêt aléatoire</h3>
+<p>Un <strong>arbre de décision</strong> construit une série de règles qui découpent l’espace des variables et affecte une classe à chaque région. Il est intuitif et facile à lire. Voici un arbre limité à deux niveaux, entraîné sur nos points :</p>
+<div id="cell-fig-tree" class="cell" data-fig-height="4.2" data-fig-width="10" data-execution_count="12">
+<details class="code-fold">
+<summary>Afficher le code de cette figure</summary>
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.tree <span class="im">import</span> DecisionTreeClassifier, plot_tree</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>tree <span class="op">=</span> DecisionTreeClassifier(max_depth<span class="op">=</span><span class="dv">2</span>, random_state<span class="op">=</span><span class="dv">0</span>).fit(X, y)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">10</span>, <span class="fl">4.2</span>))</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>boxes <span class="op">=</span> plot_tree(tree, feature_names<span class="op">=</span><span class="bu">list</span>(X.columns), class_names<span class="op">=</span><span class="bu">list</span>(tree.classes_), filled<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>                  rounded<span class="op">=</span><span class="va">True</span>, impurity<span class="op">=</span><span class="va">False</span>, fontsize<span class="op">=</span><span class="dv">9</span>, ax<span class="op">=</span>ax)</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> box <span class="kw">in</span> boxes:                                   <span class="co"># colorer chaque nœud selon sa classe majoritaire</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="st">"class = "</span> <span class="kw">in</span> box.get_text():</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>        box.get_bbox_patch().<span class="bu">set</span>(facecolor<span class="op">=</span>CLASS_COLOURS[box.get_text().split(<span class="st">"class = "</span>)[<span class="op">-</span><span class="dv">1</span>]], alpha<span class="op">=</span><span class="fl">0.55</span>)</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div id="fig-tree" class="quarto-figure quarto-figure-left quarto-float" alt="Un petit arbre de décision dont la première séparation utilise la bande bleue et dont les secondes utilisent le PIR et le SWIR1, aboutissant à quatre feuilles colorées étiquetées avec des classes.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-tree-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="04-ml-concepts.fr_files/figure-html/fig-tree-output-1.png" class="img-fluid figure-img" alt="Un petit arbre de décision dont la première séparation utilise la bande bleue et dont les secondes utilisent le PIR et le SWIR1, aboutissant à quatre feuilles colorées étiquetées avec des classes.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-tree-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8: Un arbre de décision de profondeur 2. À chaque nœud, les données sont séparées par un seuil sur une variable.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Un arbre est facile à comprendre mais a tendance à <strong>sur-ajuster</strong> : avec assez de profondeur, il mémorise les exemples d’entraînement au lieu d’apprendre des règles générales.</p>
+<p>La <strong>forêt aléatoire</strong> (<em>Random Forest</em>, RF) corrige cela en combinant <strong>de nombreux arbres</strong> au lieu d’un seul. Chaque arbre est entraîné sur un rééchantillon aléatoire des observations (<em>bootstrap</em>), et à chaque séparation il ne considère qu’un sous-ensemble aléatoire des variables. Cela rend les arbres différents les uns des autres, de sorte qu’ils ne font pas tous les mêmes erreurs. Pour une classification, chaque arbre <strong>vote</strong> et la classe majoritaire l’emporte.</p>
+<table class="table">
+<thead>
+<tr class="header">
+<th>Arbre</th>
+<th>Classe prédite</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Végétation</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Végétation</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Eau</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Végétation</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Bâti</td>
+</tr>
+</tbody>
+</table>
+<p>Ici, « Végétation » obtient trois votes sur cinq et devient la prédiction finale. Les erreurs de certains arbres sont compensées par les autres. La RF est populaire pour la classification de l’occupation du sol, peut utiliser de nombreuses variables à la fois (bandes, indices, relief), demande peu de prétraitement, et indique quelles variables comptent le plus.</p>
+<ul>
+<li><strong>Points forts :</strong> précise dans de nombreux contextes, robuste au bruit, gère les relations non linéaires, fournit l’importance des variables.</li>
+<li><strong>Points faibles :</strong> moins interprétable qu’un arbre seul, plus lourde à calculer et à stocker, les importances peuvent être biaisées dans certains cas.</li>
+<li><strong>Principaux hyperparamètres :</strong> <code>n_estimators</code> (nombre d’arbres), <code>max_depth</code>, <code>max_features</code>, <code>min_samples_split</code>, <code>min_samples_leaf</code>, <code>bootstrap</code>, <code>class_weight</code>.</li>
+</ul>
+</section>
+<section id="gradient-boosting-et-xgboost" class="level3">
+<h3 data-anchor-id="gradient-boosting-et-xgboost">Gradient boosting et XGBoost</h3>
+<p>Le <strong>gradient boosting</strong> combine lui aussi des arbres de décision, mais <strong>séquentiellement</strong>. Il part d’une prédiction simple, mesure les erreurs, et entraîne un nouvel arbre pour les corriger. Chaque nouvel arbre ajoute sa contribution au modèle précédent, et le processus se répète de nombreuses fois. <strong>XGBoost</strong> (Extreme Gradient Boosting) est une implémentation populaire et rapide qui ajoute une régularisation pour limiter la complexité.</p>
+<ul>
+<li><strong>Points forts :</strong> excellente performance prédictive sur les données tabulaires, capture les interactions complexes, la régularisation limite le sur-ajustement.</li>
+<li><strong>Points faibles :</strong> plus de réglages à ajuster, risque de sur-ajustement avec de mauvais hyperparamètres, moins intuitif.</li>
+<li><strong>Principaux hyperparamètres :</strong> <code>n_estimators</code>, <code>learning_rate</code>, <code>max_depth</code>, <code>subsample</code>, <code>colsample_bytree</code>, <code>reg_alpha</code>, <code>reg_lambda</code>.</li>
+</ul>
+</section>
+<section id="une-première-comparaison" class="level3">
+<h3 data-anchor-id="une-première-comparaison">Une première comparaison</h3>
+<p>Tous ces modèles s’utilisent de la même façon ; nous pouvons donc les comparer sur nos données par validation croisée à 5 folds. Le KNN et le SVM reçoivent des variables standardisées. Nous utilisons le gradient boosting propre à scikit-learn, qui fonctionne comme XGBoost.</p>
+<div id="e1e9646e" class="cell" data-execution_count="13">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.neighbors <span class="im">import</span> KNeighborsClassifier</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.svm <span class="im">import</span> SVC</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestClassifier, HistGradientBoostingClassifier</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> StratifiedKFold, cross_val_score</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>models <span class="op">=</span> {</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"KNN (k = 5)"</span>: make_pipeline(StandardScaler(), KNeighborsClassifier(<span class="dv">5</span>)),</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"SVM (noyau RBF)"</span>: make_pipeline(StandardScaler(), SVC()),</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Arbre de décision"</span>: DecisionTreeClassifier(random_state<span class="op">=</span><span class="dv">0</span>),</span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Forêt aléatoire"</span>: RandomForestClassifier(<span class="dv">300</span>, random_state<span class="op">=</span><span class="dv">0</span>),</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Gradient boosting"</span>: HistGradientBoostingClassifier(random_state<span class="op">=</span><span class="dv">0</span>),</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>cv <span class="op">=</span> StratifiedKFold(<span class="dv">5</span>, shuffle<span class="op">=</span><span class="va">True</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, model <span class="kw">in</span> models.items():</span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>    scores <span class="op">=</span> cross_val_score(model, X, y, cv<span class="op">=</span>cv)</span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>    rows.append({<span class="st">"Modèle"</span>: name, <span class="st">"Exactitude moyenne"</span>: scores.mean().<span class="bu">round</span>(<span class="dv">3</span>), <span class="st">"Écart-type"</span>: scores.std().<span class="bu">round</span>(<span class="dv">3</span>)})</span>
+<span id="cb15-20"><a href="#cb15-20" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(rows)</span></code><button title="Copier vers le presse-papier" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="13">
+<div>
+<div>
+
+
+<table class="dataframe table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">Modèle</th>
+<th data-quarto-table-cell-role="th">Exactitude moyenne</th>
+<th data-quarto-table-cell-role="th">Écart-type</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">0</td>
+<td>KNN (k = 5)</td>
+<td>0.877</td>
+<td>0.020</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">1</td>
+<td>SVM (noyau RBF)</td>
+<td>0.890</td>
+<td>0.027</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">2</td>
+<td>Arbre de décision</td>
+<td>0.869</td>
+<td>0.017</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">3</td>
+<td>Forêt aléatoire</td>
+<td>0.873</td>
+<td>0.019</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">4</td>
+<td>Gradient boosting</td>
+<td>0.885</td>
+<td>0.022</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-warning callout-titled" title="Lisez ces chiffres avec prudence">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Lisez ces chiffres avec prudence
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Les différences entre modèles sont faibles comparées à la dispersion entre folds ; sur ce jeu de données, aucun modèle n’est donc nettement meilleur que les autres. Les points d’entraînement ont aussi été placés à la main en grappes, et les points voisins se ressemblent, ce qui rend la validation croisée aléatoire optimiste. Pour une évaluation sérieuse de l’exactitude, collectez un échantillon de validation indépendant réparti sur toute la zone d’étude.</p>
+</div>
+</div>
+</section>
+<section id="importance-des-variables" class="level3">
+<h3 data-anchor-id="importance-des-variables">Importance des variables</h3>
+<p>Plusieurs algorithmes (arbres de décision, forêt aléatoire, XGBoost) peuvent estimer quelles variables contribuent le plus aux prédictions. En télédétection, cela montre quelles bandes ou quels indices séparent le mieux les classes, par exemple si le NDVI, le MNDWI, le NDBI ou le NDMI sont décisifs. Les importances doivent être interprétées avec prudence : elles ne mesurent pas un effet causal. Nous les calculons au chapitre suivant.</p>
+<div class="course-nav">
+<p><a href="../../courses/remote-sensing/03-spectral-indices.fr.html" class="prev"><span class="dir">Précédent</span><span class="ttl">Chapitre 3 : Indices spectraux</span></a> <a href="../../courses/remote-sensing/05-classification.fr.html" class="next"><span class="dir">Suivant</span><span class="ttl">Chapitre 5 : Cartographie de l’occupation du sol avec la forêt aléatoire</span></a></p>
+</div>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script>
+// English / French: language switch in the navbar, and French labels for the navbar and footer on /fr/ pages
+// (Quarto cannot give a sub-folder its own navbar). English is the default; the browser language is ignored.
+(function () {
+  var fr = document.documentElement.lang === "fr";
+  var off = document.querySelector('meta[name="quarto:offset"]');
+  var base = new URL(off ? off.content : "./", location.href);          // site root
+  var rel = decodeURIComponent(location.pathname).slice(base.pathname.length);
+  if (rel === "" || rel.slice(-1) === "/") rel += "index.html";
+  if (!/\.[a-z]+$/i.test(rel)) rel += ".html";                           // /publications -> publications.html
+  var inFr = rel.indexOf("fr/") === 0, name = inFr ? rel.slice(3) : rel;
+  var PAGES = { "index.html": "Accueil", "publications.html": "Publications", "projects.html": "Projets", "courses.html": "Cours et guides", "cv.html": "CV" };
+  function page(n, french) { return new URL((french ? "fr/" : "") + n, base).href; }
+
+  if (fr) {
+    document.querySelectorAll(".navbar a[href]").forEach(function (a) {
+      var n = a.getAttribute("href").split("#")[0].split("/").pop() || "index.html";
+      if (n === "") n = "index.html";
+      var label = a.querySelector(".menu-text");
+      if (PAGES[n] && (label || a.classList.contains("navbar-brand"))) {
+        a.href = page(n, true);
+        if (label) label.textContent = PAGES[n];
+      }
+    });
+    document.querySelectorAll(".nav-footer a").forEach(function (a) {
+      if (a.textContent.trim() === "Email") a.textContent = "E-mail";
+    });
+  }
+
+  if (PAGES[name]) {                                                     // pages that exist in both languages
+    var list = document.querySelector(".navbar-nav");
+    if (list) {
+      var li = document.createElement("li"), a = document.createElement("a");
+      li.className = "nav-item"; a.className = "nav-link lang-switch";
+      a.href = page(name, !inFr);
+      a.lang = inFr ? "en" : "fr"; a.hreflang = a.lang;
+      a.title = inFr ? "English version" : "Version française";
+      a.innerHTML = '<span class="menu-text">' + (inFr ? "EN" : "FR") + "</span>";
+      a.addEventListener("click", function () { try { localStorage.setItem("siteLang", inFr ? "en" : "fr"); } catch (e) {} });
+      li.appendChild(a); list.appendChild(li);
+    }
+  }
+})();
+</script>
+<script>
+(function () {
+  var main = document.querySelector("main.content"), wrap = document.getElementById("quarto-content");
+  if (!main || !wrap || main.querySelector(".intro")) return;
+  var heads = Array.prototype.slice.call(main.querySelectorAll("h2")).filter(function (h) {
+    var s = h.closest("section"); return (h.id || (s && s.id));
+  });
+  if (heads.length < 2) return;
+
+  var KEY = "side-nav-collapsed", FR = document.documentElement.lang === "fr";
+  var T_PAGE = FR ? "Sur cette page" : "On this page", T_SHOW = FR ? "Afficher les sections" : "Show sections", T_HIDE = FR ? "Masquer les sections" : "Hide sections";
+  var nav = document.createElement("nav");
+  nav.id = "side-nav"; nav.setAttribute("aria-label", T_PAGE);
+  nav.innerHTML = '<button type="button" class="side-toggle" aria-controls="side-list" aria-expanded="true">' +
+    '<span class="side-chevron" aria-hidden="true"></span><span class="side-title">' + T_PAGE + '</span></button>' +
+    '<ul id="side-list"></ul>';
+  var list = nav.querySelector("ul"), links = {};
+  heads.forEach(function (h) {
+    var id = h.id || h.closest("section").id, li = document.createElement("li"), a = document.createElement("a");
+    a.href = "#" + id; a.textContent = h.textContent.replace(/^\s*[\d.]+\s+/, "");
+    li.appendChild(a); list.appendChild(li); links[id] = a; h.dataset.sideId = id;
+  });
+  wrap.insertBefore(nav, main);
+  document.body.classList.add("has-side-nav");
+
+  var btn = nav.querySelector("button");
+  function set(collapsed) {
+    document.body.classList.toggle("side-collapsed", collapsed);
+    btn.setAttribute("aria-expanded", String(!collapsed));
+    btn.title = collapsed ? T_SHOW : T_HIDE;
+    try { localStorage.setItem(KEY, collapsed ? "1" : "0"); } catch (e) {}
+  }
+  var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}
+  set(saved === "1");
+  btn.addEventListener("click", function () { set(!document.body.classList.contains("side-collapsed")); });
+
+  var current = null;
+  function mark() {
+    var y = window.scrollY + 120, active = heads[0];
+    heads.forEach(function (h) { if (h.getBoundingClientRect().top + window.scrollY <= y) active = h; });
+    if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) active = heads[heads.length - 1];
+    var id = active.dataset.sideId;
+    if (id === current) return;
+    current = id;
+    Object.keys(links).forEach(function (k) {
+      if (k === id) links[k].setAttribute("aria-current", "true"); else links[k].removeAttribute("aria-current");
+    });
+  }
+  window.addEventListener("scroll", mark, { passive: true }); window.addEventListener("resize", mark); mark();
+})();
+</script>
+<script>
+// Open every link that leaves the site in a new tab.
+document.querySelectorAll("a[href]").forEach(function (a) {
+  if (/^(https?:)?\/\//.test(a.getAttribute("href")) && a.hostname !== location.hostname) {
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+  }
+});
+</script>
+<script>
+// "Request a copy" buttons on items marked with an empty []{.req-here} span, and the form they open.
+// The form is sent through Web3Forms; paste the public access key below.
+// While the key is empty, the form falls back to the visitor's mail client.
+(function () {
+  var FR = document.documentElement.lang === "fr";
+  // display strings (the message sent to the site owner stays in English)
+  var TXT = FR ? {
+    copy: "Demander une copie", presentation: "Demander la présentation", report: "Demander le rapport",
+    name: "Nom", email: "E-mail", inst: "Institution", opt: "(facultatif)", msg: "Message", ph: "Pour quel usage ?",
+    close: "Fermer", send: "Envoyer la demande", sending: "Envoi…", sent: "Envoyé",
+    invalid: "Merci d’indiquer votre nom et une adresse e-mail valide.", ok: "Merci. Votre demande a été envoyée.", fail: "Échec de l’envoi. Merci de réessayer plus tard."
+  } : {
+    copy: "Request a copy", presentation: "Request the presentation", report: "Request the report",
+    name: "Name", email: "Email", inst: "Institution", opt: "(optional)", msg: "Message", ph: "What would you like to use it for?",
+    close: "Close", send: "Send request", sending: "Sending...", sent: "Sent",
+    invalid: "Please enter your name and a valid email address.", ok: "Thank you. Your request has been sent.", fail: "Sending failed. Please try again later."
+  };
+  var LABELS = { "Request a copy": TXT.copy, "Request presentation": TXT.presentation, "Request report": TXT.report };
+  var ACCESS_KEY = "59d1888f-85e0-48f4-aeb3-9bd40a5980d0";
+  var FALLBACK_TO = "09.bachir.diop.10@gmail.com";
+  var items = Array.prototype.filter.call(document.querySelectorAll(".pubs p, .entry .go p"), function (p) { return p.querySelector(".req-here") && !p.closest("details"); });
+  if (!items.length) return;
+
+  var dlg = document.createElement("dialog");
+  dlg.className = "req";
+  dlg.innerHTML =
+    '<form method="dialog" class="req-form" novalidate>' +
+    '<h3 class="req-title">' + TXT.copy + '</h3>' +
+    '<p class="req-ref"></p>' +
+    '<label>' + TXT.name + '<input name="name" required autocomplete="name"></label>' +
+    '<label>' + TXT.email + '<input name="email" type="email" required autocomplete="email"></label>' +
+    '<label>' + TXT.inst + ' <span>' + TXT.opt + '</span><input name="institution" autocomplete="organization"></label>' +
+    '<label>' + TXT.msg + ' <span>' + TXT.opt + '</span><textarea name="message" rows="3" placeholder="' + TXT.ph + '"></textarea></label>' +
+    '<input type="checkbox" name="botcheck" class="req-trap" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+    '<p class="req-status" role="status"></p>' +
+    '<div class="req-actions"><button type="button" class="req-cancel">' + TXT.close + '</button><button type="submit" class="req-send">' + TXT.send + '</button></div>' +
+    '</form>';
+  document.body.appendChild(dlg);
+
+  var form = dlg.querySelector("form"), ref = dlg.querySelector(".req-ref"),
+      status = dlg.querySelector(".req-status"), title = dlg.querySelector(".req-title"), send = dlg.querySelector(".req-send"), current = "", kindNow = "Request a copy";
+  function kind0() { return kindNow; }
+
+  function open(text, kind) {
+    kindNow = kind || "Request a copy"; current = text; title.textContent = LABELS[kind] || TXT.copy; ref.textContent = text; status.textContent = ""; status.className = "req-status";
+    send.disabled = false; send.textContent = TXT.send;
+    dlg.showModal();
+  }
+  dlg.querySelector(".req-cancel").addEventListener("click", function () { dlg.close(); });
+  dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = form.elements;
+    if (!f.name.value.trim() || !/^\S+@\S+\.\S+$/.test(f.email.value.trim())) {
+      status.className = "req-status err"; status.textContent = TXT.invalid; return;
+    }
+    var body = kind0() + " for: " + current + "\n\nName: " + f.name.value.trim() +
+      "\nEmail: " + f.email.value.trim() + "\nInstitution: " + f.institution.value.trim() +
+      "\n\n" + f.message.value.trim();
+    if (!ACCESS_KEY) {
+      location.href = "mailto:" + FALLBACK_TO + "?subject=" + encodeURIComponent(kind0() + ": " + current.slice(0, 90)) + "&body=" + encodeURIComponent(body);
+      return;
+    }
+    send.disabled = true; send.textContent = TXT.sending;
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        access_key: ACCESS_KEY, subject: kind0() + ": " + current.slice(0, 90),
+        from_name: f.name.value.trim(), email: f.email.value.trim(),
+        message: body, botcheck: f.botcheck.checked
+      })
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.success) throw new Error();
+      status.className = "req-status ok"; status.textContent = TXT.ok;
+      send.textContent = TXT.sent; form.reset();
+      setTimeout(function () { dlg.close(); }, 1500);
+    }).catch(function () {
+      send.disabled = false; send.textContent = TXT.send;
+      status.className = "req-status err"; status.textContent = TXT.fail;
+    });
+  });
+
+  items.forEach(function (p) {
+    var span = p.querySelector(".req-here");
+    var t = span.getAttribute("data-ref") || p.textContent.replace(/\s+/g, " ").trim();
+    if (/\[Supplementary material\]/.test(t)) return;
+    var b = document.createElement("button");
+    var label = span.getAttribute("data-label") || "Request a copy";
+    b.type = "button"; b.className = "req-btn"; b.textContent = LABELS[label] || label;
+    b.addEventListener("click", function () { open(t, label); });
+    p.appendChild(document.createTextNode(" ")); p.appendChild(b);
+  });
+})();
+</script>
+<script>
+// Discussion thread (giscus) at the bottom of each course page.
+// Stored in the GitHub Discussions of the site repository.
+// Nothing is shown until CATEGORY_ID is filled in (see giscus.app).
+(function () {
+  var REPO = "sbassirou-diop/sbassirou-diop.github.io";
+  var REPO_ID = "R_kgDOWTOTAw";
+  var CATEGORY = "Course questions";
+  var CATEGORY_ID = "DIC_kwDOWTOTA84DNogR";
+  if (!CATEGORY_ID) return;
+  var nav = document.querySelector(".course-nav");
+  if (!nav) return;
+
+  var sec = document.createElement("section");
+  sec.className = "discussion";
+  sec.innerHTML = "<h2>Questions and discussion</h2>" +
+    "<p>Ask a question or share a remark about this page. You need a free GitHub account to post; everyone can read.</p>";
+  nav.parentNode.insertBefore(sec, nav);
+
+  function theme() { return document.body.classList.contains("quarto-dark") ? "dark" : "light"; }
+  var s = document.createElement("script");
+  s.src = "https://giscus.app/client.js";
+  s.async = true; s.crossOrigin = "anonymous";
+  var attrs = {
+    "data-repo": REPO, "data-repo-id": REPO_ID, "data-category": CATEGORY, "data-category-id": CATEGORY_ID,
+    "data-mapping": "pathname", "data-strict": "0", "data-reactions-enabled": "1", "data-emit-metadata": "0",
+    "data-input-position": "top", "data-theme": theme(), "data-lang": "en", "data-loading": "lazy"
+  };
+  Object.keys(attrs).forEach(function (k) { s.setAttribute(k, attrs[k]); });
+  sec.appendChild(s);
+
+  // Follow the light/dark toggle of the site.
+  new MutationObserver(function () {
+    var f = document.querySelector("iframe.giscus-frame");
+    if (f) f.contentWindow.postMessage({ giscus: { setConfig: { theme: theme() } } }, "https://giscus.app");
+  }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+})();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const disableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'prefetch';
+    }
+  }
+  const enableStylesheet = (stylesheets) => {
+    for (let i=0; i < stylesheets.length; i++) {
+      const stylesheet = stylesheets[i];
+      stylesheet.rel = 'stylesheet';
+    }
+  }
+  const manageTransitions = (selector, allowTransitions) => {
+    const els = window.document.querySelectorAll(selector);
+    for (let i=0; i < els.length; i++) {
+      const el = els[i];
+      if (allowTransitions) {
+        el.classList.remove('notransition');
+      } else {
+        el.classList.add('notransition');
+      }
+    }
+  }
+  const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+    const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+    const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+    let newTheme = '';
+    if(darkModeDefault) {
+      newTheme = isAlternate ? baseTheme : alternateTheme;
+    } else {
+      newTheme = isAlternate ? alternateTheme : baseTheme;
+    }
+    const changeGiscusTheme = () => {
+      // From: https://github.com/giscus/giscus/issues/336
+      const sendMessage = (message) => {
+        const iframe = document.querySelector('iframe.giscus-frame');
+        if (!iframe) return;
+        iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+      }
+      sendMessage({
+        setConfig: {
+          theme: newTheme
+        }
+      });
+    }
+    const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+    if (isGiscussLoaded) {
+      changeGiscusTheme();
+    }
+  }
+  const toggleColorMode = (alternate) => {
+    // Switch the stylesheets
+    const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+    manageTransitions('#quarto-margin-sidebar .nav-link', false);
+    if (alternate) {
+      enableStylesheet(alternateStylesheets);
+      for (const sheetNode of alternateStylesheets) {
+        if (sheetNode.id === "quarto-bootstrap") {
+          toggleBodyColorMode(sheetNode);
+        }
+      }
+    } else {
+      disableStylesheet(alternateStylesheets);
+      toggleBodyColorPrimary();
+    }
+    manageTransitions('#quarto-margin-sidebar .nav-link', true);
+    // Switch the toggles
+    const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+    for (let i=0; i < toggles.length; i++) {
+      const toggle = toggles[i];
+      if (toggle) {
+        if (alternate) {
+          toggle.classList.add("alternate");     
+        } else {
+          toggle.classList.remove("alternate");
+        }
+      }
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455)
+    if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+      manageTransitions("body", false);
+      window.scrollTo(0, 1);
+      setTimeout(() => {
+        window.scrollTo(0, 0);
+        manageTransitions("body", true);
+      }, 40);  
+    }
+  }
+  const isFileUrl = () => { 
+    return window.location.protocol === 'file:';
+  }
+  const hasAlternateSentinel = () => {  
+    let styleSentinel = getColorSchemeSentinel();
+    if (styleSentinel !== null) {
+      return styleSentinel === "alternate";
+    } else {
+      return false;
+    }
+  }
+  const setStyleSentinel = (alternate) => {
+    const value = alternate ? "alternate" : "default";
+    if (!isFileUrl()) {
+      window.localStorage.setItem("quarto-color-scheme", value);
+    } else {
+      localAlternateSentinel = value;
+    }
+  }
+  const getColorSchemeSentinel = () => {
+    if (!isFileUrl()) {
+      const storageValue = window.localStorage.getItem("quarto-color-scheme");
+      return storageValue != null ? storageValue : localAlternateSentinel;
+    } else {
+      return localAlternateSentinel;
+    }
+  }
+  const darkModeDefault = false;
+  let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+  // Dark / light mode switch
+  window.quartoToggleColorScheme = () => {
+    // Read the current dark / light value 
+    let toAlternate = !hasAlternateSentinel();
+    toggleColorMode(toAlternate);
+    setStyleSentinel(toAlternate);
+    toggleGiscusIfUsed(toAlternate, darkModeDefault);
+  };
+  // Ensure there is a toggle, if there isn't float one in the top right
+  if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+    const a = window.document.createElement('a');
+    a.classList.add('top-right');
+    a.classList.add('quarto-color-scheme-toggle');
+    a.href = "";
+    a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+    const i = window.document.createElement("i");
+    i.classList.add('bi');
+    a.appendChild(i);
+    window.document.body.appendChild(a);
+  }
+  // Switch to dark mode if need be
+  if (hasAlternateSentinel()) {
+    toggleColorMode(true);
+  } else {
+    toggleColorMode(false);
+  }
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button', {
+    text: function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+  });
+  clipboard.on('success', function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copié");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copié");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  });
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp("https:\/\/sbassirou-diop\.github\.io");
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+          // target, if specified
+          link.setAttribute("target", "_blank");
+          if (link.getAttribute("rel") === null) {
+            link.setAttribute("rel", "noopener");
+          }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© 2026 S. Bassirou Diop</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p><a href="mailto:09.bachir.diop.10@gmail.com" class="email">Email</a> <a href="https://scholar.google.com/citations?user=NmzPtpwAAAAJ">Google Scholar</a> <a href="https://orcid.org/0009-0002-8743-3660">ORCID</a> <a href="https://www.researchgate.net/profile/Serigne-Bassirou-Diop">ResearchGate</a> <a href="https://www.linkedin.com/in/s-bassirou-diop-b78961259/">LinkedIn</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
