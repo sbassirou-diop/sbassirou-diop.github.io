@@ -6,6 +6,7 @@ project:
     - "!tp_eva/"
     - "!tp_modhydro/"
     - "!thesis/"
+    - "!courses/ffa-oa2c/"   # slides hidden for now
   resources:
     - assets/fonts/*.woff2
     - courses/remote-sensing/rs-course-data.zip

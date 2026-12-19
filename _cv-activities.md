@@ -7,9 +7,6 @@
 : Tramblay, Y., & Diop, S. B. [Hydro-Climatic Modelling Workflow: A Practical Guide](https://sbdiop.quarto.pub/hydro-climatic-modelling-workflow-a-practical-guide/)
 
 2026
-: [Flood Frequency Analysis: Course Slides](https://sbassirou-diop.github.io/courses/ffa-oa2c/) (in English and French), Master OA2C (Univ. Gaston Berger, Saint-Louis, Senegal)
-
-2026
 : Diop, S. B. [Remote Sensing and Land Cover Mapping with Python](https://sbassirou-diop.github.io/courses/remote-sensing/) (Bachelor level, in English and French)
 
 ## Interactive tools

@@ -1,6 +1,6 @@
 ---
 pagetitle: "Cours et guides"
-description: "Cours ouverts et pratiques, et diaporamas sur l'analyse des valeurs extrêmes, l'analyse fréquentielle des crues, la modélisation hydro-climatique et la télédétection."
+description: "Cours ouverts et pratiques sur l'analyse des valeurs extrêmes, la modélisation hydro-climatique et la télédétection."
 image: ../assets/courses-preview.jpg
 page-layout: full
 ---
@@ -41,25 +41,6 @@ Un guide pas à pas d'une chaîne complète de modélisation hydro-climatique po
 
 ::: {.go}
 [Ouvrir le cours](../courses/hydro-modelling/index.fr.qmd){target="_blank"}
-:::
-:::
-:::
-
-::: {.entry}
-::: {.shot}
-![](../assets/ffa-slides.webp){fig-alt="Courbes de niveaux de retour de quatre distributions ajustées sur les mêmes maxima annuels, divergeant au-delà de la plage observée (Bafing à Makana)"}
-:::
-::: {.body}
-## Analyse fréquentielle des crues : diaporamas du cours
-
-[Master OA2C, UFR SAT, Université Gaston Berger, Saint-Louis, Sénégal · en français et en anglais]{.when}
-
-Un cours sous forme de diaporamas sur l'analyse fréquentielle des crues, construit autour de 40 ans de débits journaliers du Bafing à Makana, haut bassin du fleuve Sénégal (base ROBIN), avec des figures calculées sous [R](https://www.r-project.org/). Il commence par la théorie (probabilité, période de retour, théorie des valeurs extrêmes, estimation, qualité d'ajustement, incertitude), puis suit une série de l'échantillonnage jusqu'à la crue de projet : périodes de retour, lois GEV et de Gumbel, L-moments et maximum de vraisemblance, graphiques de diagnostic et tests d'adéquation, intervalles de confiance, dépassements de seuil et non-stationnarité.
-
-Conçu pour les étudiants du master Océan, Atmosphère, Climat et Chimie de l'eau, il montre comment le choix de la loi et de la méthode d'estimation se répercute jusqu'au quantile de crue de projet.
-
-::: {.go}
-[Ouvrir les diaporamas](../courses/ffa-oa2c/index.fr.qmd){target="_blank"}
 :::
 :::
 :::
