@@ -18,7 +18,7 @@ Open, hands-on tutorials for students and researchers.
 ::: {.body}
 ## Introduction to Extreme Value Analysis
 
-[With Y. Tramblay, 2026]{.when}
+[With Y. Tramblay, 2026 · English and French]{.when}
 
 A practical tutorial introducing the statistical foundations and modelling of hydrological extremes and tail phenomena.
 
@@ -35,9 +35,9 @@ A practical tutorial introducing the statistical foundations and modelling of hy
 ::: {.body}
 ## Flood Frequency Analysis: Course Slides
 
-[Master OA2C, UFR SAT, Gaston Berger University, Saint-Louis, Senegal]{.when}
+[Master OA2C, UFR SAT, Gaston Berger University, Saint-Louis, Senegal · English and French]{.when}
 
-A slide-based course (in French) on flood frequency analysis, built around 40 years of daily streamflow of the Bafing at Makana, upper Senegal River basin (ROBIN database) and figures computed in [R](https://www.r-project.org/). It starts with the theory (probability, return period, extreme value theory, estimation, goodness of fit, uncertainty), then follows one record from sampling to the design flood: return periods, GEV and Gumbel distributions, L-moments and maximum likelihood, diagnostic plots and goodness-of-fit tests, confidence intervals, peaks over threshold and non-stationarity.
+A slide-based course (in English and French) on flood frequency analysis, built around 40 years of daily streamflow of the Bafing at Makana, upper Senegal River basin (ROBIN database) and figures computed in [R](https://www.r-project.org/). It starts with the theory (probability, return period, extreme value theory, estimation, goodness of fit, uncertainty), then follows one record from sampling to the design flood: return periods, GEV and Gumbel distributions, L-moments and maximum likelihood, diagnostic plots and goodness-of-fit tests, confidence intervals, peaks over threshold and non-stationarity.
 
 Designed for students in the Master's in Ocean, Atmosphere, Climate, and Water Chemistry, it shows how the choice of distribution and estimation method carries through to the final design flood quantile.
 
@@ -54,7 +54,7 @@ Designed for students in the Master's in Ocean, Atmosphere, Climate, and Water C
 ::: {.body}
 ## Hydro-Climatic Modelling Workflow: A Practical Guide
 
-[With Y. Tramblay, 2026]{.when}
+[With Y. Tramblay, 2026 · English and French]{.when}
 
 A step-by-step guide through a complete hydro-climatic modelling chain for extreme flood analysis under climate change. It covers software setup, hydrometeorological database preparation, rainfall–runoff model calibration and validation, statistical bias correction of climate projections, and future flood simulation.
 
@@ -71,7 +71,7 @@ A step-by-step guide through a complete hydro-climatic modelling chain for extre
 ::: {.body}
 ## Remote Sensing and Land Cover Mapping with Python
 
-[Bachelor level, 2026]{.when}
+[Bachelor level, 2026 · English and French]{.when}
 
 A five-chapter practical course that goes from the first lines of Python to a land cover map. It covers Landsat imagery and cloud-free composites from Google Earth Engine, spectral indices, the principles of machine learning, and a supervised Random Forest classification of the Saint-Louis area in Senegal, with training data digitised in QGIS and the area of each class measured in a suitable projection.
 

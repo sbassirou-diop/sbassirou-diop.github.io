@@ -1,0 +1,163 @@
+---
+pagetitle: "Télédétection et cartographie de l'occupation du sol avec Python | Cours"
+description: "Un cours pratique, de vos premières lignes de Python à une carte d'occupation du sol de Saint-Louis (Sénégal) construite à partir d'images Landsat de 1985 à 2025."
+image: hero.webp
+lang: fr
+---
+
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[English](index.qmd){lang=en hreflang=en}
+:::
+
+::: {.hero-split}
+::: {.course-hero}
+[Cours en accès libre · Télédétection]{.kicker}
+
+# Télédétection et cartographie de l'occupation du sol avec Python
+
+::: {.lead-in}
+Cinq chapitres pratiques, de vos premières lignes de Python à une carte d'occupation du sol de Saint-Louis (Sénégal) construite à partir d'images satellite Landsat de 1985 à 2025.
+:::
+
+::: {.btn-cv}
+[Commencer par le chapitre 1](01-python.fr.qmd) [Télécharger les données](#data){.alt}
+:::
+
+::: {.hero-authors}
+**S. Bassirou Diop** ([ORCID](https://orcid.org/0009-0002-8743-3660){.orcid-icon aria-label="ORCID"}), IMT Alès, Espace-Dev
+:::
+:::
+
+::: {.hero-figure .compact}
+![À gauche : composite Landsat 8 de 2025. À droite : la carte d'occupation du sol que vous produirez au chapitre 5.](hero.webp){fig-alt="Deux images dérivées de données satellite de la région de Saint-Louis côte à côte : une image Landsat en couleurs naturelles et sa classification de l'occupation du sol."}
+:::
+:::
+
+::: {.facts}
+::: {}
+**Niveau**\
+Licence, troisième année
+:::
+::: {}
+**Format**\
+Travaux pratiques, 5 chapitres
+:::
+::: {}
+**Outils**\
+Python, QGIS, Google Earth Engine
+:::
+::: {}
+**Zone d'étude**\
+Saint-Louis, Sénégal
+:::
+:::
+
+## Ce que vous apprendrez
+
+::: {.cards}
+::: {.card}
+### Comprendre les données satellite
+Comment un capteur enregistre la lumière, quels sont les quatre types de résolution, et comment les bandes Landsat se rapportent à la signature spectrale de l'eau, de la végétation, du sol et des bâtiments.
+:::
+::: {.card}
+### Manipuler des images avec Python
+Charger et tracer des GeoTIFF multibandes, construire des composites sans nuages et calculer des indices spectraux (NDVI, MNDWI, NDBI et autres).
+:::
+::: {.card}
+### Classer l'occupation du sol
+Numériser des points d'entraînement, entraîner et évaluer une forêt aléatoire (Random Forest), et comprendre le surapprentissage, la validation croisée, la matrice de confusion et le kappa.
+:::
+::: {.card}
+### Produire une carte et des chiffres
+Appliquer le classifieur à une image entière, dessiner une carte thématique avec sa légende et mesurer la surface de chaque classe dans une projection adaptée.
+:::
+:::
+
+## Les cinq chapitres
+
+::: {.chapters}
+::: {.chapter}
+[1]{.num}
+
+::: {}
+### [Python pour le travail géospatial](01-python.fr.qmd)
+Installer Python avec conda, configurer VS Code et apprendre les bases du langage, puis NumPy, pandas, Xarray et Rasterio.
+
+[Python · conda · NumPy · Rasterio]{.tags}
+:::
+:::
+::: {.chapter}
+[2]{.num}
+
+::: {}
+### [Images Landsat avec Google Earth Engine](02-landsat-gee.fr.qmd)
+Comprendre les bandes et résolutions de Landsat, masquer les nuages avec les bits `QA_PIXEL` et télécharger des composites annuels de 1985 à 2025.
+
+[Landsat · QA_PIXEL · Earth Engine · composites]{.tags}
+:::
+:::
+::: {.chapter}
+[3]{.num}
+
+::: {}
+### [Indices spectraux](03-spectral-indices.fr.qmd)
+Lire des signatures spectrales, calculer des indices de végétation, d'eau, de bâti, de sol et d'humidité, et extraire des surfaces par seuillage.
+
+[NDVI · MNDWI · NDBI · Spyndex]{.tags}
+:::
+:::
+::: {.chapter}
+[4]{.num}
+
+::: {}
+### [Notions d'apprentissage automatique](04-ml-concepts.fr.qmd)
+Apprentissage supervisé et non supervisé, jeux d'entraînement et de test, biais et variance, validation croisée, métriques et principaux algorithmes.
+
+[Scikit-learn · Random Forest · KNN · SVM]{.tags}
+:::
+:::
+::: {.chapter}
+[5]{.num}
+
+::: {}
+### [Cartographie de l'occupation du sol avec Random Forest](05-classification.fr.qmd)
+Collecter des données d'entraînement dans QGIS, entraîner et ajuster un classifieur, cartographier toute l'image et calculer la surface de chaque classe.
+
+[QGIS · Random Forest · exactitude · kappa]{.tags}
+:::
+:::
+:::
+
+## Zone d'étude et données {#data}
+
+La zone d'étude couvre environ 90 km² autour de la ville de **Saint-Louis**, dans le nord-ouest du Sénégal : la côte atlantique, la Langue de Barbarie, l'estuaire du fleuve Sénégal, des zones humides, des terres agricoles, et une ville qui s'est étendue au fil des décennies.
+
+Le paquet de données contient tout ce dont les chapitres ont besoin, de sorte que vous pouvez suivre le cours sans compte Earth Engine :
+
+- le polygone de la **zone d'étude**,
+- cinq **composites Landsat** (1985, 1995, 2005, 2015 et 2025), six bandes de réflectance, pixels de 30 m, UTM zone 28N,
+- **236 points d'entraînement** étiquetés eau, végétation, bâti ou sol nu, pour l'image de 2025.
+
+::: {.btn-cv}
+[Télécharger les données (zip, 9 Mo)](rs-course-data.zip)
+:::
+
+Décompressez-le dans votre dossier de travail pour que le dossier `data/` se trouve à côté de vos carnets.
+
+::: {.callout-note title="Source des données"}
+Réflectance de surface Landsat Collection 2 Level-2, avec l'aimable autorisation de l'U.S. Geological Survey et de la NASA, consultée via Google Earth Engine. Les composites sont des médianes annuelles d'images masquées des nuages, reprojetées en UTM zone 28N.
+:::
+
+## Avant de commencer
+
+- Un ordinateur sous Windows, macOS ou Linux avec environ 5 Go d'espace disque libre.
+- Aucune expérience de la programmation n'est requise : le chapitre 1 part de zéro.
+- [QGIS](https://qgis.org/download/) pour le chapitre 5.
+- Un compte [Google Earth Engine](https://earthengine.google.com/) gratuit pour le chapitre 2, facultatif car les résultats sont fournis.
+
+Les commentaires et corrections sont les bienvenus.
+
+::: {.course-nav}
+[[Précédent]{.dir}[Cours et guides]{.ttl}](../../fr/courses.qmd){.prev}
+[[Suivant]{.dir}[Chapitre 1 : Python pour le travail géospatial]{.ttl}](01-python.fr.qmd){.next}
+:::

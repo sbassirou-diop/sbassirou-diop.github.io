@@ -3,6 +3,10 @@ pagetitle: "Landsat images with Google Earth Engine | Remote sensing course"
 description: "Understand Landsat data and build cloud-free annual composites with Google Earth Engine."
 ---
 
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[Français](02-landsat-gee.fr.qmd){lang=fr hreflang=fr}
+:::
+
 ::: {.course-top}
 [Remote sensing course · Chapter 2 of 5]{.kicker}
 

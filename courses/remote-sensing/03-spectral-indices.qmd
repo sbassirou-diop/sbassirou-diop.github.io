@@ -3,6 +3,10 @@ pagetitle: "Spectral indices | Remote sensing course"
 description: "Read the spectral signature of surfaces and compute vegetation, water, built-up and soil indices with Python."
 ---
 
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[Français](03-spectral-indices.fr.qmd){lang=fr hreflang=fr}
+:::
+
 ::: {.course-top}
 [Remote sensing course · Chapter 3 of 5]{.kicker}
 

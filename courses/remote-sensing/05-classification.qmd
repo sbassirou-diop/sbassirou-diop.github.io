@@ -3,6 +3,10 @@ pagetitle: "Land cover mapping with Random Forest | Remote sensing course"
 description: "Collect training points in QGIS, train a Random Forest classifier in Python, map the land cover of Saint-Louis and measure the area of each class."
 ---
 
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[Français](05-classification.fr.qmd){lang=fr hreflang=fr}
+:::
+
 ::: {.course-top}
 [Remote sensing course · Chapter 5 of 5]{.kicker}
 

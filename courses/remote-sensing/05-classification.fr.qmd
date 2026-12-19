@@ -1,0 +1,528 @@
+---
+pagetitle: "Cartographie de l'occupation du sol avec la forêt aléatoire | Cours de télédétection"
+description: "Collecter des points d'entraînement dans QGIS, entraîner une forêt aléatoire en Python, cartographier l'occupation du sol de Saint-Louis et mesurer la surface de chaque classe."
+lang: fr
+---
+
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[English](05-classification.qmd){lang=en hreflang=en}
+:::
+
+::: {.course-top}
+[Cours de télédétection · Chapitre 5 sur 5]{.kicker}
+
+# Cartographie de l'occupation du sol avec la forêt aléatoire
+
+::: {.lead-in}
+Tout mettre ensemble : numériser des points d'entraînement, entraîner et régler un classifieur, l'appliquer à une image Landsat entière, et mesurer la surface couverte par chaque classe.
+:::
+:::
+
+```{python}
+#| include: false
+import warnings
+warnings.filterwarnings("ignore")
+from sklearn import set_config
+set_config(display="text")      # affichage texte du modèle au lieu du widget HTML interactif
+import matplotlib.pyplot as plt
+OCEAN, RIVER, LATERITE, MUTE, LINE = "#0f2a43", "#0a5f93", "#a8431f", "#51636f", "#d5dde3"
+plt.rcParams.update({"font.size": 11, "axes.spines.top": False, "axes.spines.right": False,
+                     "axes.edgecolor": OCEAN, "text.color": OCEAN, "axes.labelcolor": OCEAN,
+                     "xtick.color": OCEAN, "ytick.color": OCEAN})
+```
+
+## Le plan
+
+Nous classons le **composite Landsat de 2025** en quatre classes : eau, végétation, bâti et sol nu. Les étapes sont :
+
+1. Numériser des **points d'entraînement** sur une image de référence à haute résolution, dans QGIS.
+2. Lire les réflectances Landsat à chaque point pour construire la **table d'entraînement**.
+3. Séparer en ensembles d'entraînement et de test, entraîner une **forêt aléatoire** et l'évaluer.
+4. **Régler** ses hyperparamètres.
+5. Appliquer le modèle à **chaque pixel** de l'image.
+6. Cartographier le résultat et calculer la **surface** de chaque classe.
+
+## Collecter les données d'entraînement dans QGIS
+
+Les **données d'entraînement** sont des observations dont la vraie classe est connue. Elles apprennent au modèle à reconnaître les caractéristiques de chaque classe : avec assez d'exemples corrects et représentatifs, il peut apprendre le lien entre les variables (bandes, indices) et les classes, puis cartographier de nouveaux pixels. Elles peuvent provenir d'observations de terrain, de photographies aériennes, d'imagerie à très haute résolution ou de cartes existantes.
+
+Les classes utilisées ici sont numérotées ainsi :
+
+| Code | Classe |
+|---|---|
+| 1 | Eau |
+| 2 | Végétation |
+| 3 | Bâti |
+| 4 | Sol nu |
+
+::: {.callout-note title="Les données du cours contiennent déjà 236 points"}
+Vous pouvez sauter cette section et passer directement à Python : les points numérisés pour ce cours se trouvent dans `data/training/training_points_2025.gpkg`. Le faire vous-même sur une autre zone, ou ajouter vos propres points, est le meilleur moyen de comprendre la méthode.
+:::
+
+### Créer la couche de points
+
+Nous numérisons des **points**. Des polygones fonctionneraient aussi, mais avec des polygones il faut tout de même répartir de nombreux échantillons sur la zone : des échantillons proches les uns des autres se ressemblent (**autocorrélation spatiale**), ce qui biaise l'entraînement comme l'évaluation.
+
+1. Dans QGIS, allez dans **Couche → Créer une couche → Nouvelle couche GeoPackage**.
+2. Choisissez un nom de fichier et un dossier dont vous vous souviendrez, comme `training_points.gpkg`.
+3. Réglez le type de géométrie sur **Point**.
+4. Réglez le système de coordonnées sur **EPSG:32628 (WGS 84 / UTM zone 28N)**, le même que celui des images Landsat, pour qu'aucune reprojection ne soit nécessaire ensuite.
+5. Ajoutez un champ de type **Nombre entier** nommé `class_id`, et cliquez sur *Ajouter à la liste des champs*.
+6. Cliquez sur **OK**. La nouvelle couche apparaît dans le panneau **Couches** ; c'est là que vous ajouterez les points.
+
+### Choisir une image de référence
+
+La qualité des données d'entraînement dépend de celle de l'image de référence utilisée pour reconnaître les classes. Deux critères comptent :
+
+- les classes doivent être **visuellement distinctes** : vous devez pouvoir distinguer la végétation de l'eau, du sol nu ou des bâtiments ;
+- la **date** doit être aussi proche que possible de celle de l'image Landsat, pour éviter d'étiqueter des changements survenus entre les deux.
+
+Deux extensions QGIS aident, toutes deux installées depuis **Extensions → Installer/Gérer les extensions** :
+
+- [**XYZ Tiles Basemap Loader**](https://plugins.qgis.org/plugins/xyz_tiles_basemap_loader/) charge de nombreux fonds de carte (imagerie satellite, OpenStreetMap, cartes topographiques) en couches de tuiles XYZ en un clic. Après son installation, QGIS demande de redémarrer pour que les fonds de carte apparaissent dans la section **XYZ Tiles** du panneau Explorateur.
+- [**Lat Lon Tools**](https://plugins.qgis.org/plugins/latlontools/) copie les coordonnées d'un clic dans QGIS et peut ouvrir le même endroit dans une carte web externe (Google Maps, OpenStreetMap et d'autres), ce qui permet de regarder facilement un site dans un autre visualiseur.
+- [**Esri World Imagery Wayback**](https://livingatlas.arcgis.com/wayback/#mapCenter=-16.36648%2C16.06833%2C12&mode=explore&active=26083) et **Google Earth pour le web** proposent des images à très haute résolution avec des **versions historiques**, ce qui permet de comparer le pixel Landsat avec une image plus nette de la même période. Google Earth Pro pour ordinateur n'est plus activement maintenu : ce cours n'en dépend donc pas.
+
+::: {.callout-warning title="Vérifiez la licence de votre imagerie de référence"}
+Les fonds de carte servent uniquement à l'interprétation visuelle. Ne redistribuez pas de captures d'écran ni de produits dérivés sans vérifier les conditions du fournisseur.
+:::
+
+### Numériser
+
+1. Sélectionnez la couche de points et activez l'édition (icône crayon), puis **Ajouter un point**.
+2. Cliquez au milieu d'un exemple net d'une classe et saisissez son `class_id` dans le formulaire.
+3. Répétez pour chaque classe, de sorte que chacune soit bien représentée.
+
+Bonnes pratiques :
+
+- **Visez un nombre de points similaire par classe** et répartissez-les sur toute la zone, dans la variété de conditions que présente chaque classe (eau claire et turbide, végétation dense et clairsemée, bâtiments anciens et récents).
+- **Placez les points bien à l'intérieur de zones homogènes.** Un pixel Landsat mesure 30 m de large ; un point à la limite entre un bâtiment et un champ donne un pixel mixte qui n'appartient à aucune classe.
+- **Évitez les points trop proches** les uns des autres.
+
+## Construire la table d'entraînement en Python
+
+```{python}
+import numpy as np
+import pandas as pd
+import geopandas as gpd
+import rasterio
+from pathlib import Path
+
+image_path = "data/images_landsat/L08_2025.tif"
+points_path = "data/training/training_points_2025.gpkg"
+
+CLASSES = {1: "Eau", 2: "Végétation", 3: "Bâti", 4: "Sol nu"}
+```
+
+### Charger l'image et les points
+
+Les points doivent être dans le même système de coordonnées que l'image, sinon ils seraient placés au mauvais endroit. Nous les reprojetons dans le CRS du raster quel que soit leur système d'origine.
+
+```{python}
+points = gpd.read_file(points_path).dropna(subset=["class_id"])
+points["class_id"] = points["class_id"].astype(int)
+
+with rasterio.open(image_path) as src:
+    points = points.to_crs(src.crs)
+    band_names = list(src.descriptions)
+
+print(f"Points d'entraînement : {len(points)}")
+print(band_names)
+points["class_id"].map(CLASSES).value_counts()
+```
+
+### Échantillonner les valeurs des pixels
+
+`rasterio` peut lire la valeur de chaque bande à une liste de coordonnées. Chaque ligne de la table obtenue est un point, chaque colonne une bande, et une dernière colonne contient la classe à prédire.
+
+```{python}
+coords = [(g.x, g.y) for g in points.geometry]
+
+with rasterio.open(image_path) as src:
+    values = np.array(list(src.sample(coords)))
+
+samples = pd.DataFrame(values, columns=band_names)
+samples["class_id"] = points["class_id"].to_numpy()       # même ordre que `coords`
+samples.head()
+```
+
+::: {.callout-warning title="Gardez l'ordre"}
+Les coordonnées doivent suivre exactement l'ordre des lignes de `points`, pour que chaque étiquette de classe corresponde à ses valeurs de pixel. Utilisez `.to_numpy()` pour copier les valeurs, car affecter directement une colonne de `points` alignerait sur l'index et mélangerait les lignes dès que certaines ont été supprimées.
+:::
+
+### Nettoyer les données
+
+Certains points peuvent tomber sur un pixel sans donnée valide (masqué, ou juste en dehors de l'image). Ces lignes contiennent des valeurs manquantes ou infinies et doivent être supprimées avant l'entraînement.
+
+```{python}
+samples = samples.replace([np.inf, -np.inf], np.nan).dropna().reset_index(drop=True)
+print(f"Points valides après nettoyage : {len(samples)}")
+samples["class_id"].map(CLASSES).value_counts()
+```
+
+### Variables, cible et séparation
+
+Comme au chapitre 4, `X` contient les variables (les six bandes) et `y` la cible. `stratify=y` conserve la même proportion de classes dans les ensembles d'entraînement et de test, ce qui compte quand certaines classes ont moins de points.
+
+```{python}
+from sklearn.model_selection import train_test_split
+
+X = samples[band_names]
+y = samples["class_id"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=42, stratify=y)
+print(f"Entraînement : {len(X_train)} points | test : {len(X_test)} points")
+```
+
+Regardons où se trouvent les points sur l'image.
+
+```{python}
+#| label: fig-points
+#| fig-cap: "Les points d'entraînement sur le composite Landsat de 2025 (vraies couleurs)."
+#| fig-alt: "Une image satellite de la région de Saint-Louis avec de petits points colorés pour les points d'eau, de végétation, de bâti et de sol nu."
+#| fig-width: 8.5
+#| fig-height: 4.8
+#| code-fold: true
+#| code-summary: "Afficher le code de cette figure"
+COLOURS = {1: "#75b5dc", 2: "#2b5b40", 3: "#d06b66", 4: "#eacfb1"}
+
+with rasterio.open(image_path) as src:
+    rgb = np.dstack(src.read([3, 2, 1]))
+    extent = (src.bounds.left, src.bounds.right, src.bounds.bottom, src.bounds.top)
+rgb = np.clip(np.nan_to_num(rgb, nan=1) / 0.3, 0, 1) ** (1 / 1.2)
+
+fig, ax = plt.subplots(figsize=(8.5, 4.8))
+ax.imshow(rgb, extent=extent)
+for code, name in CLASSES.items():
+    sub = points[points["class_id"] == code]
+    ax.scatter(sub.geometry.x, sub.geometry.y, s=26, color=COLOURS[code], edgecolor="white", lw=0.6, label=name)
+ax.legend(loc="upper left", fontsize=9, framealpha=0.95); ax.axis("off")
+plt.tight_layout(); plt.show()
+```
+
+## Entraîner une forêt aléatoire
+
+Nous entraînons une **forêt aléatoire**, décrite au chapitre précédent. `n_estimators` fixe le nombre d'arbres, et les autres hyperparamètres restent pour l'instant à leurs valeurs par défaut.
+
+```{python}
+from sklearn.ensemble import RandomForestClassifier
+
+rf = RandomForestClassifier(n_estimators=300, random_state=42, n_jobs=-1)
+rf.fit(X_train, y_train)
+```
+
+### Évaluer sur l'ensemble de test
+
+Nous appliquons le modèle à l'**ensemble de test**, qu'il n'a jamais vu, pour obtenir une estimation honnête de sa performance. Nous calculons l'**exactitude**, le **kappa**, ainsi que la **précision**, le **rappel** et le **score F1** de chaque classe.
+
+```{python}
+from sklearn.metrics import accuracy_score, cohen_kappa_score, classification_report
+
+names = [CLASSES[c] for c in sorted(CLASSES)]
+y_pred = rf.predict(X_test)
+
+print(f"Exactitude : {accuracy_score(y_test, y_pred):.3f}")
+print(f"Kappa :     {cohen_kappa_score(y_test, y_pred):.3f}\n")
+print(classification_report(y_test, y_pred, target_names=names))
+```
+
+```{python}
+#| label: fig-confusion
+#| fig-cap: "Matrice de confusion sur l'ensemble de test : les lignes sont les classes observées, les colonnes les classes prédites."
+#| fig-alt: "Un tableau de comptages de quatre par quatre. Les cellules de la diagonale contiennent la plupart des points ; les plus grands comptages hors diagonale montrent quelles classes sont confondues."
+#| fig-width: 4.4
+#| fig-height: 3.8
+from sklearn.metrics import ConfusionMatrixDisplay
+
+fig, ax = plt.subplots(figsize=(4.4, 3.8))
+ConfusionMatrixDisplay.from_predictions(y_test, y_pred, display_labels=names, cmap="Blues",
+                                        colorbar=False, ax=ax, xticks_rotation=25)
+ax.set(xlabel="Classe prédite", ylabel="Classe observée")
+plt.tight_layout(); plt.show()
+```
+
+::: {.callout-note title="Comment la lire"}
+Lisez chaque **ligne** comme « les points qui appartiennent réellement à cette classe ». La diagonale compte les prédictions correctes, et les autres cellules montrent avec quelles classes elles ont été confondues. Le rapport de classification et la matrice racontent la même histoire. L'eau et la végétation, dont les signatures sont les plus distinctives, sont classées presque parfaitement. Le **bâti et le sol nu** sont le point faible : dans cette exécution, trois points de bâti ont été prédits comme sol nu et trois points de sol nu comme bâti. Ce n'est pas une surprise, puisque le chapitre 3 a montré que leurs signatures se chevauchent, et qu'un pixel de 30 m d'une ville sèche est un mélange de toits, de routes et de sable.
+:::
+
+## Régler les hyperparamètres
+
+Les valeurs par défaut ne sont pas forcément les meilleures pour nos données. Le **réglage** explore des configurations et garde celle qui a le meilleur score en **validation croisée** sur l'ensemble d'entraînement. Nous utilisons `RandomizedSearchCV`, qui essaie un échantillon aléatoire des combinaisons possibles. C'est efficace quand l'espace des valeurs est grand.
+
+| Hyperparamètre | Rôle |
+|---|---|
+| `n_estimators` | Nombre d'arbres |
+| `max_depth` | Profondeur maximale de chaque arbre |
+| `min_samples_split` | Nombre minimal d'observations pour séparer un nœud |
+| `min_samples_leaf` | Nombre minimal d'observations dans une feuille |
+| `max_features` | Nombre de variables essayées à chaque séparation |
+| `bootstrap` | Échantillonnage avec ou sans remise |
+
+```{python}
+from scipy.stats import randint
+from sklearn.model_selection import RandomizedSearchCV
+
+param_distributions = {
+    "n_estimators": randint(100, 600),
+    "max_depth": [None, 5, 10, 20, 30],
+    "min_samples_split": randint(2, 20),
+    "min_samples_leaf": randint(1, 10),
+    "max_features": ["sqrt", "log2", 0.5, None],
+    "bootstrap": [True, False],
+}
+
+search = RandomizedSearchCV(
+    RandomForestClassifier(random_state=42, n_jobs=-1),
+    param_distributions, n_iter=40, cv=5, scoring="accuracy",
+    random_state=42, n_jobs=-1)
+search.fit(X_train, y_train)
+
+print("Meilleure combinaison :", search.best_params_)
+print(f"Meilleure exactitude en validation croisée : {search.best_score_:.3f}")
+```
+
+Comparons maintenant le modèle réglé avec celui par défaut, tous deux sur l'ensemble de test.
+
+```{python}
+from sklearn.model_selection import cross_val_score
+
+best_rf = search.best_estimator_
+acc_default = accuracy_score(y_test, rf.predict(X_test))
+acc_tuned = accuracy_score(y_test, best_rf.predict(X_test))
+cv_default = cross_val_score(rf, X_train, y_train, cv=5).mean()
+
+summary = pd.DataFrame({
+    "Hyperparamètre": list(search.best_params_),
+    "Défaut": [rf.get_params()[k] for k in search.best_params_],
+    "Réglé": list(search.best_params_.values()),
+})
+print(summary.to_string(index=False))
+print(f"\nExactitude en validation croisée (entraînement), défaut : {cv_default:.3f}")
+print(f"Exactitude en validation croisée (entraînement), réglé : {search.best_score_:.3f}")
+print(f"Exactitude de test, défaut : {acc_default:.3f}")
+print(f"Exactitude de test, réglé :  {acc_tuned:.3f}  ({100 * (acc_tuned - acc_default):+.1f} points)")
+```
+
+::: {.callout-warning title="Un petit ensemble de test donne une comparaison bruitée"}
+Les deux modèles obtiennent la même exactitude en validation croisée sur l'ensemble d'entraînement, et l'exactitude de test du modèle réglé est inférieure de deux points, soit **deux points sur 71** : c'est du bruit, pas une perte de qualité. Le réglage n'a rien apporté de réel ici, ce qui est courant avec la forêt aléatoire : elle est assez insensible à ses hyperparamètres. Avec un petit ensemble de test, un point fait bouger l'exactitude de plus d'un point de pourcentage ; ne prenez donc jamais un petit écart pour la preuve qu'un modèle est meilleur. Et ne réglez pas sur l'ensemble de test, sinon il cesse d'être un test indépendant.
+:::
+
+Vous pouvez affiner la recherche autour des meilleures valeurs avec `GridSearchCV`, qui teste *toutes* les combinaisons d'une petite grille. C'est la stratégie habituelle **du grossier au fin** : d'abord une large recherche aléatoire, puis une recherche exhaustive étroite.
+
+```{.python}
+from sklearn.model_selection import GridSearchCV
+
+grid = GridSearchCV(
+    RandomForestClassifier(random_state=42, n_jobs=-1),
+    {"n_estimators": [200, 300, 400], "max_depth": [10, 20, None], "min_samples_leaf": [1, 2, 3]},
+    cv=5, scoring="accuracy")
+grid.fit(X_train, y_train)
+```
+
+## Quelles variables comptent ?
+
+La forêt aléatoire mesure combien chaque variable contribue à ses décisions.
+
+```{python}
+#| label: fig-importance
+#| fig-cap: "Importance de chaque bande dans la forêt aléatoire réglée."
+#| fig-alt: "Un diagramme à barres horizontales des six bandes triées par importance."
+#| fig-width: 5.2
+#| fig-height: 2.7
+importance = pd.Series(best_rf.feature_importances_, index=band_names).sort_values()
+
+fig, ax = plt.subplots(figsize=(5.2, 2.7))
+ax.barh(importance.index, importance.values, color=RIVER)
+ax.set(xlabel="Importance (part du total)")
+plt.tight_layout(); plt.show()
+```
+
+Les importances montrent quelles bandes le modèle utilise, pas ce qui *cause* une classe. Les bandes qui portent une information semblable se partagent leur importance.
+
+## Classer l'image entière
+
+Une fois le modèle choisi, nous l'appliquons à l'**image entière**. Avant cela, nous le **réajustons sur tous les points étiquetés** (entraînement et test) : l'ensemble de test a joué son rôle d'estimation de la performance, et la carte finale profite de chaque exemple.
+
+Une image peut contenir des dizaines de millions de pixels, qu'il ne faut pas tous charger en mémoire d'un coup. Nous la traitons par **bandes horizontales** de quelques dizaines de lignes :
+
+```text
+Bande de N lignes  ->  remodeler en (N x colonnes, bandes)  ->  prédire
+                   ->  remodeler en (N, colonnes)  ->  écrire dans le raster de sortie
+```
+
+Cela fonctionne pour une image de n'importe quelle taille, quelle que soit la mémoire disponible.
+
+```{python}
+from sklearn.base import clone
+from rasterio.windows import Window
+
+final_model = clone(best_rf).fit(X, y)       # tous les points étiquetés
+
+NODATA = 255
+Path("results").mkdir(exist_ok=True)
+output_path = "results/classification_2025.tif"
+
+with rasterio.open(image_path) as src:
+    profile = src.profile.copy()
+    profile.update(count=1, dtype="uint8", nodata=NODATA, compress="deflate")
+    profile.pop("predictor", None)            # le prédicteur flottant ne s'applique pas aux entiers
+
+    with rasterio.open(output_path, "w", **profile) as dst:
+        for row in range(0, src.height, 64):
+            window = Window(0, row, src.width, min(64, src.height - row))
+            block = src.read(window=window).astype("float32")          # (bandes, lignes, colonnes)
+            n_bands, n_rows, n_cols = block.shape
+            pixels = block.reshape(n_bands, -1).T                      # (pixels, bandes)
+
+            valid = ~np.isnan(pixels).any(axis=1)                      # ignorer les pixels sans données
+            result = np.full(len(pixels), NODATA, dtype="uint8")
+            if valid.any():
+                result[valid] = final_model.predict(pd.DataFrame(pixels[valid], columns=band_names))
+            dst.write(result.reshape(n_rows, n_cols), 1, window=window)
+
+print("Classification écrite dans", output_path)
+```
+
+### Vérification rapide
+
+Nous rouvrons le résultat pour vérifier sa structure et compter les pixels par classe.
+
+```{python}
+with rasterio.open(output_path) as src:
+    classified = src.read(1)
+    pixel_size = abs(src.transform.a)
+    print("CRS :", src.crs, "| taille de pixel :", pixel_size, "m | taille :", classified.shape)
+
+codes, counts = np.unique(classified[classified != NODATA], return_counts=True)
+for code, n in zip(codes, counts):
+    print(f"{CLASSES[code]:<11} {n:>8,} pixels")
+```
+
+## Dessiner la carte
+
+Une carte thématique a besoin d'une **palette de couleurs** aux couleurs parlantes, d'une **légende**, d'une **échelle** et d'une **flèche du nord**. Nous montrons l'image en vraies couleurs à côté de la classification.
+
+```{python}
+#| label: fig-map
+#| fig-cap: "Occupation du sol de la zone d'étude en 2025, issue d'une classification par forêt aléatoire du composite Landsat."
+#| fig-alt: "Deux cartes côte à côte : l'image en vraies couleurs de la région de Saint-Louis et sa classification en eau en bleu, végétation en vert foncé, bâti en rouge et sol nu en beige."
+#| fig-width: 11
+#| fig-height: 4.7
+from matplotlib.colors import ListedColormap, BoundaryNorm
+from matplotlib.patches import Patch
+
+PALETTE = {1: "#75b5dc", 2: "#2b5b40", 3: "#d06b66", 4: "#eacfb1"}
+cmap = ListedColormap([PALETTE[c] for c in sorted(PALETTE)])
+norm = BoundaryNorm([0.5, 1.5, 2.5, 3.5, 4.5], cmap.N)
+
+shown = np.where(classified == NODATA, np.nan, classified.astype(float))
+
+fig, (a, b) = plt.subplots(1, 2, figsize=(11, 4.7))
+a.imshow(rgb, extent=extent); a.set_title("Landsat 8, 2025 (vraies couleurs)", loc="left", fontsize=11)
+b.imshow(shown, extent=extent, cmap=cmap, norm=norm, interpolation="nearest")
+b.set_title("Occupation du sol (forêt aléatoire)", loc="left", fontsize=11)
+b.legend(handles=[Patch(facecolor=PALETTE[c], edgecolor="#888", label=CLASSES[c]) for c in sorted(PALETTE)],
+         loc="lower left", fontsize=9, framealpha=0.95)
+
+# échelle (2 km) et flèche du nord sur la carte
+x0, y0 = extent[0] + 1200, extent[2] + 700
+b.plot([x0 + 4300, x0 + 6300], [y0, y0], color=OCEAN, lw=4, solid_capstyle="butt")
+b.text(x0 + 5300, y0 + 250, "2 km", ha="center", fontsize=9, color=OCEAN)
+b.annotate("N", xy=(extent[1] - 900, extent[3] - 250), xytext=(extent[1] - 900, extent[3] - 1500),
+           ha="center", fontsize=11, color=OCEAN, arrowprops=dict(arrowstyle="-|>", color=OCEAN, lw=1.5))
+for ax in (a, b):
+    ax.axis("off")
+plt.tight_layout()
+plt.savefig("results/land_cover_2025_fr.png", dpi=300)
+plt.show()
+```
+
+## Surfaces de chaque classe
+
+La surface d'une classe se déduit de son **nombre de pixels** et de la surface d'un pixel :
+
+$$
+\text{Surface}_c = N_c \times (\text{taille du pixel})^2
+$$
+
+Comme l'image est dans une projection métrique (UTM), la taille du pixel est la taille réelle au sol. C'est pourquoi nous avons exporté les composites en UTM au chapitre 2 : compter les pixels en Web Mercator surestimerait chaque surface d'environ 8 % à cette latitude.
+
+```{python}
+pixel_m2 = pixel_size ** 2
+area = pd.DataFrame({
+    "Code": codes,
+    "Classe": [CLASSES[c] for c in codes],
+    "Pixels": counts,
+})
+area["Surface (ha)"] = (area["Pixels"] * pixel_m2 / 1e4).round(1)
+area["Surface (km²)"] = (area["Pixels"] * pixel_m2 / 1e6).round(2)
+area["Part (%)"] = (100 * area["Pixels"] / area["Pixels"].sum()).round(1)
+
+print(f"Surface classée : {area['Surface (km²)'].sum():.1f} km²")
+area.to_csv("results/areas_2025_fr.csv", index=False)
+area
+```
+
+```{python}
+#| label: fig-areas
+#| fig-cap: "Part de la zone d'étude couverte par chaque classe."
+#| fig-alt: "Un diagramme à barres horizontales de quatre barres, une par classe, colorées comme la carte."
+#| fig-width: 5.2
+#| fig-height: 2.4
+fig, ax = plt.subplots(figsize=(5.2, 2.4))
+ax.barh(area["Classe"][::-1], area["Part (%)"][::-1], color=[PALETTE[c] for c in area["Code"]][::-1])
+for i, v in enumerate(area["Part (%)"][::-1]):
+    ax.text(v + 0.5, i, f"{v:.1f} %", va="center", fontsize=10)
+ax.set(xlabel="Part de la zone d'étude (%)", xlim=(0, area["Part (%)"].max() * 1.2))
+plt.tight_layout(); plt.show()
+```
+
+## Vectoriser le résultat (facultatif)
+
+Le raster peut être converti en **polygones** avec `rasterio.features.shapes()`, pour l'ouvrir dans QGIS comme GeoPackage, interroger ses attributs ou l'intégrer à un SIG existant.
+
+```{python}
+from rasterio.features import shapes
+from shapely.geometry import shape
+
+with rasterio.open(output_path) as src:
+    array, transform, crs = src.read(1), src.transform, src.crs
+
+polygons = [
+    {"geometry": shape(geom), "class_id": int(value), "class_name": CLASSES[int(value)]}
+    for geom, value in shapes(array, mask=array != NODATA, transform=transform)
+]
+land_cover = gpd.GeoDataFrame(polygons, crs=crs)
+
+# un multi-polygone par classe ; le CRS est métrique, les surfaces viennent donc directement de la géométrie
+land_cover = land_cover.dissolve(by="class_id", as_index=False)
+land_cover["area_ha"] = (land_cover.geometry.area / 1e4).round(1)
+land_cover.to_file("results/land_cover_2025_fr.gpkg", layer="land_cover_2025", driver="GPKG")
+land_cover[["class_id", "class_name", "area_ha"]]
+```
+
+Les surfaces de la couche vectorielle correspondent à la table ci-dessus, aux effets de bord des polygones près.
+
+## Pour aller plus loin
+
+- **Comparer d'autres algorithmes** sur les mêmes points (SVM, gradient boosting) avec le code du chapitre 4.
+- **Ajouter des indices spectraux** (NDVI, MNDWI, NDBI, BSI) comme variables supplémentaires et voir s'ils aident.
+- **Évaluer correctement l'exactitude** avec un échantillon de validation indépendant, tiré au hasard sur toute la zone et étiqueté sans regarder la classification. Rapportez la matrice de confusion, l'exactitude globale et le kappa.
+- **Cartographier le changement dans le temps.** Appliquer un modèle entraîné sur 2025 au composite de 1985 est risqué : les capteurs diffèrent (Landsat 5 et 8), tout comme le terrain. Une analyse rigoureuse étiquette des points d'entraînement pour chaque date, ou au moins vérifie les cartes antérieures avec une imagerie de référence.
+
+## Conclusion
+
+Dans ce chapitre, vous avez parcouru toutes les étapes d'une cartographie supervisée de l'occupation du sol :
+
+1. Des **données d'entraînement** numérisées dans QGIS et échantillonnées sur l'image.
+2. Une **forêt aléatoire** entraînée et évaluée sur un ensemble de test indépendant, avec exactitude, kappa et matrice de confusion.
+3. Le **réglage des hyperparamètres** par validation croisée.
+4. La **classification de l'image entière** par bandes, enregistrée en GeoTIFF.
+5. Une **carte** avec légende, échelle et flèche du nord.
+6. Des **surfaces** par classe, calculées dans une projection métrique, et une couche vectorielle pour un usage en SIG.
+
+::: {.course-nav}
+[[Précédent]{.dir}[Chapitre 4 : Notions d'apprentissage automatique]{.ttl}](04-ml-concepts.fr.qmd){.prev}
+[[Suivant]{.dir}[Cours et guides]{.ttl}](../../fr/courses.qmd){.next}
+:::

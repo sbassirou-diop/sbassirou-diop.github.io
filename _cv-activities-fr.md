@@ -4,13 +4,13 @@
 : Tramblay, Y., & Diop, S. B. [Introduction to Extreme Value Analysis](https://sbdiop.quarto.pub/introduction-to-extreme-value-analysis/) (en anglais)
 
 2026
-: [Analyse fréquentielle des crues : diaporamas du cours](https://sbassirou-diop.github.io/courses/ffa-oa2c/) (en français), master OA2C (Univ. Gaston Berger, Saint-Louis, Sénégal)
+: [Analyse fréquentielle des crues : diaporamas du cours](https://sbassirou-diop.github.io/courses/ffa-oa2c/index.fr.html) (en français et en anglais), master OA2C (Univ. Gaston Berger, Saint-Louis, Sénégal)
 
 2026
 : Tramblay, Y., & Diop, S. B. [Hydro-Climatic Modelling Workflow: A Practical Guide](https://sbdiop.quarto.pub/hydro-climatic-modelling-workflow-a-practical-guide/) (en anglais)
 
 2026
-: Diop, S. B. [Remote Sensing and Land Cover Mapping with Python](https://sbassirou-diop.github.io/courses/remote-sensing/) (niveau licence, en anglais)
+: Diop, S. B. [Remote Sensing and Land Cover Mapping with Python](https://sbassirou-diop.github.io/courses/remote-sensing/index.fr.html) (niveau licence, en français et en anglais)
 
 ## Outils interactifs
 

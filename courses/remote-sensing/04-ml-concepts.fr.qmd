@@ -1,0 +1,532 @@
+---
+pagetitle: "Notions d'apprentissage automatique | Cours de télédétection"
+description: "Les idées derrière la classification supervisée : variables, données d'entraînement et de test, biais et variance, évaluation et principaux algorithmes."
+lang: fr
+---
+
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[English](04-ml-concepts.qmd){lang=en hreflang=en}
+:::
+
+::: {.course-top}
+[Cours de télédétection · Chapitre 4 sur 5]{.kicker}
+
+# Notions d'apprentissage automatique
+
+::: {.lead-in}
+Tout ce qu'il faut comprendre avant d'entraîner un classifieur : ce qu'apprend un modèle, comment éviter de se tromper soi-même, et en quoi les principaux algorithmes diffèrent.
+:::
+:::
+
+```{python}
+#| include: false
+import warnings
+warnings.filterwarnings("ignore")
+from sklearn import set_config
+set_config(display="text")      # affichage texte du modèle au lieu du widget HTML interactif
+import numpy as np, pandas as pd, geopandas as gpd, rioxarray as rxr
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle, FancyBboxPatch
+
+OCEAN, RIVER, LATERITE, MUTE, LINE = "#0f2a43", "#0a5f93", "#a8431f", "#51636f", "#d5dde3"
+plt.rcParams.update({"font.size": 11, "axes.spines.top": False, "axes.spines.right": False,
+                     "axes.edgecolor": OCEAN, "text.color": OCEAN, "axes.labelcolor": OCEAN,
+                     "xtick.color": OCEAN, "ytick.color": OCEAN})
+CLASS_COLOURS = {"Eau": "#75b5dc", "Végétation": "#2b5b40", "Bâti": "#d06b66", "Sol nu": "#c9a46e"}
+```
+
+## Introduction
+
+La **classification** est une tâche centrale de l'apprentissage automatique (*machine learning*, ML). Elle affecte une observation à l'une d'un ensemble de catégories prédéfinies à l'aide de variables explicatives. En télédétection, l'observation est un pixel, les variables sont ses réflectances, et les catégories sont des classes d'occupation du sol comme l'eau, la végétation, le sol nu ou les zones bâties.
+
+L'idée est d'apprendre une **règle de décision à partir d'exemples dont la classe est connue**, puis de l'appliquer à de nouveaux pixels. L'apprentissage automatique est une famille de méthodes qui permettent à un ordinateur d'apprendre à partir de données au lieu d'être programmé règle par règle. Elles se répartissent en trois groupes : l'apprentissage supervisé, non supervisé et par renforcement.
+
+## Apprentissage supervisé et non supervisé
+
+### Apprentissage supervisé
+
+En **apprentissage supervisé**, le modèle est entraîné sur des exemples dont la réponse est connue. Chaque exemple a une **cible** (ou étiquette) que l'algorithme essaie de prédire à partir des variables explicatives. Il y a deux types de problèmes :
+
+| Régression | Classification |
+|---|---|
+| La cible est un nombre continu | La cible est une catégorie |
+| Débit, température, pluie | Type d'occupation du sol, crue / pas de crue |
+| « Combien de mm de pluie ? » | « Quelle est la classe de ce pixel ? » |
+
+Les algorithmes typiques sont la régression logistique, les arbres de décision, la forêt aléatoire (*Random Forest*), les machines à vecteurs de support (SVM) et les réseaux de neurones. Ils fonctionnent bien quand les données étiquetées sont fiables et représentatives.
+
+Voici à quoi ressemble une **table d'entraînement**. Chaque ligne est un point dont nous connaissons la classe, et les colonnes sont les réflectances et deux indices spectraux calculés en ce point. Ces valeurs viennent des données du cours, et la table montre un point typique par classe :
+
+```{python}
+da = rxr.open_rasterio("data/images_landsat/L08_2025.tif", masked=True)
+da = da.assign_coords(band=list(da.attrs["long_name"])).clip(min=0, max=1)
+
+points = gpd.read_file("data/training/training_points_2025.gpkg")
+NAMES = {1: "Eau", 2: "Végétation", 3: "Bâti", 4: "Sol nu"}
+
+sample = da.sel(x=points.geometry.x.to_xarray(), y=points.geometry.y.to_xarray(), method="nearest")
+table = pd.DataFrame(sample.values.T, columns=list(da.band.values))
+table["NDVI"] = (table["NIR"] - table["Red"]) / (table["NIR"] + table["Red"])
+table["NDBI"] = (table["SWIR1"] - table["NIR"]) / (table["SWIR1"] + table["NIR"])
+table["Classe"] = points["class_id"].map(NAMES).values
+table = table.dropna().reset_index(drop=True)
+bands = ["Blue", "Green", "Red", "NIR", "SWIR1", "SWIR2"]
+def typical(name):                  # le point le plus proche de la médiane de sa classe
+    sub = table[table["Classe"] == name]
+    return ((sub[bands] - sub[bands].median()) ** 2).sum(axis=1).idxmin()
+
+table.loc[[typical(n) for n in NAMES.values()]].round(2).reset_index(drop=True)
+```
+
+### Apprentissage non supervisé
+
+En **apprentissage non supervisé**, aucune étiquette n'est fournie. L'algorithme cherche une structure par lui-même, par exemple en regroupant les observations semblables en **clusters**. C'est utile pour explorer des données inconnues, mais les groupes doivent ensuite être interprétés par l'utilisateur. La méthode la plus connue est le **K-means**, qui forme des groupes compacts autour de centres. Une autre tâche non supervisée est la **réduction de dimension**, qui résume de nombreuses variables par quelques composantes.
+
+La figure ci-dessous montre deux fois les mêmes pixels, avec seulement les réflectances du rouge et du PIR. À gauche, les étiquettes sont connues et utilisées (supervisé). À droite, elles sont cachées, et le K-means cherche quatre groupes.
+
+```{python}
+#| label: fig-supervised
+#| fig-cap: "La classification supervisée (à gauche) utilise des étiquettes connues. Le clustering non supervisé (à droite) trouve des groupes sans elles."
+#| fig-alt: "Deux nuages de points de la réflectance du PIR contre celle du rouge. À gauche, les points sont colorés par leur classe connue. À droite, ils sont colorés par le cluster trouvé par le K-means."
+#| fig-width: 10
+#| fig-height: 4
+#| code-fold: true
+#| code-summary: "Afficher le code de cette figure"
+from sklearn.cluster import KMeans
+
+fig, (a, b) = plt.subplots(1, 2, figsize=(10, 4), sharex=True, sharey=True)
+for name, colour in CLASS_COLOURS.items():
+    sub = table[table["Classe"] == name]
+    a.scatter(sub["Red"], sub["NIR"], s=22, color=colour, label=name, alpha=0.9)
+a.set(xlabel="Réflectance du rouge", ylabel="Réflectance du PIR"); a.set_title("Étiquettes connues", loc="left")
+a.legend(frameon=False, fontsize=9)
+
+clusters = KMeans(n_clusters=4, n_init=10, random_state=0).fit_predict(table[["Red", "NIR"]])
+b.scatter(table["Red"], table["NIR"], s=22, c=clusters, cmap="Set2", alpha=0.9)
+b.set(xlabel="Réflectance du rouge"); b.set_title("Étiquettes cachées : clusters K-means", loc="left")
+plt.tight_layout()
+plt.show()
+```
+
+### Apprentissage par renforcement
+
+En **apprentissage par renforcement**, un agent apprend à prendre des décisions en interagissant avec un environnement. Après chaque action, il reçoit une récompense ou une pénalité, et améliore peu à peu sa stratégie. On l'utilise en robotique, en contrôle et dans les jeux. Il sort du cadre de ce cours.
+
+## Variables et cible
+
+Dans tout problème supervisé, on distingue :
+
+- les **variables** (explicatives) : l'information que le modèle utilise pour prédire. En télédétection, elles viennent d'images satellite : bandes spectrales, indices spectraux, altitude, variables climatiques ou toute variable dérivée.
+- la **cible** (ou étiquette) : ce que nous voulons prédire. En classification, c'est une catégorie.
+
+Le modèle apprend la relation entre variables et cible afin de pouvoir prédire la cible de nouvelles données.
+
+```{python}
+X = table[["Blue", "Green", "Red", "NIR", "SWIR1", "SWIR2"]]   # variables
+y = table["Classe"]                                              # cible
+print("Variables :", X.shape, "| cible :", y.shape)
+y.value_counts()
+```
+
+## Ensemble d'entraînement et ensemble de test
+
+Pour juger un modèle équitablement, nous séparons les données étiquetées en deux :
+
+- l'**ensemble d'entraînement** sert à ajuster le modèle,
+- l'**ensemble de test** sert **uniquement** à l'évaluer sur des données qu'il n'a jamais vues.
+
+```{python}
+#| label: fig-split
+#| fig-cap: "Les données étiquetées sont séparées en un ensemble d'entraînement et un ensemble de test."
+#| fig-alt: "Une longue barre divisée en une grande partie bleue étiquetée ensemble d'entraînement et une petite partie orange étiquetée ensemble de test."
+#| fig-width: 8
+#| fig-height: 1.5
+#| code-fold: true
+#| code-summary: "Afficher le code de cette figure"
+fig, ax = plt.subplots(figsize=(8, 1.5))
+ax.add_patch(Rectangle((0, 0), 0.7, 1, color=RIVER)); ax.add_patch(Rectangle((0.7, 0), 0.3, 1, color=LATERITE))
+ax.text(0.35, 0.5, "Ensemble d'entraînement (70 %)\nle modèle apprend ici", ha="center", va="center", color="white", fontsize=11)
+ax.text(0.85, 0.5, "Ensemble de test (30 %)\névaluation finale", ha="center", va="center", color="white", fontsize=11)
+ax.set(xlim=(0, 1), ylim=(0, 1)); ax.axis("off")
+plt.tight_layout(); plt.show()
+```
+
+Cela évite une erreur fréquente : évaluer un modèle sur les mêmes données que celles dont il a appris. En télédétection, cela revient à entraîner un classifieur sur un jeu de pixels de référence puis à vérifier comment il classe des pixels indépendants.
+
+## Biais et variance
+
+Pour comprendre pourquoi certains modèles fonctionnent mieux que d'autres, il faut deux notions au cœur de la plupart des problèmes d'apprentissage automatique : le **biais** et la **variance**. Un modèle peut échouer de deux façons :
+
+- il peut être **trop simple** et manquer les vraies relations dans les données,
+- il peut être **trop complexe** et apprendre des détails de l'ensemble d'entraînement qui n'apparaissent pas dans de nouvelles données.
+
+Le **biais** mesure la capacité d'un modèle à représenter la vraie relation. Un modèle à fort biais est trop simple et **sous-ajuste** : ses erreurs sont élevées sur les données d'entraînement *et* sur les données de test. Exemples : une régression linéaire pour un problème très non linéaire, un arbre très peu profond, un modèle avec trop peu de variables.
+
+La **variance** mesure la sensibilité d'un modèle aux données d'entraînement. Un modèle à forte variance **sur-ajuste** : il épouse presque parfaitement les exemples, bruit compris, mais un petit changement des données modifie beaucoup ses prédictions.
+
+| Fort biais | Forte variance |
+|---|---|
+| Modèle trop simple | Modèle trop complexe |
+| Sous-ajustement | Sur-ajustement |
+| Mauvais sur les données d'entraînement | Très bon sur les données d'entraînement |
+| Mauvais sur les données de test | Mauvais sur les données de test |
+| Manque les relations | Mémorise le bruit |
+
+Le meilleur modèle **équilibre les deux** : il minimise l'erreur totale. La figure le montre sur un exemple simple. Nous ajustons des polynômes de complexité croissante à des échantillons bruités d'une courbe, et mesurons l'erreur sur les données utilisées pour l'ajustement et sur de nouvelles données.
+
+```{python}
+#| label: fig-bias-variance
+#| fig-cap: "Sous-ajustement, bon ajustement et sur-ajustement (trois panneaux de gauche), et erreur sur les données d'entraînement et de test quand le modèle se complexifie (à droite)."
+#| fig-alt: "Trois panneaux montrent une droite, une courbe lisse et une courbe sinueuse ajustées à des points bruités. Un quatrième panneau montre l'erreur d'entraînement qui baisse sans cesse tandis que l'erreur de test baisse puis remonte."
+#| fig-width: 12
+#| fig-height: 3.4
+#| code-fold: true
+#| code-summary: "Afficher le code de cette figure"
+rng = np.random.default_rng(3)
+truth = lambda x: np.sin(2 * np.pi * x)
+x_tr = rng.uniform(0, 1, 20); y_tr = truth(x_tr) + rng.normal(0, 0.25, 20)
+x_te = rng.uniform(0, 1, 200); y_te = truth(x_te) + rng.normal(0, 0.25, 200)
+grid = np.linspace(0, 1, 300)
+
+def errors(degree):
+    c = np.polyfit(x_tr, y_tr, degree)
+    return np.mean((np.polyval(c, x_tr) - y_tr) ** 2), np.mean((np.polyval(c, x_te) - y_te) ** 2), c
+
+fig, axes = plt.subplots(1, 4, figsize=(12, 3.4))
+for ax, (deg, title) in zip(axes[:3], [(1, "Fort biais\n(sous-ajustement)"), (3, "Équilibré"), (9, "Forte variance\n(sur-ajustement)")]):
+    tr, te, c = errors(deg)
+    ax.scatter(x_tr, y_tr, s=18, color=RIVER)
+    ax.plot(grid, truth(grid), color=MUTE, ls="--", lw=1.2)
+    ax.plot(grid, np.clip(np.polyval(c, grid), -2, 2), color=LATERITE, lw=2.2)
+    ax.set(ylim=(-1.8, 1.8), xticks=[], yticks=[]); ax.set_title(f"{title}\nentraînement {tr:.2f} · test {te:.2f}", fontsize=10, loc="left")
+degrees = range(1, 10)
+res = np.array([errors(d)[:2] for d in degrees])
+ax = axes[3]
+ax.plot(degrees, res[:, 0], color=RIVER, lw=2.2, label="Erreur d'entraînement")
+ax.plot(degrees, res[:, 1], color=LATERITE, lw=2.2, label="Erreur de test")
+ax.set(xlabel="Complexité (degré)", ylabel="Erreur", ylim=(0, 0.6)); ax.legend(frameon=False, fontsize=9)
+plt.tight_layout(); plt.show()
+```
+
+## Hyperparamètres
+
+Tous les paramètres d'un modèle ne sont pas obtenus de la même façon.
+
+- Les **paramètres** sont appris à partir des données pendant l'entraînement : les coefficients d'une régression, les seuils d'un arbre de décision, les poids d'un réseau de neurones.
+- Les **hyperparamètres** sont choisis **avant** l'entraînement et guident la façon dont l'algorithme apprend : le nombre d'arbres d'une forêt, la profondeur maximale d'un arbre, le taux d'apprentissage. Ils façonnent la complexité du modèle et sa capacité à généraliser.
+
+Une analogie : quand un étudiant prépare un examen, ce qu'il apprend correspond aux paramètres, tandis que les heures d'étude par jour et la méthode de travail correspondent aux hyperparamètres. Deux modèles entraînés exactement sur les mêmes données peuvent donner des résultats très différents avec des hyperparamètres différents.
+
+Les hyperparamètres se règlent en essayant plusieurs valeurs et en comparant les résultats par **validation croisée**, que nous décrivons maintenant.
+
+## Évaluer un classifieur
+
+Construire un classifieur n'est que la première étape. Nous devons évaluer si ses prédictions sont fiables sur des données qu'il n'a jamais vues. Un modèle qui excelle sur ses données d'entraînement n'est pas forcément un bon modèle : ce qui compte, c'est sa performance sur de nouvelles observations.
+
+### Ensemble de test
+
+Le modèle n'apprend que de l'ensemble d'entraînement. Une fois entraîné, il est évalué sur l'ensemble de test, ce qui donne une estimation de sa performance sur de nouvelles données.
+
+### Validation croisée
+
+Le résultat d'une seule séparation entraînement/test peut dépendre fortement des points qui se sont retrouvés dans chaque partie. La **validation croisée** donne une estimation plus robuste. Dans la validation croisée **k-fold** avec *k* = 5 :
+
+1. séparer les données en 5 groupes (*folds*),
+2. entraîner sur 4 d'entre eux et évaluer sur le dernier,
+3. répéter 5 fois pour que chaque groupe serve une fois à l'évaluation,
+4. faire la moyenne des cinq scores.
+
+```{python}
+#| label: fig-kfold
+#| fig-cap: "Validation croisée à cinq folds : chaque fold sert une fois d'ensemble d'évaluation."
+#| fig-alt: "Cinq barres horizontales, chacune divisée en cinq blocs. Dans chaque barre, un bloc différent est orange (évaluation) et les autres sont bleus (entraînement)."
+#| fig-width: 7.5
+#| fig-height: 2.8
+#| code-fold: true
+#| code-summary: "Afficher le code de cette figure"
+fig, ax = plt.subplots(figsize=(7.5, 2.8))
+for i in range(5):
+    for j in range(5):
+        ax.add_patch(Rectangle((j, 4 - i), 0.94, 0.8, color=LATERITE if i == j else RIVER))
+    ax.text(-0.15, 4 - i + 0.4, f"Tour {i + 1}", ha="right", va="center", fontsize=10)
+ax.text(2.5, 5.2, "Bleu : entraînement   ·   Orange : évaluation", ha="center", color=MUTE, fontsize=10)
+ax.set(xlim=(-1.3, 5), ylim=(-0.2, 5.6)); ax.axis("off")
+plt.tight_layout(); plt.show()
+```
+
+### Matrice de confusion
+
+La **matrice de confusion** compare les classes observées aux classes prédites. Pour un problème à deux classes, il y a quatre cas :
+
+| | Observé positif | Observé négatif |
+|---|---|---|
+| **Prédit positif** | Vrai positif (VP) | Faux positif (FP) |
+| **Prédit négatif** | Faux négatif (FN) | Vrai négatif (VN) |
+
+Elle montre quel type d'erreurs fait le modèle. En télédétection, elle vous dit par exemple si les zones urbaines sont régulièrement confondues avec du sol nu, ou l'eau avec de la végétation. Avec plusieurs classes, la matrice a une ligne et une colonne par classe ; la diagonale contient les prédictions correctes.
+
+### Métriques
+
+L'**exactitude** (*accuracy*) est la proportion de prédictions correctes :
+
+$$
+\text{Exactitude} = \frac{VP + VN}{VP + VN + FP + FN}
+$$
+
+Elle est simple mais peut tromper quand les classes sont déséquilibrées. Si 95 % des pixels sont de la végétation, un modèle qui répond toujours « végétation » obtient 95 % tout en étant inutile.
+
+La **précision** répond à la question : parmi les pixels prédits dans une classe, quelle proportion lui appartient réellement ? Une précision faible signifie beaucoup de faux positifs.
+
+$$
+\text{Précision} = \frac{VP}{VP + FP}
+$$
+
+Le **rappel** répond à la question : parmi les pixels qui appartiennent réellement à une classe, combien ont été retrouvés ? Un rappel faible signifie que beaucoup sont manqués.
+
+$$
+\text{Rappel} = \frac{VP}{VP + FN}
+$$
+
+Le **score F1** combine les deux en un seul nombre, et est utile quand les classes sont déséquilibrées :
+
+$$
+F1 = 2 \times \frac{\text{Précision} \times \text{Rappel}}{\text{Précision} + \text{Rappel}}
+$$
+
+Le **kappa de Cohen** compare l'exactitude observée à celle attendue par hasard. Il vaut 1 pour une classification parfaite et environ 0 pour une classification pas meilleure que le hasard, et il est largement rapporté en télédétection.
+
+Le piège de l'exactitude est facile à reproduire. Ici, une fausse carte est à 95 % de la végétation, et un « modèle » répond toujours végétation :
+
+```{python}
+from sklearn.metrics import accuracy_score, f1_score, cohen_kappa_score
+
+observed = np.array(["végétation"] * 95 + ["eau"] * 5)
+always_vegetation = np.array(["végétation"] * 100)
+
+print("Exactitude :", accuracy_score(observed, always_vegetation))
+print("F1 de la classe eau :", f1_score(observed, always_vegetation, pos_label="eau", zero_division=0))
+print("Kappa :", cohen_kappa_score(observed, always_vegetation))
+```
+
+Une exactitude de 95 %, et pourtant la classe eau n'est jamais retrouvée : le score F1 de cette classe et le kappa le révèlent.
+
+## Algorithmes de classification dans scikit-learn
+
+**scikit-learn** est la bibliothèque Python de référence pour l'apprentissage automatique. Elle offre classification, régression, clustering, validation croisée, sélection de variables et réglage d'hyperparamètres, et tous ses modèles partagent la même interface. Le flux de travail standard est :
+
+1. Préparer les données.
+2. Séparer en ensembles d'entraînement et de test.
+3. Créer le modèle.
+4. L'entraîner avec `.fit()`.
+5. Prédire avec `.predict()`.
+6. Évaluer la performance.
+
+Le choix d'un algorithme dépend de la taille du jeu de données, du nombre de variables, du bruit, de la séparation entre classes et du besoin d'expliquer le résultat. Les modèles simples sont faciles à expliquer, tandis que les plus puissants sont plus sensibles à leurs réglages.
+
+### K plus proches voisins (KNN)
+
+Le KNN classe une observation selon ses **k plus proches voisins** dans l'espace des variables. Il n'y a pas vraiment d'étape d'entraînement : la prédiction repose directement sur les distances.
+
+```{python}
+#| label: fig-knn
+#| fig-cap: "KNN avec k = 5 : le nouveau pixel (étoile) prend la classe majoritaire de ses cinq points étiquetés les plus proches."
+#| fig-alt: "Un nuage de points étiquetés en quatre couleurs, avec une étoile et un cercle tracé autour de ses cinq plus proches voisins."
+#| fig-width: 5.2
+#| fig-height: 3.7
+#| code-fold: true
+#| code-summary: "Afficher le code de cette figure"
+from sklearn.neighbors import NearestNeighbors
+xy = table[["Red", "NIR"]].values
+new = np.array([[0.20, 0.27]])
+dist, idx = NearestNeighbors(n_neighbors=5).fit(xy).kneighbors(new)
+fig, ax = plt.subplots(figsize=(5.2, 3.7))
+for name, colour in CLASS_COLOURS.items():
+    sub = table[table["Classe"] == name]; ax.scatter(sub["Red"], sub["NIR"], s=20, color=colour, alpha=0.8, label=name)
+ax.add_patch(plt.Circle(new[0], dist.max() * 1.05, fill=False, color=OCEAN, lw=1.4, ls="--"))
+ax.scatter(*new[0], marker="*", s=260, color=OCEAN, zorder=5)
+ax.set(xlabel="Réflectance du rouge", ylabel="Réflectance du PIR", xlim=(0, 0.45), ylim=(0, 0.6)); ax.legend(frameon=False, fontsize=9, loc="upper left")
+print("Classes des 5 voisins :", table.loc[idx[0], "Classe"].tolist())
+plt.tight_layout(); plt.show()
+```
+
+- **Points forts :** simple à comprendre, pas d'entraînement complexe, bon quand les classes sont bien séparées.
+- **Points faibles :** sensible à l'échelle des variables (standardisez-les d'abord), lent à prédire sur de grands jeux de données, sensible au bruit, et perd en efficacité avec beaucoup de variables.
+- **Principaux hyperparamètres :** `n_neighbors`, `weights`, `metric`.
+
+### Machine à vecteurs de support (SVM)
+
+Un SVM cherche la frontière de décision qui **maximise la marge** entre les classes. Avec un *noyau* (*kernel*), il peut séparer les classes de façon non linéaire.
+
+#### L'idée de la marge maximale
+
+De nombreuses droites peuvent séparer deux groupes de points. Le SVM garde celle qui reste **aussi loin que possible des deux groupes**. La bande vide autour de cette droite est la **marge**, et les points qui touchent ses bords sont les **vecteurs de support**. Seuls ces points définissent la frontière : retirer n'importe quel autre point ne changerait pas le résultat.
+
+```{python}
+#| label: fig-svm-margin
+#| fig-cap: "Un SVM linéaire entre végétation et sol nu. La ligne pleine est la frontière, les lignes en pointillés délimitent la marge, et les points entourés sont les vecteurs de support."
+#| fig-alt: "Un nuage de points de la réflectance du rouge contre celle du proche infrarouge, avec des points de végétation vert foncé en haut à gauche et des points de sol nu beiges en bas à droite, séparés par une droite bordée d'une ligne en pointillés de chaque côté et quelques points entourés."
+#| fig-width: 5.2
+#| fig-height: 3.6
+#| echo: false
+from sklearn.svm import SVC
+from sklearn.preprocessing import StandardScaler
+
+two = table[table["Classe"].isin(["Végétation", "Sol nu"])]
+scaler = StandardScaler().fit(two[["Red", "NIR"]])
+Z = scaler.transform(two[["Red", "NIR"]])
+labels = np.where(two["Classe"] == "Végétation", -1, 1)
+
+linear = SVC(kernel="linear", C=1).fit(Z, labels)
+w, b = linear.coef_[0], linear.intercept_[0]
+
+# la droite w.x + b = 0 et les marges w.x + b = +1 et -1, tracées dans les unités d'origine
+xs = np.linspace(-1.6, 2.4, 50)
+def line(level):
+    return (level - b - w[0] * xs) / w[1]
+back = lambda x, y: scaler.inverse_transform(np.c_[x, y])
+
+fig, ax = plt.subplots(figsize=(5.2, 3.6))
+for name in ("Végétation", "Sol nu"):
+    sub = two[two["Classe"] == name]
+    ax.scatter(sub["Red"], sub["NIR"], s=22, color=CLASS_COLOURS[name], alpha=0.85, label=name)
+for level, style in ((0, "-"), (1, "--"), (-1, "--")):
+    pts = back(xs, line(level))
+    ax.plot(pts[:, 0], pts[:, 1], color=OCEAN, lw=1.5 if level == 0 else 1, ls=style)
+sv = scaler.inverse_transform(linear.support_vectors_)
+ax.scatter(sv[:, 0], sv[:, 1], s=120, facecolor="none", edgecolor=LATERITE, lw=1.5, label="Vecteurs de support")
+ax.set(xlabel="Réflectance du rouge", ylabel="Réflectance du PIR", xlim=(0, 0.45), ylim=(0, 0.6))
+ax.legend(frameon=False, fontsize=9, loc="upper left")
+plt.tight_layout(); plt.show()
+print(f"{len(sv)} vecteurs de support sur {len(two)} points")
+```
+
+Les vraies classes se chevauchent un peu : le SVM tolère donc quelques points dans la marge, voire du mauvais côté. C'est ce qu'on appelle une **marge souple**, et le paramètre `C` règle sa rigueur : un `C` grand punit lourdement les erreurs (marge étroite, risque de sur-ajustement), un `C` petit en accepte davantage (marge plus large, frontière plus lisse). Dans cet exemple, 10 points sur 136 sont des vecteurs de support, ce qui montre que la plupart des données ne jouent aucun rôle dans la frontière.
+
+#### Noyaux : frontières courbes
+
+Quand les classes ne peuvent pas être séparées par une droite, l'astuce du **noyau** permet au SVM de travailler comme si les données vivaient dans un espace de dimension plus élevée, où une frontière plane existe. Vu de retour dans nos deux variables, cela donne une frontière **courbe**. Le choix le plus courant est le **noyau RBF**, contrôlé par `C` et `gamma`.
+
+```{python}
+#| label: fig-svm-kernels
+#| fig-cap: "Régions de décision d'un SVM à noyau linéaire (à gauche) et à noyau RBF (à droite) sur les quatre classes. Les frontières courbes du noyau RBF suivent les groupes de plus près."
+#| fig-alt: "Deux nuages de points de la réflectance du rouge contre celle du proche infrarouge avec des régions de fond colorées : régions à bords droits à gauche et régions courbes à droite, une couleur par classe."
+#| fig-width: 10
+#| fig-height: 4.2
+#| echo: false
+from matplotlib.colors import ListedColormap
+from sklearn.pipeline import make_pipeline
+
+names = list(CLASS_COLOURS)
+y4 = table["Classe"].map({n: i for i, n in enumerate(names)}).values
+grid_x, grid_y = np.meshgrid(np.linspace(0, 0.45, 220), np.linspace(0, 0.6, 220))
+grid = np.c_[grid_x.ravel(), grid_y.ravel()]
+soft = ListedColormap([CLASS_COLOURS[n] for n in names])
+
+fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), sharey=True)
+for ax, kernel in zip(axes, ("linear", "rbf")):
+    model = make_pipeline(StandardScaler(), SVC(kernel=kernel, C=10)).fit(table[["Red", "NIR"]].values, y4)
+    ax.imshow(model.predict(grid).reshape(grid_x.shape), origin="lower", extent=(0, 0.45, 0, 0.6),
+              aspect="auto", cmap=soft, alpha=0.28, interpolation="nearest")
+    for name in names:
+        sub = table[table["Classe"] == name]
+        ax.scatter(sub["Red"], sub["NIR"], s=16, color=CLASS_COLOURS[name], edgecolor="white", lw=0.4)
+    ax.set_title(f"noyau {kernel}", loc="left", fontsize=11)
+    ax.set(xlabel="Réflectance du rouge", xlim=(0, 0.45), ylim=(0, 0.6))
+axes[0].set_ylabel("NIR reflectance")
+plt.tight_layout(); plt.show()
+```
+
+Dans le panneau de droite, les frontières se courbent autour des groupes, ce qu'une droite ne peut pas faire. Deux avertissements : un noyau très flexible peut **sur-ajuster** (voir la section biais-variance), et les variables doivent être **standardisées**, car le SVM repose sur des distances, comme le KNN.
+
+- **Points forts :** très performant sur de nombreux problèmes, fonctionne avec des jeux de données de taille modérée, gère les frontières non linéaires.
+- **Points faibles :** exige des variables mises à l'échelle, lent sur de très grands jeux de données, moins interprétable, et sensible au choix du noyau et des paramètres.
+- **Principaux hyperparamètres :** `C` (pénalité sur les erreurs), `kernel`, `gamma`, `class_weight`.
+
+### Arbres de décision et forêt aléatoire
+
+Un **arbre de décision** construit une série de règles qui découpent l'espace des variables et affecte une classe à chaque région. Il est intuitif et facile à lire. Voici un arbre limité à deux niveaux, entraîné sur nos points :
+
+```{python}
+#| label: fig-tree
+#| fig-cap: "Un arbre de décision de profondeur 2. À chaque nœud, les données sont séparées par un seuil sur une variable."
+#| fig-alt: "Un petit arbre de décision dont la première séparation utilise la bande bleue et dont les secondes utilisent le PIR et le SWIR1, aboutissant à quatre feuilles colorées étiquetées avec des classes."
+#| fig-width: 10
+#| fig-height: 4.2
+#| code-fold: true
+#| code-summary: "Afficher le code de cette figure"
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+tree = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X, y)
+fig, ax = plt.subplots(figsize=(10, 4.2))
+boxes = plot_tree(tree, feature_names=list(X.columns), class_names=list(tree.classes_), filled=True,
+                  rounded=True, impurity=False, fontsize=9, ax=ax)
+for box in boxes:                                   # colorer chaque nœud selon sa classe majoritaire
+    if "class = " in box.get_text():
+        box.get_bbox_patch().set(facecolor=CLASS_COLOURS[box.get_text().split("class = ")[-1]], alpha=0.55)
+plt.show()
+```
+
+Un arbre est facile à comprendre mais a tendance à **sur-ajuster** : avec assez de profondeur, il mémorise les exemples d'entraînement au lieu d'apprendre des règles générales.
+
+La **forêt aléatoire** (*Random Forest*, RF) corrige cela en combinant **de nombreux arbres** au lieu d'un seul. Chaque arbre est entraîné sur un rééchantillon aléatoire des observations (*bootstrap*), et à chaque séparation il ne considère qu'un sous-ensemble aléatoire des variables. Cela rend les arbres différents les uns des autres, de sorte qu'ils ne font pas tous les mêmes erreurs. Pour une classification, chaque arbre **vote** et la classe majoritaire l'emporte.
+
+| Arbre | Classe prédite |
+|---|---|
+| 1 | Végétation |
+| 2 | Végétation |
+| 3 | Eau |
+| 4 | Végétation |
+| 5 | Bâti |
+
+Ici, « Végétation » obtient trois votes sur cinq et devient la prédiction finale. Les erreurs de certains arbres sont compensées par les autres. La RF est populaire pour la classification de l'occupation du sol, peut utiliser de nombreuses variables à la fois (bandes, indices, relief), demande peu de prétraitement, et indique quelles variables comptent le plus.
+
+- **Points forts :** précise dans de nombreux contextes, robuste au bruit, gère les relations non linéaires, fournit l'importance des variables.
+- **Points faibles :** moins interprétable qu'un arbre seul, plus lourde à calculer et à stocker, les importances peuvent être biaisées dans certains cas.
+- **Principaux hyperparamètres :** `n_estimators` (nombre d'arbres), `max_depth`, `max_features`, `min_samples_split`, `min_samples_leaf`, `bootstrap`, `class_weight`.
+
+### Gradient boosting et XGBoost
+
+Le **gradient boosting** combine lui aussi des arbres de décision, mais **séquentiellement**. Il part d'une prédiction simple, mesure les erreurs, et entraîne un nouvel arbre pour les corriger. Chaque nouvel arbre ajoute sa contribution au modèle précédent, et le processus se répète de nombreuses fois. **XGBoost** (Extreme Gradient Boosting) est une implémentation populaire et rapide qui ajoute une régularisation pour limiter la complexité.
+
+- **Points forts :** excellente performance prédictive sur les données tabulaires, capture les interactions complexes, la régularisation limite le sur-ajustement.
+- **Points faibles :** plus de réglages à ajuster, risque de sur-ajustement avec de mauvais hyperparamètres, moins intuitif.
+- **Principaux hyperparamètres :** `n_estimators`, `learning_rate`, `max_depth`, `subsample`, `colsample_bytree`, `reg_alpha`, `reg_lambda`.
+
+### Une première comparaison
+
+Tous ces modèles s'utilisent de la même façon ; nous pouvons donc les comparer sur nos données par validation croisée à 5 folds. Le KNN et le SVM reçoivent des variables standardisées. Nous utilisons le gradient boosting propre à scikit-learn, qui fonctionne comme XGBoost.
+
+```{python}
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.svm import SVC
+from sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+
+models = {
+    "KNN (k = 5)": make_pipeline(StandardScaler(), KNeighborsClassifier(5)),
+    "SVM (noyau RBF)": make_pipeline(StandardScaler(), SVC()),
+    "Arbre de décision": DecisionTreeClassifier(random_state=0),
+    "Forêt aléatoire": RandomForestClassifier(300, random_state=0),
+    "Gradient boosting": HistGradientBoostingClassifier(random_state=0),
+}
+cv = StratifiedKFold(5, shuffle=True, random_state=0)
+rows = []
+for name, model in models.items():
+    scores = cross_val_score(model, X, y, cv=cv)
+    rows.append({"Modèle": name, "Exactitude moyenne": scores.mean().round(3), "Écart-type": scores.std().round(3)})
+pd.DataFrame(rows)
+```
+
+::: {.callout-warning title="Lisez ces chiffres avec prudence"}
+Les différences entre modèles sont faibles comparées à la dispersion entre folds ; sur ce jeu de données, aucun modèle n'est donc nettement meilleur que les autres. Les points d'entraînement ont aussi été placés à la main en grappes, et les points voisins se ressemblent, ce qui rend la validation croisée aléatoire optimiste. Pour une évaluation sérieuse de l'exactitude, collectez un échantillon de validation indépendant réparti sur toute la zone d'étude.
+:::
+
+### Importance des variables
+
+Plusieurs algorithmes (arbres de décision, forêt aléatoire, XGBoost) peuvent estimer quelles variables contribuent le plus aux prédictions. En télédétection, cela montre quelles bandes ou quels indices séparent le mieux les classes, par exemple si le NDVI, le MNDWI, le NDBI ou le NDMI sont décisifs. Les importances doivent être interprétées avec prudence : elles ne mesurent pas un effet causal. Nous les calculons au chapitre suivant.
+
+::: {.course-nav}
+[[Précédent]{.dir}[Chapitre 3 : Indices spectraux]{.ttl}](03-spectral-indices.fr.qmd){.prev}
+[[Suivant]{.dir}[Chapitre 5 : Cartographie de l'occupation du sol avec la forêt aléatoire]{.ttl}](05-classification.fr.qmd){.next}
+:::

@@ -1,0 +1,1599 @@
+---
+title: "Analyse fréquentielle des crues"
+subtitle: "Théorie, méthodes et application aux débits du Bafing Makana"
+author: "S. Bassirou Diop"
+institute: "Master OA2C · UFR SAT · Université Gaston Berger, Saint-Louis<br>[English](index.html) · [09.bachir.diop.10@gmail.com](mailto:09.bachir.diop.10@gmail.com) · [https://sbassirou-diop.github.io](https://sbassirou-diop.github.io)"
+pagetitle: "Analyse fréquentielle des crues | Support de cours"
+image: preview.jpg
+lang: fr
+engine: knitr
+execute:
+  echo: false
+  message: false
+  warning: false
+  freeze: auto
+title-slide-attributes:
+  data-background-image: img/hero.png
+  data-background-size: cover
+format:
+  revealjs:
+    theme: [default, ffa.scss]
+    width: 1280
+    height: 720
+    margin: 0.05
+    min-scale: 0.2
+    max-scale: 2.0
+    slide-number: c/t
+    progress: true
+    hash: true
+    controls: true
+    transition: fade
+    transition-speed: fast
+    footer: "S. Bassirou Diop · © 2026"
+    link-external-newwindow: true
+    code-line-numbers: false
+    fig-format: png
+    fig-dpi: 160
+    fig-align: center
+    menu:
+      side: left
+      width: normal
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(ggplot2)
+library(patchwork)
+library(lmom)
+library(extRemes)
+
+options(OutDec = ",")                                        # virgule décimale dans les tableaux et les axes
+sp <- function(f, ...) gsub(".", ",", sprintf(f, ...), fixed = TRUE)   # idem pour sprintf
+
+ev <- list(ocean = "#0f2a43", river = "#0a5f93", rust = "#a8431f", green = "#2f855a",
+           grey = "#b3bfc7", mute = "#51636f", line = "#e1e7ec", sky = "#cfe3f1")
+
+theme_s <- function(b = 17, legend = "top") {
+  theme_minimal(base_size = b) +
+    theme(
+      text = element_text(colour = ev$ocean),
+      axis.text = element_text(colour = ev$mute),
+      axis.title = element_text(colour = ev$ocean, face = "bold", size = rel(.92)),
+      panel.grid.major = element_line(colour = ev$line, linewidth = .4),
+      panel.grid.minor = element_blank(),
+      axis.line = element_line(colour = ev$mute, linewidth = .4),
+      axis.ticks = element_line(colour = ev$mute, linewidth = .4),
+      axis.ticks.length = grid::unit(3, "pt"),
+      legend.position = legend, legend.title = element_blank(),
+      legend.text = element_text(size = rel(.9)),
+      plot.title = element_text(face = "bold", size = rel(1)),
+      strip.text = element_text(face = "bold", colour = ev$ocean),
+      plot.margin = margin(4, 10, 2, 2)
+    )
+}
+theme_set(theme_s())
+knitr::opts_chunk$set(fig.width = 11, fig.height = 3.9, out.width = "100%", fig.align = "center")
+
+# ---- données du TD : Bafing Makana (ROBIN SN00001), débits journaliers 1961-2006 ----
+d <- read.csv("data/bafing-makana.csv")[, 2:3]      # station ROBIN SN00001 : date, débit (m³/s)
+names(d) <- c("date", "Q")
+d$date <- as.Date(d$date)
+d$year <- as.integer(format(d$date, "%Y"))
+
+# ---- maxima annuels : années civiles complètes (au plus 10 % de jours manquants) ----
+yr <- do.call(rbind, lapply(split(d, d$year), function(z)
+  data.frame(year = z$year[1], n = nrow(z), na = sum(is.na(z$Q)), amax = suppressWarnings(max(z$Q, na.rm = TRUE)))))
+am <- yr[yr$n >= 360 & yr$na / yr$n <= 0.10, ]
+x <- am$amax; n <- length(x)
+dk <- d[d$year %in% am$year, ]                                         # jours des années retenues
+dated <- do.call(rbind, lapply(am$year, function(h) {
+  z <- d[d$year == h & !is.na(d$Q), ]; z[which.max(z$Q), c("date", "Q", "year")] }))
+
+# ---- fonctions utiles ----
+pp <- function(n, a = 0.4) (seq_len(n) - a) / (n + 1 - 2 * a)          # fréquences empiriques
+Tgrid <- 10^seq(log10(1.3), 3, length.out = 120)
+fit_all <- function(x) {
+  l <- samlmu(x, 4)
+  list(GEV = pelgev(l), Gumbel = pelgum(l), GLO = pelglo(l), P3 = pelpe3(l))
+}
+q_all <- function(p, par) list(
+  GEV = quagev(p, par$GEV), Gumbel = quagum(p, par$Gumbel),
+  GLO = quaglo(p, par$GLO), P3 = quape3(p, par$P3))
+lm4 <- samlmu(x, 4)
+par_all <- fit_all(x)
+pg <- par_all$GEV; pgum <- par_all$Gumbel
+xi_hat <- -pg["k"]                                                       # paramètre de forme de Coles (2001)
+rl_gev <- function(T) quagev(1 - 1 / T, pg)
+rl_gum <- function(T) quagum(1 - 1 / T, pgum)
+dgev <- function(z, par) devd(z, par[1], par[2], -par[3], type = "GEV")   # convention lmom : k = -xi
+pf <- function(p) if (p < .001) "< 0,001" else sp("%.3f", p)                  # p-valeur lisible
+xmax <- 3000                                                             # borne des axes de débit
+yl_rl <- c(0, 4500)                                                      # limites des graphiques de niveaux de retour
+```
+
+## Pourquoi une analyse fréquentielle ?
+
+::: {.kicker}
+La question
+:::
+
+Le dimensionnement d'un ouvrage hydraulique repose sur **une valeur de référence** : le débit dépassé avec une probabilité donnée, par exemple une année sur cent. Sous-estimée, elle met l'ouvrage en danger ; surestimée, elle en augmente inutilement le coût.
+
+::: {.cards style="--cols:3"}
+::: {.card}
+[Dimensionner]{.ct}
+
+Ponts, buses, évacuateurs de crue, drainage : l'écoulement doit passer **sans endommager l'ouvrage**.
+:::
+::: {.card}
+[Gérer le risque]{.ct}
+
+Cartographier l'aléa inondation, orienter l'urbanisation et établir les primes d'assurance.
+:::
+::: {.card}
+[S'adapter]{.ct}
+
+Le climat et l'occupation des sols évoluent : les crues futures peuvent différer de celles de la chronique.
+:::
+:::
+
+::: {.key}
+Le problème : les chroniques couvrent quelques décennies, alors que l'on cherche une crue **centennale**. L'analyse fréquentielle permet d'extrapoler, en quantifiant l'incertitude qui en résulte.
+:::
+
+## Cas d'étude : le Bafing Makana
+
+```{r}
+#| label: f-series
+#| fig-height: 3.7
+ggplot(d, aes(date, Q)) +
+  geom_line(colour = ev$river, linewidth = .3, na.rm = TRUE) +
+  geom_point(data = dated, colour = ev$rust, size = 2.6) +
+  annotate("text", x = dated$date[which.max(dated$Q)] + 150, y = max(dated$Q),
+           label = sp("%.0f m³/s", max(dated$Q)), colour = ev$rust, hjust = 0, size = 5.5, fontface = "bold") +
+  scale_x_date(date_breaks = "5 years", date_labels = "%Y", expand = expansion(mult = c(.01, .03))) +
+  labs(x = NULL, y = expression("Débit journalier (" * m^3 * "/s)"))
+```
+
+::: {.columns}
+::: {.column width="62%"}
+<span class="small">Débits journaliers du **Bafing Makana**, haut bassin du fleuve Sénégal (22 420 km², base ROBIN, station SN00001), 1961 à 2005. <span class="rust">Points rouges</span> : le plus fort débit de chaque année complète. Une crue, d'août à octobre, domine chaque année. Les trous : des années sans mesure.</span>
+:::
+::: {.column width="38%"}
+::: {.key .warn}
+**Objectif :** estimer le débit centennal à partir de **40 ans** de mesures, sachant que le régime de la rivière a évolué au cours de la période.
+:::
+:::
+:::
+
+## Plan du cours
+
+::: {.cards style="--cols:2"}
+::: {.card}
+[Bloc I · Les fondements]{.ct}
+
+**Partie 1** Probabilités et période de retour<br>
+**Partie 2** Les données : hypothèses et échantillonnage<br>
+**Partie 3** La théorie des valeurs extrêmes<br>
+**Partie 4** L'estimation des paramètres<br>
+**Partie 5** Adéquation, incertitude et non-stationnarité
+:::
+::: {.card}
+[Bloc II · Le TD]{.ct}
+
+**Partie 6** Les données : contrôle et maxima annuels<br>
+**Partie 7** Ajustement et diagnostics<br>
+**Partie 8** Incertitude et dimensionnement<br>
+**Partie 9** Pics au-dessus d'un seuil<br>
+**Partie 10** Tendance et non-stationnarité<br>
+**Partie 11** Conclusion
+:::
+:::
+
+::: {.key}
+**Bloc I :** les concepts et les formules. **Bloc II :** leur application à la série du Bafing, des données brutes au débit de projet.
+:::
+
+## Ce que vous saurez faire
+
+::: {.cards style="--cols:2"}
+::: {.card}
+[1 · Comprendre]{.ct}
+
+Définir probabilité de dépassement, période de retour et risque, et expliquer pourquoi les maxima suivent une loi des valeurs extrêmes.
+:::
+::: {.card}
+[2 · Échantillonner et vérifier]{.ct}
+
+Extraire maxima annuels et pics au-dessus d'un seuil, puis tester l'indépendance et la stationnarité sur lesquelles ils reposent.
+:::
+::: {.card}
+[3 · Ajuster et diagnostiquer]{.ct}
+
+Estimer Gumbel, GEV et Pareto par L-moments et vraisemblance, puis juger l'ajustement avec diagrammes, tests et critères d'information.
+:::
+::: {.card}
+[4 · Quantifier et communiquer]{.ct}
+
+Donner un débit de projet avec son intervalle de confiance et expliquer comment méthode et modèle s'y répercutent.
+:::
+:::
+
+# [Bloc I · Partie 1]{.num} Probabilités et période de retour {.part background-color="#0f2a43"}
+
+Du débit mesuré à la variable aléatoire, puis à la période de retour.
+
+## Du débit à la variable aléatoire
+
+```{r}
+#| label: f-pop
+#| fig-height: 3.5
+xx <- seq(0, xmax, length.out = 500)
+pA <- ggplot(d[!is.na(d$Q), ], aes(Q)) +
+  geom_histogram(bins = 40, fill = ev$grey, colour = "white") +
+  labs(x = expression("Débit journalier (" * m^3 * "/s)"), y = "Nombre de jours", title = "Débits journaliers : très asymétriques")
+pB <- ggplot() +
+  geom_line(aes(xx, dgev(xx, pg)), colour = ev$river, linewidth = 1.1) +
+  geom_point(aes(x, 0), colour = ev$rust, size = 3.2) +
+  labs(x = expression("Maximum annuel (" * m^3 * "/s)"), y = "Densité", title = "Maxima annuels : 40 réalisations")
+pA + pB
+```
+
+::: {.columns}
+::: {.column width="55%"}
+<span class="small">On ne modélise pas les débits de tous les jours, mais le **maximum annuel** $X$ : une variable aléatoire de loi $F$ **inconnue** (la *population*). La chronique n'en fournit que $n$ réalisations (l'*échantillon*).</span>
+:::
+::: {.column width="45%"}
+::: {.key}
+**Inférer** = remonter de l'échantillon à $F$, puis lire dans $F$ les quantiles rares.
+:::
+:::
+:::
+
+## Fonction de répartition, densité, quantile
+
+```{r}
+#| label: f-cdf
+#| fig-height: 3.6
+x0 <- quagev(.9, pg); q99 <- quagev(.99, pg)
+dd <- data.frame(x = xx, f = dgev(xx, pg), F = cdfgev(xx, pg))
+pa <- ggplot(dd, aes(x, f)) +
+  geom_area(data = subset(dd, x <= x0), fill = ev$sky) +
+  geom_line(colour = ev$ocean, linewidth = 1) +
+  geom_vline(xintercept = x0, linetype = "dashed", colour = ev$mute) +
+  annotate("text", x = x0 / 2, y = max(dd$f) * .35, label = "aire = F(x)", colour = ev$river, size = 5, fontface = "bold") +
+  labs(x = expression("Débit x (" * m^3 * "/s)"), y = "Densité f(x)", title = "Densité")
+pb <- ggplot(dd, aes(x, F)) +
+  geom_line(colour = ev$ocean, linewidth = 1) +
+  geom_segment(aes(x = 0, xend = q99, y = .99, yend = .99), colour = ev$rust, linetype = "dashed") +
+  geom_segment(aes(x = q99, xend = q99, y = 0, yend = .99), colour = ev$rust, linetype = "dashed") +
+  annotate("text", x = q99 - 90, y = .5, label = "Q100 (p = 0,99)", hjust = 1, colour = ev$rust, size = 5, fontface = "bold") +
+  labs(x = expression("Débit x (" * m^3 * "/s)"), y = "F(x) = P(X ≤ x)", title = "Fonction de répartition")
+pa + pb
+```
+
+<span class="small">**Répartition** $F(x) = P(X \le x)$ ; **densité** $f = F'$ ; **quantile** d'ordre $p$ : $x_p = F^{-1}(p)$, le débit non dépassé avec la probabilité $p$. La crue de période de retour $T$ est le quantile $x_{1-1/T}$.</span>
+
+## Ce que signifie une période de retour
+
+::: {.columns}
+::: {.column width="46%"}
+La **période de retour** $T$ est le temps moyen entre deux crues au moins égales à $Q_T$.
+
+$$P(X > Q_T) = 1 - F(Q_T) = \frac{1}{T}$$
+
+::: {.key}
+**Pourquoi « moyen » ?** Avec $p = 1/T$ par an et des années indépendantes, l'attente $N$ de la première crue $\ge Q_T$ est géométrique :
+
+$P(N = k) = (1-p)^{k-1}p$, d'où $E[N] = \dfrac{1}{p} = T$.
+:::
+:::
+::: {.column width="54%"}
+```{r}
+#| label: f-rp
+#| fig-width: 7
+#| fig-height: 4.1
+q10 <- rl_gev(10); q100 <- rl_gev(100)
+dd <- data.frame(x = xx, y = dgev(xx, pg))
+ggplot(dd, aes(x, y)) +
+  geom_area(data = subset(dd, x >= q10), fill = ev$sky, alpha = .9) +
+  geom_area(data = subset(dd, x >= q100), fill = ev$rust, alpha = .85) +
+  geom_line(colour = ev$ocean, linewidth = .9) +
+  geom_vline(xintercept = c(q10, q100), linetype = "dashed", colour = ev$mute, linewidth = .4) +
+  annotate("text", x = q10 + 60, y = max(dd$y) * .55, label = sp("Q10 = %.0f", q10), hjust = 0, size = 5, colour = ev$river, fontface = "bold") +
+  annotate("text", x = q100 - 60, y = max(dd$y) * .25, label = sp("Q100 = %.0f", q100), hjust = 1, size = 5, colour = ev$rust, fontface = "bold") +
+  labs(x = expression("Maximum annuel (" * m^3 * "/s)"), y = "Densité de probabilité")
+```
+:::
+:::
+
+## Période de retour et risque sur la durée de vie
+
+La probabilité d'avoir **au moins une** crue de période de retour $T$ en $n$ années est
+
+$$R = 1 - \left(1 - \frac{1}{T}\right)^{n}$$
+
+```{r}
+#| label: f-risk
+#| fig-height: 2.8
+g <- expand.grid(n = 1:100, T = c(10, 50, 100, 500))
+g$R <- 1 - (1 - 1 / g$T)^g$n
+g$lab <- factor(paste0("T = ", g$T), levels = paste0("T = ", c(10, 50, 100, 500)))
+ggplot(g, aes(n, R, colour = lab)) +
+  geom_line(linewidth = 1.1) +
+  annotate("point", x = 30, y = 1 - .99^30, size = 3.6, colour = ev$rust) +
+  annotate("text", x = 33, y = 1 - .99^30 - .05, label = "26 %", hjust = 0, size = 5.6, colour = ev$rust, fontface = "bold") +
+  scale_colour_manual(values = c(ev$grey, ev$river, ev$rust, ev$green)) +
+  scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
+  labs(x = "Durée de vie de l'ouvrage (années)", y = "Probabilité d'au moins une")
+```
+
+::: {.key .warn}
+Un ouvrage dimensionné pour la crue centennale a **26 % de chances** d'être sollicité par une telle crue en 30 ans, soit environ une chance sur quatre.
+:::
+
+## Trois idées reçues
+
+::: {.cards style="--cols:3"}
+::: {.card}
+[« Elle arrive tous les 100 ans »]{.ct}
+
+Non. C'est une fréquence **moyenne**. Deux crues centennales peuvent survenir deux années de suite, ou aucune en 300 ans.
+:::
+::: {.card}
+[« On vient d'en avoir une, c'est fini »]{.ct}
+
+Non. Sous l'hypothèse d'indépendance, la crue de l'an dernier **ne modifie pas** la probabilité de cette année.
+:::
+::: {.card}
+[« Q100 est un nombre fixe »]{.ct}
+
+Non. C'est une **estimation** : elle varie avec la chronique, le modèle et la méthode. Son incertitude fait partie du résultat.
+:::
+:::
+
+# [Bloc I · Partie 2]{.num} Les données : hypothèses et échantillonnage {.part background-color="#0f2a43"}
+
+Ce que l'on doit supposer, et comment on extrait des événements extrêmes.
+
+## Les quatre hypothèses de l'analyse fréquentielle
+
+| Hypothèse | Ce qu'elle dit | Si elle est violée | Comment la vérifier |
+|:--|:--|:--|:--|
+| **Indépendance** | Une crue n'influence pas la suivante | Intervalles trop étroits | Autocorrélation, Ljung-Box |
+| **Homogénéité (stationnarité)** | Même loi d'une année à l'autre | Q100 faux, ou sans sens | Mann-Kendall, Pettitt |
+| **Représentativité** | La chronique couvre la variabilité du régime | Extrapolation hasardeuse | Longueur, lacunes, régime |
+| **Exactitude des mesures** | Les débits sont fiables, y compris en crue | Biais sur les extrêmes | Courbe de tarage, jaugeages |
+
+::: {.key .warn}
+Les débits de crue sont **extrapolés** à partir de jaugeages peu nombreux : un débit extrême peut être entaché de 10 à 30 % d'incertitude. Elle s'ajoute à celle de l'échantillonnage.
+:::
+
+## Deux façons d'échantillonner les extrêmes
+
+```{r}
+#| label: f-sampling
+#| fig-height: 4.1
+get_peaks <- function(date, Q, u, gap = 15) {
+  ok <- which(!is.na(Q) & Q > u)
+  grp <- cumsum(c(TRUE, diff(as.numeric(date[ok])) > gap))
+  idx <- tapply(seq_along(ok), grp, function(i) ok[i][which.max(Q[ok[i]])])
+  data.frame(date = date[idx], Q = Q[idx])
+}
+u0 <- 1000
+pk <- get_peaks(dk$date, dk$Q, u0)
+dw <- dk[dk$year <= 1980, ]; pkw <- pk[pk$date <= as.Date("1980-12-31"), ]; dtw <- dated[dated$year <= 1980, ]
+starts <- as.Date(paste0(1961:1981, "-01-01"))
+yl <- c(0, 2700)
+p1 <- ggplot(dw, aes(date, Q)) +
+  geom_line(colour = ev$grey, linewidth = .35, na.rm = TRUE) +
+  geom_vline(xintercept = starts, linetype = "dashed", colour = ev$mute, linewidth = .35) +
+  geom_point(data = dtw, colour = ev$rust, size = 3) +
+  coord_cartesian(ylim = yl) + labs(x = NULL, y = NULL, title = "Maxima annuels : la plus forte valeur de chaque bloc (une par an)")
+p2 <- ggplot(dw, aes(date, Q)) +
+  geom_line(colour = ev$grey, linewidth = .35, na.rm = TRUE) +
+  geom_hline(yintercept = u0, linetype = "dashed", colour = ev$river, linewidth = .5) +
+  geom_point(data = pkw, colour = ev$rust, size = 3) +
+  annotate("text", x = min(dw$date) + 20, y = u0 + 330, label = "seuil u", hjust = 0, colour = ev$river, size = 4.6, fontface = "bold") +
+  coord_cartesian(ylim = yl) + labs(x = NULL, y = NULL, title = "Pics au-dessus d'un seuil : chaque pic indépendant dépassant u")
+(p1 / p2) & scale_x_date(date_breaks = "2 years", date_labels = "%Y")
+```
+
+<span class="small">Les mêmes vingt premières années de débits journaliers (m³/s). Les maxima par blocs gardent 20 événements, les pics au-dessus d'un seuil en gardent **`r nrow(pkw)`**.</span>
+
+## Maxima annuels ou pics au-dessus d'un seuil ?
+
+| | **Maxima annuels (AMAX)** | **Pics au-dessus d'un seuil (POT)** |
+|:--|:--|:--|
+| **Modèle** | GEV (ou Gumbel) | Pareto généralisée (GPD) |
+| **Échantillon** | Une valeur par an | Tous les pics indépendants au-dessus de $u$ |
+| **Atout** | Simple, robuste, sans réglage ; pratique standard | Utilise plus de données quand les crues sont fréquentes |
+| **Limite** | Ignore la deuxième crue d'une année humide | Demande un seuil et une règle de déclustering |
+| **Idéal quand** | Séries de 30 ans ou plus | Séries courtes, plusieurs crues par an |
+
+::: {.key}
+Les deux visent les **mêmes** quantiles de crue. Dans un régime à **une seule saison de crue** par an, comme celui du TD, le POT apporte peu de pics en plus : nous le verrons en partie 9.
+:::
+
+## Fréquences empiriques
+
+On classe les $n$ maxima, $x_{(1)} \le \dots \le x_{(n)}$, et on attribue à $x_{(i)}$ une fréquence de non-dépassement
+
+$$F_i = \frac{i - a}{n + 1 - 2a}, \qquad T_i = \frac{1}{1 - F_i}$$
+
+| Formule | $a$ | Pour quelle loi ? |
+|:--|:-:|:--|
+| Weibull | 0 | Non biaisée pour $F$ (toute loi) |
+| Blom | 0,375 | Loi normale |
+| Cunnane | 0,40 | Compromis (toutes lois) |
+| Gringorten | 0,44 | Loi de Gumbel |
+| Hazen | 0,50 | Usage historique |
+
+<span class="small">Elles servent à **tracer** les points, jamais à estimer les paramètres.</span>
+
+## Le papier de Gumbel : une droite si la loi est Gumbel
+
+Si $X$ suit une Gumbel, $F(x) = \exp\{-e^{-(x-\mu)/\sigma}\}$, donc avec la **variable réduite** $u = -\ln(-\ln F)$ :
+
+$$x = \mu + \sigma\, u$$
+
+```{r}
+#| label: f-gumbelpaper
+#| fig-height: 2.8
+xs <- sort(x); ui <- -log(-log(pp(n, .44)))
+Tb <- c(2, 5, 10, 20, 50, 100, 200)
+ug <- seq(-1.5, 5.5, length.out = 200)
+ggplot() +
+  geom_line(aes(ug, quagev(exp(-exp(-ug)), pg), colour = "GEV (courbe)"), linewidth = 1.1) +
+  geom_abline(aes(intercept = pgum[1], slope = pgum[2], colour = "Gumbel (droite)"), linewidth = 1.1) +
+  geom_point(aes(ui, xs), colour = ev$ocean, size = 3) +
+  scale_colour_manual(values = c(`GEV (courbe)` = ev$river, `Gumbel (droite)` = ev$rust)) +
+  scale_x_continuous(breaks = -log(-log(1 - 1 / Tb)), labels = Tb) +
+  coord_cartesian(xlim = c(-1.5, 5.5), ylim = c(0, 3500)) +
+  labs(x = "Période de retour T (années), échelle de Gumbel", y = expression("Débit (" * m^3 * "/s)"))
+```
+
+<span class="small">Les points s'infléchissent **vers le bas** : la droite de Gumbel surestime les grosses crues, la courbe (GEV) s'aplatit.</span>
+
+# [Bloc I · Partie 3]{.num} La théorie des valeurs extrêmes {.part background-color="#0f2a43"}
+
+Pourquoi le maximum de nombreuses valeurs a sa propre famille de lois.
+
+## Le maximum de $n$ variables
+
+Soit $X_1, \dots, X_n$ indépendantes de même loi $F$, et $M_n = \max(X_1, \dots, X_n)$. Alors
+
+$$P(M_n \le x) = P(X_1 \le x, \dots, X_n \le x) = F(x)^n$$
+
+::: {.columns}
+::: {.column width="52%"}
+**Problème :** quand $n \to \infty$, $F^n$ tend vers 0 ou 1 : la loi **dégénère**. Comme pour la moyenne et le théorème central limite, il faut **normaliser** : chercher $a_n > 0$ et $b_n$ tels que
+
+$$P\left(\frac{M_n - b_n}{a_n} \le z\right) = F(a_n z + b_n)^n \to G(z)$$
+
+avec $G$ non dégénérée.
+:::
+::: {.column width="48%"}
+::: {.key}
+**Application hydrologique.** Un maximum annuel est le maximum de $n = 365$ débits journaliers : $n$ est grand, mais les débits ne sont ni indépendants ni de même loi. La théorie reste valable sous des conditions faibles de dépendance.
+:::
+:::
+:::
+
+## Le théorème de Fisher-Tippett-Gnedenko
+
+::: {.key}
+Si la limite $G$ existe, elle appartient à **une seule famille** : la loi des valeurs extrêmes généralisée (GEV)
+
+$$G(z) = \exp\left\{-\left[1 + \xi\,\frac{z - \mu}{\sigma}\right]^{-1/\xi}\right\}, \qquad 1 + \xi\,\frac{z - \mu}{\sigma} > 0$$
+:::
+
+::: {.columns}
+::: {.column width="55%"}
+| Loi parente $F$ | Domaine | $\xi$ |
+|:--|:--|:-:|
+| Exponentielle, normale, gamma, log-normale | **Gumbel** (type I) | 0 |
+| Pareto, Student, Cauchy | **Fréchet** (type II) | $> 0$ |
+| Uniforme, Beta | **Weibull** (type III) | $< 0$ |
+:::
+::: {.column width="45%"}
+<span class="small">Le type est fixé par la **queue** de la loi parente : exponentielle (Gumbel), en puissance (Fréchet) ou **bornée** (Weibull). Quand $\xi \to 0$, la GEV devient la loi de Gumbel $\exp\{-e^{-(z-\mu)/\sigma}\}$.</span>
+:::
+:::
+
+## Vérification par simulation
+
+```{r}
+#| label: f-ftg
+#| fig-height: 3.6
+set.seed(42)
+N <- 365; Bm <- 2000
+sim <- function(r) replicate(Bm, max(r(N)))
+mm <- list(
+  "Exponentielle (ξ = 0)" = sim(function(k) rexp(k)),
+  "Pareto (ξ = 1/3)" = sim(function(k) runif(k)^(-1 / 3)),
+  "Beta(1, 2) (ξ = −1/2)" = sim(function(k) rbeta(k, 1, 2)))
+hist_df <- do.call(rbind, lapply(names(mm), function(nm) data.frame(z = mm[[nm]], p = nm)))
+curve_df <- do.call(rbind, lapply(names(mm), function(nm) {
+  m <- mm[[nm]]; pr <- pelgev(samlmu(m, 3)); zz <- seq(min(m), quantile(m, .995), length.out = 300)
+  data.frame(z = zz, y = devd(zz, pr[1], pr[2], -pr[3], type = "GEV"), p = nm, xi = -pr[3]) }))
+hist_df$p <- factor(hist_df$p, levels = names(mm)); curve_df$p <- factor(curve_df$p, levels = names(mm))
+xis <- tapply(curve_df$xi, curve_df$p, `[`, 1)
+ggplot() +
+  geom_histogram(data = hist_df, aes(z, after_stat(density)), bins = 35, fill = ev$sky, colour = "white") +
+  geom_line(data = curve_df, aes(z, y), colour = ev$rust, linewidth = 1.1) +
+  facet_wrap(~p, scales = "free") +
+  labs(x = "Maximum de 365 tirages", y = "Densité")
+```
+
+<span class="small">Maximum de 365 tirages, répété 2000 fois, pour trois lois parentes. Courbes : GEV ajustée, avec $\hat\xi =$ `r sp("%.2f", xis[1])`, `r sp("%.2f", xis[2])` et `r sp("%.2f", xis[3])` : on retrouve le type prévu par la théorie.</span>
+
+## La GEV et ses trois types
+
+```{r}
+#| label: f-gev-shape
+#| fig-height: 4.0
+xi_v <- c(-0.3, 0, 0.3)
+lab <- c("ξ = −0,3  bornée (Weibull)", "ξ = 0  Gumbel", "ξ = +0,3  queue lourde (Fréchet)")
+zz <- seq(-3, 8, length.out = 600)
+dens <- do.call(rbind, lapply(seq_along(xi_v), function(k) {
+  y <- devd(zz, 0, 1, xi_v[k], type = "GEV"); data.frame(z = zz, y = y, f = lab[k]) }))
+dens <- dens[is.finite(dens$y) & dens$y > 0, ]
+Tp <- 10^seq(log10(1.5), 3, length.out = 200)
+rlv <- do.call(rbind, lapply(seq_along(xi_v), function(k)
+  data.frame(T = Tp, q = quagev(1 - 1 / Tp, c(0, 1, -xi_v[k])), f = lab[k])))
+cols <- setNames(c(ev$green, ev$river, ev$rust), lab)
+pa <- ggplot(dens, aes(z, y, colour = f)) + geom_line(linewidth = 1.2) +
+  scale_colour_manual(values = cols) + coord_cartesian(xlim = c(-3, 8), ylim = c(0, .45)) +
+  labs(x = "Maximum annuel standardisé", y = "Densité", title = "Densités") +
+  theme(legend.position = "none")
+pb <- ggplot(rlv, aes(-log(-log(1 - 1 / T)), q, colour = f)) + geom_line(linewidth = 1.2) +
+  scale_colour_manual(values = cols) +
+  scale_x_continuous(breaks = -log(-log(1 - 1 / c(2, 10, 100, 1000))), labels = c(2, 10, 100, 1000)) +
+  coord_cartesian(ylim = c(-1, 11)) +
+  labs(x = "Période de retour T (années, échelle de Gumbel)", y = "Niveau", title = "Niveaux de retour") +
+  theme(legend.position = c(.3, .86), legend.background = element_rect(fill = "white", colour = NA))
+pa + pb
+```
+
+<span class="small">Sur l'échelle de Gumbel, la courbe $\xi = 0$ est une droite ; une queue lourde se courbe **vers le haut**, une queue bornée **vers le bas**. Extrapoler une droite quand la queue est lourde sous-estime les grosses crues.</span>
+
+## Quantiles et facteur de fréquence
+
+::: {.columns}
+::: {.column width="55%"}
+**GEV.** La crue de période de retour $T$ est le quantile d'ordre $1 - 1/T$ :
+
+$$Q_T = \mu + \frac{\sigma}{\xi}\left[\left(-\ln\left(1 - \tfrac{1}{T}\right)\right)^{-\xi} - 1\right]$$
+
+**Gumbel** ($\xi = 0$), avec le **facteur de fréquence** $K_T$ de Chow :
+
+$$Q_T = \bar x + K_T\, s$$
+
+$$K_T = -\frac{\sqrt{6}}{\pi}\left\{0{,}5772 + \ln\ln\frac{T}{T-1}\right\}$$
+:::
+::: {.column width="45%"}
+```{r}
+#| label: t-kt
+Tk <- c(2, 10, 50, 100, 1000)
+Kt <- -(sqrt(6) / pi) * (0.5772157 + log(log(Tk / (Tk - 1))))
+knitr::kable(data.frame(T = Tk, K = round(Kt, 3)), col.names = c("T (années)", "K_T (Gumbel)"), align = "cc")
+```
+
+<span class="small">Pour Gumbel, tout se réduit à la moyenne $\bar x$ et à l'écart-type $s$ de l'échantillon.</span>
+:::
+:::
+
+## Les excès au-dessus d'un seuil
+
+::: {.key}
+**Théorème de Pickands-Balkema-de Haan.** Pour un seuil $u$ assez élevé, les excès $Y = X - u$ (sachant $X > u$) suivent approximativement une **loi de Pareto généralisée** :
+
+$$H(y) = 1 - \left(1 + \frac{\xi\,y}{\sigma_u}\right)^{-1/\xi}, \qquad y > 0$$
+:::
+
+::: {.columns}
+::: {.column width="52%"}
+- **Même forme $\xi$** que la GEV des maxima : une seule queue, deux échantillonnages.
+- **Stabilité au seuil** : si $u' > u$, $\sigma_{u'} = \sigma_u + \xi\,(u' - u)$ et $\xi$ ne change pas.
+:::
+::: {.column width="48%"}
+Si les dépassements surviennent selon un processus de Poisson de taux $\lambda$ par an, le **maximum annuel** suit une GEV de même $\xi$, avec $\sigma = \sigma_u\,\lambda^{\xi}$ et $\mu = u + \sigma_u\,(\lambda^{\xi} - 1)/\xi$.
+:::
+:::
+
+## Lois candidates en hydrologie
+
+| Loi | Paramètres | Queue | Usage typique |
+|:--|:-:|:--|:--|
+| **Gumbel** (EV1) | 2 | Exponentielle | Choix classique pour les maxima annuels |
+| **GEV** | 3 | Fixée par $\xi$ | Fondée théoriquement pour les maxima par blocs |
+| **Log-normale** (LN3), **logistique gén.** (GLO) | 3 | Plus lourdes que Gumbel | Débits asymétriques ; GLO : norme au Royaume-Uni |
+| **Pearson III** (P3, log-P3) | 3 | Fixée par l'asymétrie | Norme nationale dans plusieurs pays |
+| **Pareto généralisée** | 2 + seuil | Fixée par $\xi$ | Pics au-dessus d'un seuil |
+
+::: {.key}
+Des familles différentes peuvent ajuster aussi bien la plage *observée* et pourtant **diverger dans la queue**. Choisir entre elles est une décision de modélisation, pas un calcul.
+:::
+
+# [Bloc I · Partie 4]{.num} L'estimation des paramètres {.part background-color="#0f2a43"}
+
+Trois estimateurs, un échantillon, trois réponses.
+
+## Estimer, c'est choisir une règle
+
+Un **estimateur** $\hat\theta = T(X_1, \dots, X_n)$ est lui-même une variable aléatoire : il change d'un échantillon à l'autre. On le juge par
+
+$$\mathrm{EQM}(\hat\theta) = E\big[(\hat\theta - \theta)^2\big] = \underbrace{\big(E[\hat\theta] - \theta\big)^2}_{\text{biais}^2} + \underbrace{\mathrm{Var}(\hat\theta)}_{\text{variance}}$$
+
+::: {.cards style="--cols:3"}
+::: {.card}
+[Biais]{.ct}
+
+L'erreur **systématique** : l'estimateur vise-t-il la bonne valeur en moyenne ?
+:::
+::: {.card}
+[Variance]{.ct}
+
+La **dispersion** d'un échantillon à l'autre : une petite série donne une forte variance.
+:::
+::: {.card}
+[Compromis]{.ct}
+
+Un modèle simple (Gumbel) a peu de variance mais peut être biaisé ; un modèle souple (GEV) est l'inverse.
+:::
+:::
+
+## Trois façons d'estimer les paramètres
+
+::: {.cards style="--cols:3"}
+::: {.card}
+[Méthode des moments]{.ct}
+
+On égale moyenne et variance (et asymétrie) de l'échantillon à celles de la loi.
+
+$\hat\sigma = \dfrac{s\sqrt6}{\pi},\ \hat\mu = \bar x - 0{,}577\,\hat\sigma$ (Gumbel)
+
+<span class="leaf">+</span> Explicite, instantanée<br>
+<span class="rust">−</span> Sensible aux valeurs extrêmes ; biaisée pour les échantillons asymétriques
+:::
+::: {.card}
+[Maximum de vraisemblance]{.ct}
+
+On choisit les paramètres qui rendent l'échantillon observé le plus probable.
+
+$\hat\theta = \arg\max \sum_i \ln f(x_i;\theta)$
+
+<span class="leaf">+</span> Efficace sur grands échantillons ; donne erreurs standard et AIC<br>
+<span class="rust">−</span> Instable pour la forme quand $n$ est petit
+:::
+::: {.card}
+[L-moments]{.ct}
+
+On égale des combinaisons linéaires de l'échantillon ordonné (moments pondérés).
+
+$\lambda_1,\ \lambda_2,\ \tau_3 = \lambda_3/\lambda_2$
+
+<span class="leaf">+</span> Robustes aux valeurs extrêmes ; peu de biais sur petits échantillons<br>
+<span class="rust">−</span> Moins directs pour les modèles complexes (covariables)
+:::
+:::
+
+## Le maximum de vraisemblance
+
+On suppose les $x_i$ indépendants, de densité $f(\,\cdot\,;\theta)$. La **vraisemblance** et son logarithme sont
+
+$$L(\theta) = \prod_{i=1}^{n} f(x_i;\theta), \qquad \ell(\theta) = \sum_{i=1}^{n} \ln f(x_i;\theta), \qquad \hat\theta = \arg\max_\theta\, \ell(\theta)$$
+
+::: {.columns}
+::: {.column width="52%"}
+Pour $n$ grand, sous des conditions de régularité,
+
+$$\hat\theta \;\approx\; \mathcal{N}\!\big(\theta,\; I(\theta)^{-1}\big)$$
+
+où $I$ est l'**information de Fisher** : elle donne les erreurs standard et les intervalles de confiance.
+:::
+::: {.column width="48%"}
+::: {.key .warn}
+Pour la GEV, ces propriétés exigent $\xi > -0{,}5$ et un **échantillon assez grand**. Avec une dizaine de valeurs, la vraisemblance est plate en $\xi$ : l'estimation est très instable.
+:::
+:::
+:::
+
+## Les L-moments
+
+Les **moments pondérés** $\beta_r = E\big[X\,F(X)^r\big]$ définissent les L-moments :
+
+$$\lambda_1 = \beta_0,\quad \lambda_2 = 2\beta_1 - \beta_0,\quad \lambda_3 = 6\beta_2 - 6\beta_1 + \beta_0$$
+
+et $\tau_3 = \lambda_3/\lambda_2$ (L-asymétrie), $\tau_4 = \lambda_4/\lambda_2$ (L-aplatissement).
+
+**Gumbel** : $\hat\sigma = \dfrac{\lambda_2}{\ln 2}$, $\ \hat\mu = \lambda_1 - 0{,}5772\,\hat\sigma$.
+
+**GEV** : $c = \dfrac{2}{3 + \tau_3} - \dfrac{\ln 2}{\ln 3}$, $\ k = 7{,}859\,c + 2{,}955\,c^2$ ($\xi = -k$), puis
+
+$$\hat\sigma = \frac{\lambda_2\,k}{(1 - 2^{-k})\,\Gamma(1+k)}, \qquad \hat\mu = \lambda_1 - \frac{\hat\sigma\,\big(1 - \Gamma(1+k)\big)}{k}$$
+
+<span class="small">Combinaisons **linéaires** des données : pas de carré qui grossit une valeur extrême, d'où leur **robustesse**.</span>
+
+## Le diagramme des L-moments
+
+```{r}
+#| label: f-lmr
+#| fig-height: 3.9
+kk <- seq(-0.6, 0.9, by = 0.02)
+gevc <- t(sapply(kk, function(k) lmrgev(c(0, 1, k), nmom = 4)[3:4]))
+lnc <- t(sapply(seq(0.05, 1.6, by = .02), function(s) lmrln3(c(0, 0, s), nmom = 4)[3:4]))
+glc <- t(sapply(seq(-0.6, 0.6, by = .02), function(k) lmrglo(c(0, 1, k), nmom = 4)[3:4]))
+p3c <- t(sapply(seq(0.05, 3.5, by = .05), function(g) lmrpe3(c(0, 1, g), nmom = 4)[3:4]))
+curves <- rbind(
+  data.frame(t3 = gevc[, 1], t4 = gevc[, 2], m = "GEV"),
+  data.frame(t3 = lnc[, 1], t4 = lnc[, 2], m = "Log-normale"),
+  data.frame(t3 = glc[, 1], t4 = glc[, 2], m = "Logistique gén."),
+  data.frame(t3 = p3c[, 1], t4 = p3c[, 2], m = "Pearson III"))
+ggplot() +
+  geom_line(data = curves, aes(t3, t4, colour = m), linewidth = 1.1) +
+  geom_point(aes(.1699, .1504, shape = "Gumbel"), size = 4, colour = ev$ocean) +
+  geom_point(aes(lm4[3], lm4[4], shape = "Échantillon"), size = 4, colour = ev$rust) +
+  scale_colour_manual(values = c(GEV = ev$river, `Log-normale` = ev$green, `Pearson III` = ev$mute, `Logistique gén.` = ev$rust)) +
+  scale_shape_manual(values = c(Gumbel = 17, `Échantillon` = 16)) +
+  coord_cartesian(xlim = c(-.3, .7), ylim = c(0, .55)) +
+  labs(x = "L-asymétrie τ₃", y = "L-aplatissement τ₄") +
+  guides(colour = guide_legend(nrow = 1), shape = guide_legend(nrow = 1))
+```
+
+<span class="small">Chaque loi à 3 paramètres occupe une **courbe** dans le plan $(\tau_3, \tau_4)$ ; la position de l'échantillon (ici $\tau_3 =$ `r sp("%.2f", lm4[3])`, $\tau_4 =$ `r sp("%.2f", lm4[4])`) suggère les lois compatibles. Même avec $n =$ `r n`, ce point reste **bruité**. Ici il se place **sous** les courbes : un échantillon peu « pointu », signe d'une queue peu lourde.</span>
+
+## Comparaison des estimateurs par simulation
+
+Nous simulons **600 chroniques de 20 ans**, deux fois plus courtes que la nôtre, issues d'une GEV connue à queue bornée, estimons $Q_{100}$ de quatre façons et comparons à la vraie valeur.
+
+```{r}
+#| label: f-mc
+#| fig-height: 3.7
+set.seed(2026)
+truth_par <- c(1300, 430, 0.30)          # convention lmom : k = -xi, donc xi = -0,30 (queue bornée)
+q100_true <- quagev(.99, truth_par)
+B <- 600; nn <- 20
+est <- t(replicate(B, {
+  y <- quagev(runif(nn), truth_par)
+  l <- samlmu(y, 3)
+  a <- tryCatch(quagev(.99, pelgev(l)), error = function(e) NA)
+  b <- tryCatch({ pr <- fevd(y, type = "GEV")$results$par
+                  qevd(.99, pr[1], pr[2], pr[3], type = "GEV") }, error = function(e) NA)
+  g1 <- quagum(.99, pelgum(l))
+  s <- sd(y); sg <- s * sqrt(6) / pi; mu <- mean(y) - 0.5772157 * sg
+  g2 <- mu - sg * log(-log(.99))
+  c(a, b, g1, g2) }))
+colnames(est) <- c("GEV\nL-moments", "GEV\nvraisemblance", "Gumbel\nL-moments", "Gumbel\nmoments")
+mc <- data.frame(Q = as.vector(est), m = factor(rep(colnames(est), each = B), levels = colnames(est)))
+ggplot(mc, aes(m, Q)) +
+  geom_boxplot(fill = ev$sky, colour = ev$river, outlier.shape = NA, linewidth = .6, width = .55) +
+  stat_summary(fun = mean, geom = "point", shape = 23, size = 3.4, fill = ev$rust, colour = "white", na.rm = TRUE) +
+  geom_hline(yintercept = q100_true, colour = ev$rust, linewidth = .9, linetype = "dashed") +
+  annotate("text", x = 4.45, y = q100_true - 190, label = sp("Q100 réel = %.0f", q100_true), hjust = 1, colour = ev$rust, size = 5, fontface = "bold") +
+  coord_cartesian(ylim = c(1500, 4500)) +
+  labs(x = NULL, y = expression("Q"[100] * " estimé (" * m^3 * "/s)"))
+```
+
+<span class="small">Boîtes : 50 % centraux des estimations ; <span class="rust">◆</span> moyenne. La vraie loi a $\xi = -0{,}30$ et $Q_{100} =$ `r sp("%.0f", q100_true)` m³/s.</span>
+
+## Résultats de la simulation
+
+```{r}
+#| label: mc-stats
+ms <- apply(est, 2, median, na.rm = TRUE); sds <- apply(est, 2, IQR, na.rm = TRUE)   # étendue interquartile (robuste aux divergences)
+p95 <- apply(est, 2, quantile, .95, na.rm = TRUE)
+nfail <- colSums(is.na(est)); ndiv <- sum(is.na(est[, 2]) | est[, 2] > 10000)
+```
+
+::: {.cards style="--cols:3"}
+::: {.card}
+[Gumbel : biaisée]{.ct}
+
+Imposer $\xi = 0$ donne une dispersion comparable (étendue interquartile `r sp("%.0f", sds[3])` m³/s) mais une réponse **biaisée** : médiane `r sp("%.0f", ms[3])` m³/s pour une vraie valeur de `r sp("%.0f", q100_true)`. L'erreur est **systématique**, pas aléatoire.
+:::
+::: {.card}
+[GEV par vraisemblance : peu robuste]{.ct}
+
+Médiane `r sp("%.0f", ms[2])` m³/s (juste), étendue interquartile `r sp("%.0f", sds[2])` m³/s. Mais avec 20 valeurs la forme reste fragile : `r ndiv` ajustement(s) sur `r B` ont échoué ou **divergé**.
+:::
+::: {.card}
+[GEV par L-moments : toujours définie]{.ct}
+
+Médiane `r sp("%.0f", ms[1])` m³/s, étendue interquartile `r sp("%.0f", sds[1])` m³/s, et `r nfail[1]` échec sur `r B`. Même modèle, même précision, mais **toujours un résultat** : c'est pourquoi ils sont la norme sur petits échantillons.
+:::
+:::
+
+::: {.key .warn}
+Mêmes données, même famille, estimateur différent : la réponse change. **La méthode fait partie du résultat**, indiquez toujours laquelle vous avez utilisée.
+:::
+
+# [Bloc I · Partie 5]{.num} Adéquation, incertitude et non-stationnarité {.part background-color="#0f2a43"}
+
+Une courbe ajustée est une affirmation : comment la juger, et de combien peut-elle se tromper ?
+
+## Juger un ajustement : tests d'adéquation
+
+On teste $H_0$ : « les données proviennent de la loi $F_0$ ajustée ». Trois statistiques usuelles :
+
+| Test | Statistique | Sensible à |
+|:--|:--|:--|
+| **Khi-deux** | $\sum (O_j - E_j)^2 / E_j$ sur des classes | Le centre ; demande beaucoup de données |
+| **Kolmogorov-Smirnov** | $D = \sup_x \lvert F_n(x) - F_0(x) \rvert$ | Les écarts au centre |
+| **Anderson-Darling** | $A^2 = -n - \frac{1}{n}\sum (2i-1)\big[\ln F_0(x_{(i)}) + \ln(1 - F_0(x_{(n+1-i)}))\big]$ | Les **queues** |
+
+::: {.key .warn}
+Les tables usuelles supposent $F_0$ **entièrement connue**. Avec des paramètres estimés sur le même échantillon, les tests sont trop indulgents : on calibre par **bootstrap paramétrique**. Et un test qui ne rejette pas **ne prouve pas** l'ajustement.
+:::
+
+## Comparer des modèles : critères d'information
+
+Pour un modèle à $k$ paramètres et une log-vraisemblance maximale $\ell$ :
+
+$$\mathrm{AIC} = 2k - 2\ell, \qquad \mathrm{BIC} = k\ln n - 2\ell, \qquad \mathrm{AIC}_c = \mathrm{AIC} + \frac{2k(k+1)}{n - k - 1}$$
+
+::: {.columns}
+::: {.column width="52%"}
+- On retient le modèle de **plus petit** critère ; un écart inférieur à 2 est négligeable.
+- $\mathrm{AIC}_c$ **corrige** l'AIC quand $n$ est petit (règle : $n/k < 40$).
+- **Test du rapport de vraisemblance** entre modèles emboîtés (Gumbel dans GEV) : $D = 2(\ell_{\mathrm{GEV}} - \ell_{\mathrm{Gumbel}}) \sim \chi^2_1$.
+:::
+::: {.column width="48%"}
+::: {.key}
+Ces critères mesurent l'ajustement **sur les données**. Ils ne disent rien du comportement **au-delà**, là où l'on cherche la crue de projet.
+:::
+:::
+:::
+
+## L'incertitude d'un quantile
+
+Un quantile estimé $\hat Q_T$ est une variable aléatoire. Trois sources d'incertitude : **échantillonnage** (série courte), **modèle** (choix de la loi) et **mesure** (courbe de tarage).
+
+::: {.columns}
+::: {.column width="48%"}
+Pour la Gumbel estimée par moments, l'erreur standard est (Chow, Kite) :
+
+$$s_T = \frac{s}{\sqrt{n}}\sqrt{1 + 1{,}1396\,K_T + 1{,}1\,K_T^{2}}$$
+
+Elle **croît avec $T$** (via $K_T$) et **décroît en $1/\sqrt n$**.
+
+<span class="small">En général : **méthode delta** (propagation de la matrice de covariance), **profil de vraisemblance** ou **bootstrap**.</span>
+:::
+::: {.column width="52%"}
+```{r}
+#| label: f-se
+#| fig-width: 7
+#| fig-height: 4.1
+T1 <- 10^seq(log10(2), 3, length.out = 100)
+K1 <- -(sqrt(6) / pi) * (0.5772157 + log(log(T1 / (T1 - 1))))
+f1 <- sqrt(1 + 1.1396 * K1 + 1.1 * K1^2)
+ns <- c(20, 40, 80, 160)
+dse <- do.call(rbind, lapply(ns, function(m) data.frame(T = T1, se = f1 / sqrt(m), n = paste("n =", m))))
+dse$n <- factor(dse$n, levels = paste("n =", ns))
+ggplot(dse, aes(T, se, colour = n)) + geom_line(linewidth = 1.2) +
+  scale_colour_manual(values = c(ev$rust, ev$river, ev$green, ev$mute)) +
+  scale_x_log10(breaks = c(2, 10, 100, 1000)) +
+  labs(x = "Période de retour T (années)", y = "Erreur standard / écart-type s")
+```
+:::
+:::
+
+## Au-delà de la stationnarité
+
+La période de retour suppose que la loi $F$ **ne change pas** : les maxima sont identiquement distribués. Or le climat, l'occupation des sols et les aménagements peuvent la modifier : « *stationarity is dead* » (Milly et al., 2008).
+
+::: {.columns}
+::: {.column width="55%"}
+**Modèle non stationnaire.** On laisse un paramètre dépendre du temps ou d'une covariable $t$ :
+
+$$\mu(t) = \mu_0 + \mu_1\,t, \qquad \sigma, \xi \text{ constants}$$
+
+On le compare au modèle stationnaire par un **test du rapport de vraisemblance** ($\chi^2_1$).
+:::
+::: {.column width="45%"}
+::: {.key .warn}
+Dans ce cadre, « la crue centennale » **n'a plus de valeur unique** : $Q_{100}(t)$ varie. On rapporte un niveau de retour **effectif** pour l'horizon de projet, ou la probabilité de dépassement sur la durée de vie.
+:::
+:::
+:::
+
+# [Bloc II · Partie 6]{.num} Le TD : les données {.part background-color="#0f2a43"}
+
+Contrôler la série et construire l'échantillon des maxima annuels.
+
+## La chronique
+
+```{r}
+#| label: t-record
+tab <- data.frame(
+  Item = c("Station", "Période", "Bassin versant", "Débit moyen", "Plus fort débit", "Régime", "Lacunes", "Maxima annuels retenus"),
+  Value = c("Bafing Makana (ROBIN SN00001), débits journaliers", "2 janvier 1961 au 5 janvier 2006", "22 420 km², 12,55° N, 10,28° O",
+            sp("%.0f m³/s", mean(d$Q, na.rm = TRUE)),
+            sprintf("%s m³/s, le %s", sp("%.0f", max(d$Q, na.rm = TRUE)), format(dated$date[which.max(dated$Q)], "%d/%m/%Y")),
+            "Une saison de crue, d'août à octobre",
+            sprintf("%s jours manquants (2001 à 2004, et une partie de 2005)", format(sum(is.na(d$Q)), big.mark = " ")),
+            sp("%d années civiles (1961 à 2000)", n)))
+knitr::kable(tab, col.names = c("", ""), align = "ll")
+```
+
+::: {.small}
+Nous utilisons l'**année civile** : la saison de crue tient entièrement dans l'année. Les années 2001 à 2004 sont **entièrement manquantes** et 2005 compte 13 % de jours manquants : nous les écartons. Données : base ROBIN (station SN00001).
+:::
+
+## Les maxima annuels
+
+::: {.columns}
+::: {.column width="40%"}
+```{r}
+#| label: t-amax
+tab <- data.frame(Stat = c("Minimum", "Médiane", "Moyenne", "Maximum", "Écart-type"),
+  Val = round(c(min(x), median(x), mean(x), max(x), sd(x))),
+  Annee = c(am$year[which.min(x)], "", "", am$year[which.max(x)], ""))
+knitr::kable(tab, col.names = c("", "m³/s", "Année"), align = "lcc")
+```
+:::
+::: {.column width="60%"}
+```{r}
+#| label: f-amax
+#| fig-width: 7
+#| fig-height: 3.7
+ggplot(am, aes(year, amax)) +
+  geom_col(fill = ev$river, width = .65) +
+  geom_col(data = subset(am, amax == max(amax)), fill = ev$rust, width = .65) +
+  scale_x_continuous(breaks = seq(1960, 2000, 5)) +
+  labs(x = NULL, y = expression("Maximum annuel (" * m^3 * "/s)"))
+```
+:::
+:::
+
+::: {.key}
+On observe des maxima **élevés dans les années 1960-70 et faibles dans les années 1980** (facteur `r sp("%.1f", max(x) / min(x))` entre le maximum et le minimum). Cette évolution est examinée en partie 10.
+:::
+
+## Avant d'ajuster : les hypothèses tiennent-elles ?
+
+```{r}
+#| label: t-assump
+lb <- Box.test(x, lag = 1, type = "Ljung-Box")
+mk <- trend::mk.test(x)
+pt <- trend::pettitt.test(x)
+ss <- trend::sens.slope(x)
+r1 <- acf(x, plot = FALSE, lag.max = 1)$acf[2]
+pv <- c(lb$p.value, mk$p.value, pt$p.value)
+tab <- data.frame(
+  Assumption = c("Indépendance", "Pas de tendance", "Pas de rupture"),
+  Test = c("Ljung-Box, décalage 1", "Mann-Kendall", "Pettitt"),
+  Result = c(sp("r₁ = %.2f", r1), sp("Sen : %.0f m³/s/an", ss$estimates), sprintf("rupture vers %d", am$year[pt$estimate[1]])),
+  p = sapply(pv, pf),
+  Verdict = ifelse(pv < .05, "Rejetée", "Non rejetée"))
+knitr::kable(tab, col.names = c("Hypothèse", "Test", "Résultat", "p-valeur", "À 5 %"), align = "lllcl")
+```
+
+::: {.key .warn}
+**La série n'est pas stationnaire** : baisse significative (Mann-Kendall, $p =$ `r pf(mk$p.value)`), rupture vers **`r am$year[pt$estimate[1]]`** (Pettitt), et des années qui se suivent (r₁ = `r sp("%.2f", r1)`). C'est la **grande sécheresse sahélienne**. Pour apprendre la méthode, nous ajustons d'abord un modèle stationnaire ; la partie 10 en mesurera le prix.
+:::
+
+## Les fréquences empiriques
+
+::: {.columns}
+::: {.column width="48%"}
+::: {.small}
+```{r}
+#| label: t-pp
+i <- 1:5
+tab <- data.frame(
+  Rang = i, `Q (m³/s)` = round(sort(x, decreasing = TRUE)[i]),
+  Weibull = round((n + 1) / i, 1),
+  Cunnane = round((n + .2) / (i - .4), 1),
+  Hazen = round(n / (i - .5), 1), check.names = FALSE)
+knitr::kable(tab, align = "ccccc")
+```
+:::
+<span class="tiny">T empirique (années) des cinq plus fortes crues, d'après $T_i = (n+1-2a)/(i-a)$.</span>
+:::
+::: {.column width="52%"}
+```{r}
+#| label: f-pp
+#| fig-width: 7
+#| fig-height: 3.7
+xs <- sort(x, decreasing = TRUE)
+dfp <- data.frame(T = (n + 1) / seq_len(n), Q = xs)
+ggplot(dfp, aes(T, Q)) +
+  geom_point(colour = ev$rust, size = 3) +
+  scale_x_log10(breaks = c(1, 2, 5, 10, 20, 40)) +
+  annotation_logticks(sides = "b", colour = ev$grey) +
+  labs(x = "Période de retour empirique (années, Weibull)", y = expression("Maximum annuel (" * m^3 * "/s)"))
+```
+:::
+:::
+
+::: {.small}
+La plus forte crue est l'**unique** observation de la queue : sa période de retour empirique va de `r sp("%.0f", n + 1)` à `r sp("%.0f", n / .5)` ans selon la formule : au-delà de $T \approx$ `r n` ans, la série ne dit plus rien directement.
+:::
+
+# [Bloc II · Partie 7]{.num} Ajustement et diagnostics {.part background-color="#0f2a43"}
+
+Une courbe ajustée est une affirmation. Avant de lui faire confiance, testez-la.
+
+## Ajuster la GEV avec R
+
+```{r}
+#| echo: true
+#| eval: true
+l  <- samlmu(x, 4)               # L-moments de l'échantillon des maxima annuels
+pg <- pelgev(l)                  # GEV par L-moments (xi, alpha, k = -forme)
+ml <- fevd(x, type = "GEV")      # GEV par maximum de vraisemblance
+quagev(1 - 1/100, pg)            # crue centennale, L-moments
+```
+
+```{r}
+#| label: t-fit
+pm <- ml$results$par
+se <- sqrt(diag(parcov.fevd(ml)))
+q100_ml <- qevd(.99, pm[1], pm[2], pm[3], type = "GEV")
+tab <- data.frame(
+  Method = c("L-moments", "Maximum de vraisemblance"),
+  mu = c(sp("%.0f", pg[1]), sp("%.0f (± %.0f)", pm[1], se[1])),
+  sigma = c(sp("%.0f", pg[2]), sp("%.0f (± %.0f)", pm[2], se[2])),
+  xi = c(sp("%.2f", xi_hat), sp("%.2f (± %.2f)", pm[3], se[3])),
+  q = c(sp("%.0f", rl_gev(100)), sp("%.0f", q100_ml)))
+knitr::kable(tab, col.names = c("Méthode", "Position μ", "Échelle σ", "Forme ξ", "Q100 (m³/s)"), align = "lcccc")
+```
+
+<span class="small">Les deux méthodes donnent $\xi \approx$ `r sp("%.1f", xi_hat)` : une queue **bornée**. La GEV prévoit même un **plafond** à `r sp("%.0f", pg[1] + pg[2] / pg[3])` m³/s. Erreur standard de $\xi$ : ± `r sp("%.2f", se[3])`, soit `r sp("%.0f", abs(pm[3]) / se[3])` fois moins que sa valeur : le signe est net.</span>
+
+## Les courbes ajustées
+
+```{r}
+#| label: fit-curves
+#| fig-height: 3.9
+set.seed(11)
+Bn <- 1000
+bt <- replicate(Bn, tryCatch({
+  y <- quagev(runif(n), pg)
+  quagev(1 - 1 / Tgrid, pelgev(samlmu(y, 3)))
+}, error = function(e) rep(NA_real_, length(Tgrid))))
+ci <- apply(bt, 1, quantile, c(.025, .975), na.rm = TRUE)
+zz <- seq(0, xmax, length.out = 400)
+dens <- rbind(data.frame(z = zz, y = dgev(zz, pg), m = "GEV"),
+              data.frame(z = zz, y = devd(zz, pgum[1], pgum[2], 0, type = "GEV"), m = "Gumbel"))
+pa <- ggplot() +
+  geom_histogram(aes(x = x, y = after_stat(density)), bins = 8, fill = ev$sky, colour = "white") +
+  geom_line(data = dens, aes(z, y, colour = m), linewidth = 1.2) +
+  scale_colour_manual(values = c(GEV = ev$river, Gumbel = ev$rust)) +
+  labs(x = expression("Maximum annuel (" * m^3 * "/s)"), y = "Densité", title = "Densité") + theme(legend.position = "none")
+xs <- sort(x, decreasing = TRUE)
+emp <- data.frame(T = 1 / (1 - (n - seq_len(n) + 1 - .4) / (n + .2)), Q = xs)
+band <- data.frame(T = Tgrid, lo = ci[1, ], hi = ci[2, ], q = rl_gev(Tgrid), g = rl_gum(Tgrid))
+pb <- ggplot(band, aes(T)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = ev$sky, alpha = .8) +
+  geom_line(aes(y = q, colour = "GEV"), linewidth = 1.2) +
+  geom_line(aes(y = g, colour = "Gumbel"), linewidth = 1.2) +
+  geom_point(data = emp, aes(T, Q), colour = ev$ocean, size = 2.6) +
+  scale_colour_manual(values = c(GEV = ev$river, Gumbel = ev$rust)) +
+  scale_x_log10(breaks = c(2, 5, 10, 20, 50, 100, 200, 500, 1000)) +
+  coord_cartesian(ylim = yl_rl) +
+  labs(x = "Période de retour T (années)", y = NULL, title = "Niveaux de retour (zone : IC à 95 %)")
+pa + pb + plot_layout(widths = c(1, 1.25))
+```
+
+<span class="small">Points : maxima observés à leur période de retour empirique (Cunnane). Au-delà de $T \approx 40$ ans il n'y a **aucune donnée** : tout ce qui suit est une extrapolation.</span>
+
+## Diagrammes de diagnostic
+
+```{r}
+#| label: diagnostics
+#| fig-height: 4.2
+xs <- sort(x); pe <- pp(n)
+dq <- data.frame(model = quagev(pe, pg), obs = xs)
+dpp <- data.frame(model = cdfgev(xs, pg), emp = pe)
+th <- theme_s(14, "none")
+g1 <- ggplot(dq, aes(model, obs)) + geom_abline(colour = ev$rust, linewidth = .8) +
+  geom_point(colour = ev$river, size = 2.6) + labs(x = "Quantile du modèle", y = "Observé", title = "Diagramme Q-Q") + th
+g2 <- ggplot(dpp, aes(model, emp)) + geom_abline(colour = ev$rust, linewidth = .8) +
+  geom_point(colour = ev$river, size = 2.6) + labs(x = "Probabilité du modèle", y = "Empirique", title = "Diagramme P-P") + th
+g3 <- ggplot(band, aes(T)) + geom_ribbon(aes(ymin = lo, ymax = hi), fill = ev$sky, alpha = .8) +
+  geom_line(aes(y = q), colour = ev$river, linewidth = 1) + geom_point(data = emp, aes(T, Q), colour = ev$ocean, size = 2.2) +
+  scale_x_log10(breaks = c(2, 10, 100, 1000)) + coord_cartesian(ylim = yl_rl) +
+  labs(x = "Période de retour (années)", y = "Niveau de retour", title = "Niveaux de retour") + th
+g4 <- ggplot() + geom_histogram(aes(x = x, y = after_stat(density)), bins = 8, fill = ev$sky, colour = "white") +
+  geom_line(data = dens[dens$m == "GEV", ], aes(z, y), colour = ev$river, linewidth = 1) +
+  labs(x = "Maximum annuel", y = "Densité", title = "Densité") + th
+(g1 + g2) / (g3 + g4)
+```
+
+<span class="small">À lire ensemble : points près de la diagonale et dans la bande. Dans la plage observée l'ajustement tient ; la queue, elle, reste une extrapolation.</span>
+
+## Tests d'adéquation
+
+```{r}
+#| label: gof
+gof_stats <- function(y, cdf) {
+  ys <- sort(y); m <- length(ys); F <- pmin(pmax(cdf(ys), 1e-12), 1 - 1e-12); i <- seq_len(m)
+  D <- max(pmax(i / m - F, F - (i - 1) / m))
+  A <- -m - mean((2 * i - 1) * (log(F) + log(1 - rev(F))))
+  c(D = D, A = A)
+}
+gof_boot <- function(y, fitf, cdff, quaf, nl, B = 500) {
+  obs <- gof_stats(y, function(z) cdff(z, fitf(samlmu(y, nl))))
+  sim <- replicate(B, tryCatch({
+    z <- quaf(runif(length(y)), fitf(samlmu(y, nl)))
+    gof_stats(z, function(w) cdff(w, fitf(samlmu(z, nl))))
+  }, error = function(e) c(NA, NA)))
+  c(obs, pD = mean(sim[1, ] >= obs[1], na.rm = TRUE), pA = mean(sim[2, ] >= obs[2], na.rm = TRUE))
+}
+set.seed(7)
+g_gev <- gof_boot(x, pelgev, cdfgev, quagev, 3)
+g_gum <- gof_boot(x, pelgum, cdfgum, quagum, 2)
+tab <- data.frame(
+  Model = c("GEV", "Gumbel"),
+  D = sp("%.3f", c(g_gev["D"], g_gum["D"])), pD = sp("%.2f", c(g_gev["pD"], g_gum["pD"])),
+  A = sp("%.2f", c(g_gev["A"], g_gum["A"])), pA = sp("%.2f", c(g_gev["pA"], g_gum["pA"])))
+knitr::kable(tab, col.names = c("Loi (L-moments)", "Kolmogorov-Smirnov D", "p-valeur", "Anderson-Darling A²", "p-valeur"), align = "lcccc")
+```
+
+::: {.columns}
+::: {.column width="55%"}
+<span class="small">Les $p$-valeurs viennent d'un **bootstrap paramétrique** qui ré-estime les paramètres à chaque tirage (500 tirages). Une loi est rejetée à 5 % si son $p$ est inférieur à 0,05.</span>
+:::
+::: {.column width="45%"}
+::: {.key .warn}
+Avec 40 valeurs, un test a une puissance **modeste**, surtout dans les queues. « Non rejeté » ne veut pas dire « correct ».
+:::
+:::
+:::
+
+## Quel modèle ? Critères d'information
+
+```{r}
+#| label: aic
+nll <- function(par, type) -sum(devd(x, par[1], par[2], if (type == "GEV") par[3] else 0, type = "GEV", log = TRUE))
+fg <- fevd(x, type = "Gumbel")
+nll_gev <- nll(ml$results$par, "GEV"); nll_gum <- nll(fg$results$par, "Gumbel")
+aic <- function(nl, k) 2 * k + 2 * nl
+bic <- function(nl, k) k * log(n) + 2 * nl
+aicc <- function(nl, k) aic(nl, k) + 2 * k * (k + 1) / (n - k - 1)
+D <- 2 * (nll_gum - nll_gev); pLR <- pchisq(D, 1, lower.tail = FALSE)
+q100_gum_ml <- qevd(.99, fg$results$par[1], fg$results$par[2], 0, type = "GEV")
+tab <- data.frame(
+  Model = c("Gumbel", "GEV"), k = c(2, 3),
+  nll = sp("%.1f", c(nll_gum, nll_gev)),
+  AIC = sp("%.1f", c(aic(nll_gum, 2), aic(nll_gev, 3))),
+  AICc = sp("%.1f", c(aicc(nll_gum, 2), aicc(nll_gev, 3))),
+  BIC = sp("%.1f", c(bic(nll_gum, 2), bic(nll_gev, 3))),
+  q = sp("%.0f", c(q100_gum_ml, q100_ml)))
+knitr::kable(tab, col.names = c("Loi (vraisemblance)", "Paramètres", "−log L", "AIC", "AICc", "BIC", "Q100 (m³/s)"), align = "lcccccc")
+```
+
+- **Test du rapport de vraisemblance** de Gumbel ($\xi = 0$) dans la GEV : $D =$ `r sp("%.2f", D)`, $p =$ `r sp("%.2f", pLR)`.
+- Le critère le plus bas est celui de la **`r ifelse(aicc(nll_gum, 2) < aicc(nll_gev, 3), "Gumbel", "GEV")`** (écart d'AICc : `r sp("%.1f", abs(aicc(nll_gum, 2) - aicc(nll_gev, 3)))`).
+
+::: {.key .warn}
+**Ici la GEV l'emporte** et Gumbel est rejetée au test du rapport de vraisemblance. Imposer $\xi = 0$ fait **surestimer** Q100 de **`r sp("%.0f", 100 * (q100_gum_ml / q100_ml - 1))` %** (vraisemblance). Le critère statistique n'est pourtant pas tout : physique du bassin et information régionale comptent aussi.
+:::
+
+## Mêmes données, quatre lois
+
+::: {.columns}
+::: {.column width="60%"}
+```{r}
+#| label: four
+#| fig-width: 7
+#| fig-height: 4.6
+Tp <- Tgrid
+qs <- q_all(1 - 1 / Tp, par_all)
+dd <- data.frame(T = rep(Tp, 4), Q = unlist(qs), m = rep(c("GEV", "Gumbel", "Logistique gén.", "Pearson III"), each = length(Tp)))
+ggplot(dd, aes(T, Q, colour = m, linetype = m)) +
+  geom_line(linewidth = 1.15) +
+  geom_point(data = emp, aes(T, Q), inherit.aes = FALSE, colour = ev$ocean, size = 2.6) +
+  scale_colour_manual(values = c(GEV = ev$river, Gumbel = ev$rust, `Logistique gén.` = ev$green, `Pearson III` = ev$mute)) +
+  scale_linetype_manual(values = c(GEV = "solid", Gumbel = "solid", `Logistique gén.` = "longdash", `Pearson III` = "dotdash")) +
+  scale_x_log10(breaks = c(2, 5, 10, 20, 50, 100, 200, 500, 1000)) +
+  coord_cartesian(ylim = yl_rl) +
+  labs(x = "Période de retour T (années)", y = expression("Niveau de retour (" * m^3 * "/s)")) +
+  guides(colour = guide_legend(nrow = 1), linetype = guide_legend(nrow = 1))
+```
+:::
+::: {.column width="40%"}
+```{r}
+#| label: t-four
+qq <- function(T) sapply(q_all(1 - 1 / T, par_all), identity)
+tab <- data.frame(T = c(10, 100, 1000), t(round(sapply(c(10, 100, 1000), qq))))
+colnames(tab) <- c("T", "GEV", "Gumbel", "GLO", "P3")
+knitr::kable(tab, align = "ccccc")
+```
+<span class="tiny">Niveaux de retour en m³/s, tous ajustés par L-moments.</span>
+
+::: {.key .warn}
+Les quatre courbes épousent les données et **s'écartent au-delà**. Plus l'extrapolation est lointaine, plus la réponse dépend du modèle, et non des données.
+:::
+:::
+:::
+
+# [Bloc II · Partie 8]{.num} Incertitude et dimensionnement {.part background-color="#0f2a43"}
+
+Un débit de projet sans intervalle n'est qu'une demi-réponse.
+
+## Intervalles de confiance des niveaux de retour
+
+```{r}
+#| label: t-ci
+Tt <- c(10, 20, 50, 100, 200, 1000)
+set.seed(3)
+bt2 <- replicate(1000, tryCatch({
+  y <- quagev(runif(n), pg); quagev(1 - 1 / Tt, pelgev(samlmu(y, 3))) },
+  error = function(e) rep(NA_real_, length(Tt))))
+cl <- apply(bt2, 1, quantile, c(.025, .975), na.rm = TRUE)
+tab <- data.frame(
+  T = Tt, g = sp("%.0f", rl_gum(Tt)), q = sp("%.0f", rl_gev(Tt)),
+  ci = sprintf("%.0f à %.0f", cl[1, ], cl[2, ]),
+  w = sp("± %.0f %%", 100 * (cl[2, ] - cl[1, ]) / 2 / rl_gev(Tt)))
+knitr::kable(tab, col.names = c("T (années)", "Gumbel", "GEV", "Intervalle à 95 % (GEV)", "Demi-largeur"), align = "ccccc")
+```
+
+<span class="small">Bootstrap paramétrique : on simule 1000 échantillons de `r n` valeurs à partir de la GEV ajustée, on les ré-ajuste par L-moments, puis on prend les centiles à 2,5 % et 97,5 %.</span>
+
+::: {.key}
+Le **Q100** vaut `r sp("%.0f", rl_gev(100))` m³/s, mais il pourrait raisonnablement se situer entre `r sp("%.0f", cl[1, 4])` et `r sp("%.0f", cl[2, 4])`. L'intervalle **s'élargit vite** avec $T$.
+:::
+
+## La longueur de la série aide-t-elle ?
+
+```{r}
+#| label: length
+#| fig-height: 2.7
+set.seed(5)
+ns <- c(10, 20, 40, 80, 160, 320)
+res <- do.call(rbind, lapply(ns, function(m) {
+  e <- replicate(800, tryCatch(quagev(.99, pelgev(samlmu(quagev(runif(m), pg), 3))), error = function(e) NA))
+  data.frame(n = m, med = median(e, na.rm = TRUE), lo = quantile(e, .05, na.rm = TRUE), hi = quantile(e, .95, na.rm = TRUE))
+}))
+ggplot(res, aes(factor(n), med)) +
+  geom_hline(yintercept = rl_gev(100), colour = ev$rust, linetype = "dashed", linewidth = .8) +
+  geom_pointrange(aes(ymin = lo, ymax = hi), colour = ev$river, linewidth = 1.2, size = .9) +
+  coord_cartesian(ylim = c(1000, 4000)) +
+  labs(x = "Années de maxima annuels", y = expression("Q"[100] * " estimé (" * m^3 * "/s)"))
+```
+
+<span class="small">Si la GEV ajustée était la vérité (tirets : Q100 = `r sp("%.0f", rl_gev(100))` m³/s) : médiane et plage à 90 % de l'estimation par L-moments pour des séries de longueurs différentes.</span>
+
+::: {.key}
+Avec **10 ans**, l'intervalle est large ; il se resserre lentement : diviser sa largeur par deux demande environ quatre fois plus de données. D'où l'intérêt de la **régionalisation** et des informations historiques.
+:::
+
+## De l'estimation au dimensionnement
+
+::: {.columns}
+::: {.column width="48%"}
+**Quelle période de retour ?** Elle dépend des conséquences d'une défaillance et de la norme en vigueur. Ordres de grandeur :
+
+| Ouvrage | $T$ (années) |
+|:--|:-:|
+| Drainage urbain | 5 à 10 |
+| Buses, petites routes | 25 à 50 |
+| Ponts, digues | 100 |
+| Évacuateurs de barrage | 1000 et plus |
+:::
+::: {.column width="52%"}
+**Que rapporter**
+
+1. L'**estimation** et son **intervalle**.
+2. Le **modèle et la méthode** (GEV par L-moments, $n =$ `r n`).
+3. Les **diagnostics** qui l'appuient.
+4. Les **hypothèses** (stationnarité, longueur de la série).
+
+::: {.key .warn}
+On dimensionne souvent sur la **borne supérieure** de l'intervalle, ou avec une marge de sécurité. Encore faut-il fournir l'intervalle au maître d'ouvrage.
+:::
+:::
+:::
+
+# [Bloc II · Partie 9]{.num} Pics au-dessus d'un seuil {.part background-color="#0f2a43"}
+
+Utiliser toutes les grosses crues, pas seulement la plus forte de chaque année.
+
+## Le modèle POT
+
+On garde les pics indépendants $X$ qui dépassent un seuil $u$. Les excès $X - u$ suivent une **loi de Pareto généralisée** :
+
+$$H(y) = 1 - \left(1 + \frac{\xi\,y}{\sigma}\right)^{-1/\xi}, \qquad y = X - u > 0$$
+
+Si $\lambda$ est le nombre moyen de pics par an, la crue de période de retour $T$ vaut
+
+$$Q_T = u + \frac{\sigma}{\xi}\left[(\lambda T)^{\xi} - 1\right]$$
+
+::: {.columns}
+::: {.column width="50%"}
+::: {.key}
+La forme $\xi$ de la GPD est **la même** que celle de la GEV. Toutes deux décrivent une seule queue.
+:::
+:::
+::: {.column width="50%"}
+::: {.key .warn}
+Deux choix gouvernent tout : le **seuil** $u$ et la règle de **déclustering** qui garde des pics indépendants.
+:::
+:::
+:::
+
+## Choisir le seuil
+
+```{r}
+#| label: threshold
+#| fig-height: 3.9
+us <- seq(300, 1600, by = 50)
+rows <- lapply(us, function(u) {
+  p <- get_peaks(dk$date, dk$Q, u)
+  e <- p$Q - u
+  f <- tryCatch(fevd(p$Q, threshold = u, type = "GP"), error = function(e) NULL)
+  sh <- if (is.null(f)) c(NA, NA) else c(f$results$par[["shape"]], tryCatch(unname(sqrt(diag(parcov.fevd(f)))[2]), error = function(e) NA_real_))
+  data.frame(u = u, mrl = mean(e), mse = sd(e) / sqrt(length(e)), xi = sh[1], xse = sh[2], np = length(e))
+})
+th <- do.call(rbind, rows)
+th$xse[!is.finite(th$xse)] <- NA
+pa <- ggplot(th, aes(u, mrl)) +
+  geom_ribbon(aes(ymin = mrl - 1.96 * mse, ymax = mrl + 1.96 * mse), fill = ev$sky) +
+  geom_line(colour = ev$river, linewidth = 1.1) +
+  geom_vline(xintercept = u0, colour = ev$rust, linetype = "dashed") +
+  labs(x = expression("Seuil u (" * m^3 * "/s)"), y = "Excès moyen", title = "Excès moyen (mean residual life)")
+pb <- ggplot(th, aes(u, xi)) +
+  geom_ribbon(aes(ymin = xi - 1.96 * xse, ymax = xi + 1.96 * xse), fill = ev$sky) +
+  geom_line(colour = ev$river, linewidth = 1.1) +
+  geom_vline(xintercept = u0, colour = ev$rust, linetype = "dashed") +
+  coord_cartesian(ylim = c(-1.6, 1.2)) +
+  labs(x = expression("Seuil u (" * m^3 * "/s)"), y = "Forme ξ", title = "Stabilité de la forme")
+pa + pb
+```
+
+<span class="small">Au-dessus d'un bon seuil, l'excès moyen est **linéaire** en $u$ et la forme est **stable**. Les bandes restent larges. Nous retenons $u =$ `r u0` m³/s (tirets) : `r th$np[th$u == u0]` pics, et une forme $\xi \approx$ `r sp("%.1f", th$xi[th$u == u0])` **négative**, cohérente avec la GEV.</span>
+
+## Déclustering : des pics indépendants seulement
+
+```{r}
+#| label: peaks
+#| fig-height: 3.7
+yrs_obs <- sum(!is.na(dk$Q)) / 365.25
+lam <- nrow(pk) / yrs_obs
+ggplot(dk, aes(date, Q)) +
+  geom_line(colour = ev$grey, linewidth = .3, na.rm = TRUE) +
+  geom_hline(yintercept = u0, colour = ev$river, linetype = "dashed", linewidth = .6) +
+  geom_point(data = pk, colour = ev$rust, size = 2.8) +
+  scale_x_date(date_breaks = "5 years", date_labels = "%Y") +
+  labs(x = NULL, y = expression("Débit journalier (" * m^3 * "/s)"))
+```
+
+<span class="small">Une crue dure plusieurs semaines : des dépassements rapprochés forment un seul événement. Nous gardons le **maximum de chaque groupe** et ouvrons un nouveau groupe après 15 jours sous $u$. Résultat : **`r nrow(pk)` pics** en `r sp("%.1f", yrs_obs)` ans, soit $\lambda =$ `r sp("%.2f", lam)` par an, contre `r n` valeurs pour les maxima annuels : le gain est **mince**, car il n'y a qu'une saison de crue par an.</span>
+
+## POT contre maxima annuels
+
+```{r}
+#| label: potfit
+#| fig-height: 3.8
+gp <- fevd(pk$Q, threshold = u0, type = "GP")
+sg <- gp$results$par[["scale"]]; xg <- gp$results$par[["shape"]]
+rl_pot <- function(T) u0 + sg / xg * ((lam * T)^xg - 1)
+set.seed(13)
+btp <- replicate(500, tryCatch({
+  m <- max(rpois(1, lam * yrs_obs), 4); e <- revd(m, scale = sg, shape = xg, type = "GP")
+  fb <- fevd(u0 + e, threshold = u0, type = "GP")
+  s2 <- fb$results$par[["scale"]]; x2 <- fb$results$par[["shape"]]; l2 <- m / yrs_obs
+  u0 + s2 / x2 * ((l2 * Tgrid)^x2 - 1)
+}, error = function(e) rep(NA_real_, length(Tgrid))))
+cip <- apply(btp, 1, quantile, c(.025, .975), na.rm = TRUE)
+dd <- data.frame(T = Tgrid, pot = rl_pot(Tgrid), lo = cip[1, ], hi = cip[2, ], gev = rl_gev(Tgrid))
+dd <- dd[dd$T >= 1.5, ]
+ggplot(dd, aes(T)) +
+  geom_ribbon(aes(ymin = lo, ymax = hi), fill = ev$rust, alpha = .15) +
+  geom_line(aes(y = pot, colour = "POT (GPD)"), linewidth = 1.2) +
+  geom_line(aes(y = gev, colour = "Maxima annuels (GEV)"), linewidth = 1.2) +
+  geom_point(data = emp, aes(T, Q), colour = ev$ocean, size = 2.6) +
+  scale_colour_manual(values = c(`POT (GPD)` = ev$rust, `Maxima annuels (GEV)` = ev$river)) +
+  scale_x_log10(breaks = c(2, 5, 10, 20, 50, 100, 200, 500, 1000)) +
+  coord_cartesian(ylim = yl_rl) +
+  labs(x = "Période de retour T (années)", y = expression("Niveau de retour (" * m^3 * "/s)"))
+```
+
+<span class="small">GPD au-dessus de $u =$ `r u0` : $\hat\sigma =$ `r sp("%.0f", sg)`, $\hat\xi =$ `r sp("%.2f", xg)`. Zone : intervalle bootstrap à 95 % du POT. Q100 = **`r sp("%.0f", rl_pot(100))`** m³/s par POT (`r sp("%.0f", cip[1, which.min(abs(Tgrid - 100))])` à `r sp("%.0f", cip[2, which.min(abs(Tgrid - 100))])`), contre **`r sp("%.0f", rl_gev(100))`** par maxima annuels GEV.</span>
+
+# [Bloc II · Partie 10]{.num} Tendance et non-stationnarité {.part background-color="#0f2a43"}
+
+La période de retour suppose que le passé représente l'avenir.
+
+## Y a-t-il une tendance ?
+
+```{r}
+#| label: trend
+#| fig-height: 3.7
+tt <- am$year
+dtr <- data.frame(t = tt, q = x)
+ss0 <- ss$estimates
+ggplot(dtr, aes(t, q)) +
+  geom_point(colour = ev$river, size = 3) +
+  geom_abline(intercept = median(x) - ss0 * median(tt), slope = ss0, colour = ev$rust, linewidth = 1.1) +
+  geom_vline(xintercept = am$year[pt$estimate[1]] + .5, linetype = "dashed", colour = ev$mute) +
+  scale_x_continuous(breaks = seq(1960, 2000, 5)) +
+  labs(x = "Année", y = expression("Maximum annuel (" * m^3 * "/s)"))
+```
+
+<span class="small">**Mann-Kendall** : $p =$ `r pf(mk$p.value)`. **Pente de Sen** (<span class="rust">rouge</span>) : `r sp("%.0f", ss0)` m³/s par an. Tirets : rupture de Pettitt (`r am$year[pt$estimate[1]]`). Médiane avant : `r sp("%.0f", median(x[am$year <= am$year[pt$estimate[1]]]))` m³/s, après : `r sp("%.0f", median(x[am$year > am$year[pt$estimate[1]]]))` m³/s. Ce n'est pas du bruit : c'est la **sécheresse sahélienne**, vue dans le débit du Bafing.</span>
+
+## Une GEV non stationnaire
+
+Faisons varier la position dans le temps, $\mu(t) = \mu_0 + \mu_1\, t$, et testons ce modèle contre le modèle stationnaire par un test du rapport de vraisemblance.
+
+```{r}
+#| label: nonstat
+#| fig-height: 2.6
+tc <- tt - mean(tt)
+f0 <- fevd(x, type = "GEV")
+f1 <- fevd(x, location.fun = ~tc, data = data.frame(tc = tc), type = "GEV")
+lr <- lr.test(f0, f1, alpha = .05)
+pr <- f1$results$par
+q100_t <- pr[["mu0"]] + pr[["mu1"]] * tc + pr[["scale"]] / pr[["shape"]] * ((-log(.99))^(-pr[["shape"]]) - 1)
+dnt <- data.frame(t = tt, q = x, r = q100_t)
+ggplot(dnt, aes(t)) +
+  geom_point(aes(y = q), colour = ev$river, size = 2.8) +
+  geom_line(aes(y = r), colour = ev$rust, linewidth = 1.2) +
+  geom_hline(yintercept = rl_gev(100), colour = ev$mute, linetype = "dashed") +
+  scale_x_continuous(breaks = seq(1960, 2000, 5)) +
+  coord_cartesian(ylim = c(0, max(c(x, q100_t, rl_gev(100))) * 1.05)) +
+  labs(x = "Année", y = expression(Q[100] * " (" * m^3 * "/s)"))
+```
+
+<span class="small">Test du rapport de vraisemblance : $p =$ `r pf(lr$p.value)`. <span class="rust">Rouge</span> : le niveau centennal qui suit $\mu(t)$ ; tirets gris : l'estimation stationnaire. Le niveau centennal « effectif » passe de **`r sp("%.0f", q100_t[1])`** m³/s (1961) à **`r sp("%.0f", q100_t[n])`** m³/s (2000).</span>
+
+::: {.key .warn}
+Dans un modèle non stationnaire, « la crue centennale » **n'a pas de valeur unique** : elle dépend de l'année. Rapportez le niveau de retour *effectif* pour l'horizon de projet, ou la probabilité de dépasser un débit fixé pendant la vie de l'ouvrage.
+:::
+
+# [Bloc II · Partie 11]{.num} Conclusion {.part background-color="#0f2a43"}
+
+## Erreurs fréquentes
+
+::: {.cards style="--cols:3"}
+::: {.card}
+[Lacunes silencieuses]{.ct}
+
+Garder une année avec des jours manquants en saison de crue peut sous-estimer son maximum et biaiser les estimations vers le bas.
+:::
+::: {.card}
+[Un modèle, aucun contrôle]{.ct}
+
+Ajuster seulement une Gumbel parce qu'elle est simple. Comparez les familles et **regardez la queue**.
+:::
+::: {.card}
+[Trop croire les p-valeurs]{.ct}
+
+Un ajustement « non rejeté » n'est pas prouvé. Avec une dizaine de valeurs, les tests ont très peu de puissance.
+:::
+::: {.card}
+[Le test KS naïf]{.ct}
+
+Utiliser la table standard de KS avec des paramètres estimés donne des p-valeurs trop grandes.
+:::
+::: {.card}
+[Extrapoler trop loin]{.ct}
+
+Annoncer Q1000 à partir de 40 ans. Dites plutôt la part des données et la part du modèle dans la réponse.
+:::
+::: {.card}
+[Un chiffre sans intervalle]{.ct}
+
+Un débit de projet est une plage. Cacher l'intervalle, c'est cacher le risque.
+:::
+:::
+
+## La démarche complète en un coup d'œil
+
+::: {.steps}
+::: {.step .on}
+**1 · Échantillonner**
+AMAX sur années complètes, POT avec règle de déclustering
+:::
+::: {.step .on}
+**2 · Vérifier**
+Tests d'indépendance, de tendance et de rupture
+:::
+::: {.step .on}
+**3 · Ajuster**
+GEV, Gumbel, GLO, P3 par L-moments et vraisemblance
+:::
+::: {.step .on}
+**4 · Évaluer**
+P-P, Q-Q, niveaux de retour, test AD, AIC
+:::
+::: {.step .on}
+**5 · Prédire**
+Niveaux de retour avec intervalles, AMAX contre POT
+:::
+:::
+
+::: {.key}
+**Comment la crue centennale a bougé en chemin** (m³/s) : Gumbel `r sp("%.0f", rl_gum(100))` · GEV par L-moments `r sp("%.0f", rl_gev(100))` · GEV par vraisemblance `r sp("%.0f", q100_ml)` · POT `r sp("%.0f", rl_pot(100))` · GEV non stationnaire, dernière année `r sp("%.0f", q100_t[n])`.
+:::
+
+Cinq analyses défendables, cinq chiffres différents : l'écart vient moins de la longueur de la série que de la **loi choisie** et de la **stationnarité**. Le savoir-faire n'est pas de trouver *la* réponse, mais d'**en justifier une et d'en donner l'incertitude**.
+
+## Exercice
+
+::: {.columns}
+::: {.column width="55%"}
+::: {.small}
+Prenez une chronique de débits de votre choix (une autre station de votre bassin, ou une autre période) et rédigez un court rapport reproductible avec Quarto.
+
+1. Extraire les **maxima annuels** et les **pics au-dessus d'un seuil** ; documenter les lacunes écartées.
+2. Tester l'indépendance, la tendance et la rupture.
+3. Ajuster **Gumbel et GEV** par L-moments et par maximum de vraisemblance.
+4. Produire les **quatre diagrammes de diagnostic**, un test d'adéquation et l'AIC/BIC.
+5. Estimer **Q10, Q50 et Q100 avec intervalles à 95 %**, et comparer AMAX et POT.
+6. Recommander un débit de projet et **défendre ce choix** en un paragraphe.
+:::
+:::
+::: {.column width="45%"}
+::: {.key .good}
+**La notation porte sur l'argumentation**, pas sur le code : le choix du modèle découle-t-il des diagnostics ? L'incertitude est-elle donnée ? Les limites des données sont-elles dites ouvertement ?
+:::
+::: {.key}
+Un tutoriel R pas à pas (sur une autre série) figure dans le [tutoriel pratique](../extreme-value/index.fr.qmd){target="_blank"}.
+:::
+:::
+:::
+
+## Messages à retenir
+
+::: {.cards style="--cols:2"}
+::: {.card}
+[1 · La période de retour est une probabilité]{.ct}
+
+$T$ ans signifie $1/T$ par an, et 26 % de chances de survenir en 30 ans pour $T = 100$.
+:::
+::: {.card}
+[2 · La queue décide]{.ct}
+
+La forme $\xi$ commande les grosses crues, et c'est le paramètre le moins certain.
+:::
+::: {.card}
+[3 · Méthode et modèle font partie du résultat]{.ct}
+
+Estimateur, loi et échantillonnage déplacent chacun Q100. Indiquez-les.
+:::
+::: {.card}
+[4 · Toujours donner l'intervalle]{.ct}
+
+Extrapoler au-delà de la chronique est surtout une hypothèse de modélisation. L'intervalle dit dans quelle mesure.
+:::
+:::
+
+## Références
+
+::: {.refs}
+- Chow, V. T., Maidment, D. R. et Mays, L. W. (1988). *Applied Hydrology*. McGraw-Hill.
+- Coles, S. (2001). *An Introduction to Statistical Modeling of Extreme Values*. Springer.
+- Cunnane, C. (1978). Unbiased plotting positions: a review. *Journal of Hydrology*, 37, 205-222.
+- England, J. F. et al. (2019). *Guidelines for determining flood flow frequency: Bulletin 17C*. U.S. Geological Survey, Techniques and Methods 4-B5.
+- Gilleland, E. et Katz, R. W. (2016). extRemes 2.0: an extreme value analysis package in R. *Journal of Statistical Software*, 72(8), 1-39.
+- Hosking, J. R. M. (1990). L-moments: analysis and estimation of distributions using linear combinations of order statistics. *Journal of the Royal Statistical Society B*, 52(1), 105-124.
+- Hosking, J. R. M. et Wallis, J. R. (1997). *Regional Frequency Analysis: An Approach Based on L-moments*. Cambridge University Press.
+- Katz, R. W., Parlange, M. B. et Naveau, P. (2002). Statistics of extremes in hydrology. *Advances in Water Resources*, 25, 1287-1304.
+- Milly, P. C. D. et al. (2008). Stationarity is dead: whither water management? *Science*, 319, 573-574.
+- Stedinger, J. R., Vogel, R. M. et Foufoula-Georgiou, E. (1993). Frequency analysis of extreme events. Dans *Handbook of Hydrology*, chapitre 18. McGraw-Hill.
+:::
+
+## Merci
+
+::: {.columns}
+::: {.column width="55%"}
+Questions et discussion.
+
+::: {.key}
+**Tutoriel pratique** (code R, sur une autre série) : [Introduction à l'analyse des valeurs extrêmes](../extreme-value/index.fr.qmd){target="_blank"}, développé avec Y. Tramblay (IRD).
+:::
+:::
+::: {.column width="45%"}
+**S. Bassirou Diop**\
+Hydrologue, assistanat de recherche (IMT Alès, Espace-Dev)
+
+<span class="small">Cours du Master OA2C (Océan, Atmosphère, Climat et Chimie de l'eau), UFR SAT, Université Gaston Berger, Saint-Louis, Sénégal.</span>
+:::
+:::

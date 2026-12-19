@@ -4,6 +4,10 @@ description: "A hands-on course from your first lines of Python to a land cover 
 image: hero.webp
 ---
 
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[Français](index.fr.qmd){lang=fr hreflang=fr}
+:::
+
 ::: {.hero-split}
 ::: {.course-hero}
 [Open course · Remote sensing]{.kicker}

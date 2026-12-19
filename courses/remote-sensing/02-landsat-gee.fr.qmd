@@ -1,0 +1,552 @@
+---
+pagetitle: "Images Landsat avec Google Earth Engine | Cours de télédétection"
+description: "Comprendre les données Landsat et construire des composites annuels sans nuages avec Google Earth Engine."
+lang: fr
+---
+
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[English](02-landsat-gee.qmd){lang=en hreflang=en}
+:::
+
+::: {.course-top}
+[Cours de télédétection · Chapitre 2 sur 5]{.kicker}
+
+# Images Landsat avec Google Earth Engine
+
+::: {.lead-in}
+Construire des composites annuels sans nuages à partir de Landsat 5, 7 et 8 pour 1985 à 2025, prêts pour l'analyse spectrale et la cartographie de l'occupation du sol.
+:::
+:::
+
+## Introduction
+
+Ce chapitre met en place une chaîne de traitement complète pour télécharger des images **Landsat** (Collection 2, Level-2 *Surface Reflectance*, réflectance de surface) via **Google Earth Engine** (GEE) sur une zone d'étude de votre choix. Pour chaque année clé (1985, 1995, 2005, 2015 et 2025), nous produisons un **composite médian annuel** qui est :
+
+- débarrassé des nuages et des ombres de nuages,
+- converti des entiers stockés en réflectance de surface,
+- découpé à la zone d'étude,
+- exporté en GeoTIFF dans une projection adaptée à la mesure des surfaces.
+
+Les étapes sont les suivantes :
+
+1. Comprendre ce que contient une image Landsat.
+2. Masquer les nuages avec la bande `QA_PIXEL`, ce qui revient à travailler avec des **bits**.
+3. Convertir les valeurs brutes en réflectance.
+4. Harmoniser les bandes de Landsat 5, 7 et 8.
+5. Télécharger automatiquement les composites.
+6. Vérifier les résultats.
+
+::: {.callout-note title="Vous n'avez pas besoin d'un compte Earth Engine pour continuer"}
+Les blocs de code de ce chapitre qui communiquent avec Earth Engine sont affichés mais pas exécutés ici, car ils nécessitent votre propre compte. Les cinq composites qu'ils produisent se trouvent dans le [paquet de données](index.fr.qmd#data) du cours : vous pouvez donc poursuivre avec les chapitres suivants dans les deux cas.
+:::
+
+## Que contient une image Landsat ?
+
+### Le programme Landsat
+
+Landsat est la plus longue série continue d'observation de la Terre depuis l'espace. Nous utilisons trois missions :
+
+| Mission | Capteur | Période | Résolution spatiale | Profondeur de bits |
+|---|---|---|---|---|
+| Landsat 5 | TM (Thematic Mapper) | 1984–2013 | 30 m | 8 bits |
+| Landsat 7 | ETM+ (Enhanced Thematic Mapper Plus) | 1999–2022 | 30 m | 8 bits |
+| Landsat 8 | OLI / TIRS | 2013–aujourd'hui | 30 m | 12 bits |
+
+Landsat 9, lancé en 2021, embarque les mêmes capteurs que Landsat 8 et n'est pas utilisé ici.
+
+::: {.callout-warning title="Landsat 7 et le correcteur de ligne de balayage"}
+Depuis mai 2003, le correcteur de ligne de balayage (SLC) de Landsat 7 est en panne. Toutes les scènes ultérieures présentent des bandes de données manquantes qui couvrent environ un cinquième de leur surface. Un composite médian sur une année entière comble la plupart des lacunes, mais pour 2005 Landsat 5 est le meilleur choix. Le fichier de 2005 des données du cours provient de Landsat 7, ce que vous verrez sous forme de légères rayures sur la figure ci-dessous.
+:::
+
+### Quatre types de résolution
+
+Le mot « résolution » désigne quatre choses différentes en télédétection :
+
+| Résolution | Question à laquelle elle répond | Landsat |
+|---|---|---|
+| **Spatiale** | Quelle est la taille d'un pixel au sol ? | 30 m |
+| **Spectrale** | Combien de bandes de longueurs d'onde, et quelle est leur finesse ? | 7 à 11 bandes |
+| **Temporelle** | À quelle fréquence le même endroit est-il imagé ? | 16 jours par satellite (8 jours avec Landsat 8 et 9 ensemble) |
+| **Radiométrique** | Combien de niveaux de luminosité peut-on enregistrer ? | 256 (8 bits) ou 4096 (12 bits) |
+
+### Les bandes des collections Level-2
+
+Chaque bande enregistre l'énergie réfléchie dans un intervalle de longueurs d'onde. Les numéros de bande **ne sont pas** les mêmes d'un satellite à l'autre :
+
+| Rôle | Longueur d'onde (µm) | Landsat 5 et 7 | Landsat 8 | Usage principal |
+|---|---|---|---|---|
+| Côtier / aérosols | 0,43–0,45 | aucune | `SR_B1` | Eaux côtières, aérosols |
+| Bleu | 0,45–0,52 | `SR_B1` | `SR_B2` | Eau, atmosphère |
+| Vert | 0,52–0,60 | `SR_B2` | `SR_B3` | Végétation saine, turbidité |
+| Rouge | 0,63–0,69 | `SR_B3` | `SR_B4` | Absorption de la chlorophylle, sol nu |
+| Proche infrarouge (PIR) | 0,76–0,90 | `SR_B4` | `SR_B5` | Biomasse végétale, limite terre/eau |
+| Infrarouge à ondes courtes 1 (SWIR1) | 1,55–1,75 | `SR_B5` | `SR_B6` | Humidité du sol et de la végétation |
+| Infrarouge à ondes courtes 2 (SWIR2) | 2,08–2,35 | `SR_B7` | `SR_B7` | Minéraux, zones brûlées |
+| Thermique | 10,4–12,5 | `ST_B6` | `ST_B10` | Température de surface |
+
+Les longueurs d'onde sont approximatives et diffèrent de quelques centièmes de micromètre selon les capteurs. Les collections Level-2 n'incluent ni la bande panchromatique (15 m) ni les bandes cirrus, et la bande thermique est rééchantillonnée à 30 m.
+
+Les composites colorés typiques combinent trois bandes :
+
+| Composite | Bandes (affichage R-V-B) | Ce que l'on voit |
+|---|---|---|
+| **Vraies couleurs** (RVB) | Rouge, Vert, Bleu | Aspect naturel |
+| **Fausses couleurs** (PIR-R-V) | PIR, Rouge, Vert | Végétation en rouge vif, eau sombre |
+| **SWIR** | SWIR2, PIR, Rouge | Zones brûlées en rouge et orange, végétation verte |
+| **Géologie** | SWIR2, SWIR1, Rouge | Contrastes de roches et d'argiles |
+
+## Configurer Earth Engine
+
+1. Créez un compte gratuit à usage non commercial sur [earthengine.google.com](https://earthengine.google.com/).
+2. Créez un **projet Google Cloud** et enregistrez-le pour Earth Engine. Notez son identifiant.
+3. Dans Python, authentifiez-vous une fois (une fenêtre de navigateur s'ouvre), puis initialisez avec votre projet :
+
+```{.python}
+import os
+import ee
+import geemap
+import geopandas as gpd
+
+ee.Authenticate()                              # nécessaire seulement la première fois
+ee.Initialize(project="votre-id-de-projet-cloud")
+```
+
+::: {.callout-warning title="Gardez l'identifiant de votre projet privé"}
+Ne publiez pas l'identifiant de votre projet cloud dans des carnets ou des rapports. Lisez-le plutôt depuis une variable d'environnement ou un fichier de configuration séparé.
+:::
+
+## Comment fonctionne Earth Engine
+
+Avant de lire le code, voici les quelques idées à l'origine de Google Earth Engine (GEE). Elles expliquent pourquoi le code a cette forme.
+
+### Le calcul se fait sur les serveurs de Google
+
+GEE est un catalogue de données satellite **et** les ordinateurs pour les traiter. Votre script Python ne télécharge pas de scènes Landsat : il envoie des *instructions*, et les serveurs de Google les exécutent. Des objets comme `ee.Image` ou `ee.ImageCollection` ne sont que des **descriptions** de ce que vous voulez, et rien n'est calculé tant que vous ne demandez pas un résultat, par exemple en exportant une image. C'est pourquoi nous pouvons décrire le traitement de quarante ans d'images en quelques lignes.
+
+Une conséquence : dans GEE, vous ne pouvez pas utiliser `if`, `for` ou NumPy sur ces objets. Vous utilisez les méthodes propres à GEE (`.filterDate()`, `.map()`, `.median()`...), qui s'exécutent sur le serveur.
+
+### Les principaux objets
+
+| Objet | Ce que c'est | Exemple |
+|---|---|---|
+| `ee.Image` | Une image, avec une ou plusieurs bandes nommées | Une scène Landsat |
+| `ee.ImageCollection` | Une pile d'images | Toutes les scènes Landsat 8 |
+| `ee.Geometry` | Une forme sur la Terre | Notre zone d'étude |
+
+### Lire un nom de collection
+
+Chaque jeu de données du catalogue a un identifiant. Prenons `"LANDSAT/LT05/C02/T1_L2"` :
+
+| Partie | Signification |
+|---|---|
+| `LANDSAT` | Le programme |
+| `LT05` | Le capteur : **L**andsat, **T**M (Thematic Mapper), satellite numéro **05**. `LE07` est l'ETM+ de Landsat 7 et `LC08` les instruments OLI/TIRS de Landsat 8 |
+| `C02` | **Collection 2**, le traitement actuel de toute l'archive |
+| `T1` | **Tier 1** : les images de la plus haute qualité, bien localisées et adaptées à l'analyse de séries temporelles. Les images Tier 2 ont une moindre précision géométrique |
+| `L2` | **Level 2** : réflectance de surface et température de surface, avec la correction atmosphérique déjà appliquée |
+
+Vous pouvez parcourir le catalogue, avec la description de chaque bande, dans le [catalogue de données d'Earth Engine](https://developers.google.com/earth-engine/datasets).
+
+### Le schéma que nous suivons
+
+Presque tous les scripts GEE sont une chaîne d'étapes appliquées à une collection :
+
+```text
+ImageCollection  ->  filterBounds   (only images that cover the study area)
+                 ->  filterDate     (only one year)
+                 ->  map(...)       (apply a function to every image: mask, convert)
+                 ->  select(...)    (keep and rename bands)
+                 ->  median()       (collapse the collection into ONE image)
+                 ->  clip(roi)      (cut it to the study area)
+                 ->  export
+```
+
+`.map(fonction)` applique une fonction à **chaque image de la collection**. `.median()` réduit ensuite toute la pile d'images à une seule image, pixel par pixel.
+
+## L'API Python d'Earth Engine et geemap
+
+Earth Engine a d'abord été conçu pour être utilisé depuis une page web, l'*éditeur de code*, avec le langage JavaScript. Le même service peut être piloté depuis Python grâce à deux paquets que nous avons installés au chapitre 1. Ce sont des outils différents, et il est utile de savoir ce que fait chacun.
+
+### `earthengine-api` : le lien officiel avec les serveurs
+
+Le paquet s'installe sous le nom `earthengine-api` et s'importe sous le nom **`ee`**. Il est publié par Google et c'est la **seule** chose qui communique avec Earth Engine. Il fournit :
+
+- les objets de la section précédente (`ee.Image`, `ee.ImageCollection`, `ee.Geometry`...) et toutes leurs méthodes ;
+- l'authentification et la connexion à votre compte : `ee.Authenticate()` et `ee.Initialize()`.
+
+Il suffit pour faire tout le traitement, mais reste austère : il n'a pas de carte, et déplacer un fichier de votre ordinateur vers Earth Engine, ou l'inverse, demande un peu de travail.
+
+### `geemap` : une couche conviviale par-dessus
+
+**geemap** est un paquet distinct, libre, écrit par Qiusheng Wu et non par Google. Il est construit **au-dessus de** `ee` : il a besoin de `earthengine-api` pour fonctionner et l'appelle en coulisses. Il ajoute ce qui manque au paquet officiel :
+
+| Besoin | Outil | Exemple dans ce chapitre |
+|---|---|---|
+| Se connecter à Earth Engine | `ee` | `ee.Initialize(project=...)` |
+| Décrire le traitement | `ee` | `ee.ImageCollection(...).filterDate(...).median()` |
+| Afficher des données sur une carte interactive | `geemap` | `geemap.Map()` |
+| Convertir un GeoPackage ou un GeoDataFrame en géométrie Earth Engine | `geemap` | `geemap.gdf_to_ee(roi_gdf)` |
+| Télécharger une image en GeoTIFF | `geemap` | `geemap.ee_export_image(...)` |
+
+```text
+Your Python script
+   |-- geemap : maps, file conversions, easy export
+   |      |
+   |      v  (calls)
+   |-- ee (earthengine-api) -------> Google Earth Engine servers
+```
+
+En bref : **`ee` fait le travail, `geemap` le rend plus confortable.** En pratique, nous importons toujours les deux, et nous utilisons `ee` pour le traitement et `geemap` pour les cartes et les fichiers. On pourrait se passer de `geemap`, mais le code serait plus long.
+
+::: {.callout-note title="Où l'API Python diffère des exemples JavaScript"}
+De nombreux exemples trouvés en ligne sont écrits pour l'éditeur de code JavaScript. Les méthodes portent les mêmes noms en Python, mais la syntaxe change un peu : Python écrit `True` et `None`, utilise des arguments en `snake_case` dans certaines fonctions utilitaires, et exige le préfixe `ee.` et des clés entre guillemets dans les dictionnaires. Soyez prudent en copiant du code d'un langage à l'autre.
+:::
+
+## Charger la zone d'étude
+
+La zone d'étude est un polygone stocké dans un GeoPackage. Earth Engine travaille en longitude et latitude ; nous le convertissons donc en `EPSG:4326` avant de l'envoyer à Earth Engine.
+
+```{.python}
+study_area = "data/study_area/study_area.gpkg"
+out_dir = "data/images_landsat"
+
+roi_gdf = gpd.read_file(study_area).to_crs(4326)
+roi = geemap.gdf_to_ee(roi_gdf).geometry()
+
+m = geemap.Map()
+m.add_gdf(roi_gdf, layer_name="Zone d'étude")
+m.center_object(roi, zoom=12)
+m
+```
+
+## Masquer les nuages
+
+Les nuages et leurs ombres ne reflètent rien d'utile sur le sol. S'ils restaient, ils fausseraient les indices spectraux, la classification et toute analyse dans le temps.
+
+Landsat Collection 2 fournit une bande de qualité, **`QA_PIXEL`**, qui stocke plusieurs réponses oui/non sur chaque pixel dans un seul entier de 16 bits. Pour l'utiliser, nous devons comprendre les **bits**.
+
+### Les bits, pas à pas
+
+#### Une rangée d'interrupteurs
+
+Un **bit** est la plus petite unité d'information : il vaut soit **0** (éteint) soit **1** (allumé), comme un interrupteur. Un ordinateur stocke un nombre sous la forme d'une rangée d'interrupteurs, et chaque interrupteur a un poids.
+
+Vous utilisez déjà cette idée tous les jours, avec dix chiffres. Dans 425, chaque position vaut dix fois la précédente :
+
+$$425 = 4 \times 100 + 2 \times 10 + 5 \times 1$$
+
+Le **binaire** fonctionne de la même façon, mais avec seulement deux chiffres, et chaque position vaut **deux fois** la précédente : 1, 2, 4, 8, 16, 32, 64, 128... Un chiffre 1 signifie « compter ce poids », un chiffre 0 « l'ignorer ». Les positions sont numérotées **à partir de la droite, en commençant à 0**.
+
+| Position | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|---|---|
+| Poids | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
+| Bit de **42** | 0 | 0 | 1 | 0 | 1 | 0 | 1 | 0 |
+
+#### Lire un nombre binaire
+
+Additionnez les poids des positions allumées. Pour `00101010`, les interrupteurs allumés sont les positions 5, 3 et 1, dont les poids sont 32, 8 et 2 :
+
+$$32 + 8 + 2 = 42$$
+
+#### Écrire un nombre en binaire
+
+Parcourez les poids du plus grand au plus petit. Si un poids tient dans ce qui reste, allumez-le et soustrayez-le. Voici 13 :
+
+| Poids | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
+|---|---|---|---|---|---|---|---|---|
+| Tient dans le reste ? | non | non | non | non | oui (13 − 8 = 5) | oui (5 − 4 = 1) | non | oui (1 − 1 = 0) |
+| Bit | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 1 |
+
+Donc 13 s'écrit `00001101`. Les zéros à gauche ne changent rien, tout comme 0013 vaut toujours 13 : ils servent seulement à fixer la largeur à 8 positions pour que les nombres s'alignent. Sans eux, 13 s'écrit simplement `1101`.
+
+Python fait la conversion pour vous dans les deux sens :
+
+```{python}
+print(format(13, "08b"))        # nombre -> texte binaire, sur 8 positions
+print(int("00001101", 2))       # texte binaire -> nombre
+```
+
+Le bloc suivant parcourt une par une les 8 positions de 42, pour que vous voyiez quels interrupteurs sont allumés :
+
+```{python}
+n = 42
+for position in range(7, -1, -1):
+    weight = 2 ** position
+    bit = n >> position & 1
+    print(f"position {position}  poids {weight:>3}  bit {bit}")
+print("Somme des poids allumés :", 2**5 + 2**3 + 2**1)
+```
+
+#### Pourquoi les satellites utilisent-ils des bits ?
+
+Landsat doit répondre à de nombreuses questions oui/non sur chaque pixel : est-ce un nuage ? une ombre ? de la neige ? de l'eau ? Au lieu de stocker un nombre pour chaque question, il **regroupe toutes les réponses dans un seul entier** : une question par bit. `QA_PIXEL` est stocké sur **16 bits**, un seul nombre peut donc contenir jusqu'à 16 réponses. Nous n'avons besoin que des huit premières positions dans ce cours.
+
+#### Tester un bit
+
+Pour savoir si un interrupteur est allumé, il nous faut deux outils.
+
+Le **décalage (`>>`)** déplace tous les bits vers la droite. Après `n >> 3`, le bit qui était en position 3 se trouve en position 0, la dernière place. Pour 42 :
+
+```{python}
+print(format(42, "08b"), " <- 42")
+print(format(42 >> 3, "08b"), " <- 42 >> 3  (tout est décalé de 3 places vers la droite)")
+```
+
+Le **ET (`&`)** compare deux nombres bit à bit et ne garde un 1 que là où les deux ont un 1. Écrit `& 1`, il garde **seulement le dernier bit** et efface tous les autres. Ensemble, `n >> position & 1` répond à « l'interrupteur à cette position est-il allumé ? », avec 1 pour oui et 0 pour non. C'est exactement ce que faisait la boucle ci-dessus.
+
+Il existe une seconde méthode, qui teste plusieurs interrupteurs d'un coup. Le **décalage à gauche (`<<`)** construit un nombre dont un seul interrupteur est allumé, qui joue le rôle de lampe de poche sur cette position. Ensuite, `&` indique si cet interrupteur est allumé dans notre nombre :
+
+```{python}
+for position in (1, 3, 4):
+    print(f"1 << {position} = {1 << position:>2}  ->  {format(1 << position, '08b')}")
+
+pixel_value = 24                      # 00011000 : les interrupteurs 3 et 4 sont allumés
+print(format(pixel_value, "08b"))
+print("bit 3 allumé ?", (pixel_value & (1 << 3)) != 0)
+print("bit 2 allumé ?", (pixel_value & (1 << 2)) != 0)
+```
+
+Un pixel dont le `QA_PIXEL` vaut 24 est donc à la fois un nuage (bit 3) et une ombre de nuage (bit 4).
+
+### Les bits de QA_PIXEL
+
+| Bit | Signification | Bit | Signification |
+|---|---|---|---|
+| 0 | Remplissage (pas de données) | 5 | Neige |
+| 1 | Nuage dilaté | 6 | Dégagé |
+| 2 | Cirrus (Landsat 8 et 9) | 7 | Eau |
+| 3 | **Nuage** | 8–15 | Niveaux de confiance |
+| 4 | **Ombre de nuage** | | |
+
+Nous écartons un pixel s'il s'agit d'un nuage (3), d'une ombre de nuage (4), s'il est voisin d'un nuage (1) ou s'il s'agit d'un cirrus (2). Le décodage ci-dessous s'exécute en Python pur sur quelques valeurs inventées :
+
+```{python}
+BITS = {1: "nuage dilaté", 2: "cirrus", 3: "nuage", 4: "ombre de nuage", 5: "neige", 6: "dégagé", 7: "eau"}
+
+def decode(value):
+    return [name for bit, name in BITS.items() if value >> bit & 1]
+
+def pixel(*bits):
+    return sum(1 << b for b in bits)
+
+MASK = pixel(1, 2, 3, 4)          # bits à rejeter
+print("Valeur du masque :", MASK, "=", format(MASK, "05b"))
+
+for label, value in {"sol dégagé": pixel(6), "nuage": pixel(3), "ombre": pixel(4),
+                     "bord de nuage": pixel(1, 3), "eau": pixel(6, 7)}.items():
+    keep = (value & MASK) == 0
+    print(f"{label:<13} value={value:>3}  flags={decode(value)}  kept={keep}")
+```
+
+## Convertir en réflectance
+
+Le capteur enregistre d'abord un **compte numérique** (*digital number*, DN) : un entier produit par son électronique, qui n'est ni une température, ni une énergie, ni une réflectance. Le *calibrage* transforme les DN en grandeurs physiques.
+
+Dans Landsat Collection 2 Level-2, le produit de réflectance de surface est déjà corrigé des effets atmosphériques mais stocké sous forme d'entiers mis à l'échelle pour gagner de la place. Une transformation linéaire permet de retrouver la réflectance :
+
+$$
+\text{réflectance} = \text{DN} \times 0.0000275 - 0.2
+$$
+
+Le **facteur d'échelle** (0,0000275) ramène les entiers dans l'intervalle 0–1, et le **décalage** (−0,2) translate les valeurs. Les deux sont identiques pour les trois capteurs, et ne s'appliquent qu'aux bandes `SR_B*`.
+
+## Harmoniser les bandes
+
+Chaque capteur a sa propre numérotation de bandes ; nous utilisons donc un dictionnaire qui associe les noms standards (`Blue`, `Green`, `Red`, `NIR`, `SWIR1`, `SWIR2`) à la bonne bande de chaque capteur. Les collections figurent dans le catalogue Earth Engine : [Landsat 5](https://developers.google.com/earth-engine/datasets/catalog/LANDSAT_LT05_C02_T1_L2), [Landsat 7](https://developers.google.com/earth-engine/datasets/catalog/LANDSAT_LE07_C02_T1_L2) et [Landsat 8](https://developers.google.com/earth-engine/datasets/catalog/LANDSAT_LC08_C02_T1_L2).
+
+```{.python}
+SCALE, OFFSET = 0.0000275, -0.2
+CLOUD_BITS = (1 << 1) | (1 << 2) | (1 << 3) | (1 << 4)   # = 30
+
+# Pour chaque capteur : la collection à lire, et la bande qui contient chaque couleur
+SENSORS = {
+    "05": {"collection": "LANDSAT/LT05/C02/T1_L2",       # Landsat 5, Collection 2, Tier 1, Level 2
+           "bands": {"Blue": "SR_B1", "Green": "SR_B2", "Red": "SR_B3",
+                     "NIR": "SR_B4", "SWIR1": "SR_B5", "SWIR2": "SR_B7"}},
+    "07": {"collection": "LANDSAT/LE07/C02/T1_L2",
+           "bands": {"Blue": "SR_B1", "Green": "SR_B2", "Red": "SR_B3",
+                     "NIR": "SR_B4", "SWIR1": "SR_B5", "SWIR2": "SR_B7"}},
+    "08": {"collection": "LANDSAT/LC08/C02/T1_L2",
+           "bands": {"Blue": "SR_B2", "Green": "SR_B3", "Red": "SR_B4",
+                     "NIR": "SR_B5", "SWIR1": "SR_B6", "SWIR2": "SR_B7"}},
+}
+```
+
+## Une fonction qui construit un composite
+
+La fonction ci-dessous fait tout en un seul appel, et renvoie le composite sous forme d'image Earth Engine.
+
+| Paramètre | Type | Description |
+|---|---|---|
+| `roi` | `ee.Geometry` | Zone d'étude, utilisée pour filtrer et découper |
+| `year` | `int` | Année visée, du 1er janvier au 31 décembre |
+| `sensor` | `str` | `"05"`, `"07"` ou `"08"` : sélectionne la collection et les bandes |
+| `out_dir` | `str` | Dossier du GeoTIFF de sortie |
+| `crs` | `str` | Projection du fichier exporté |
+
+Elle suit six étapes.
+
+1. **Filtrer** la collection sur la zone d'étude et l'année. Sans filtre, la requête serait impossible.
+2. **Masquer** les pixels nuageux. Les pixels masqués sont simplement ignorés par la suite.
+3. **Convertir** en réflectance.
+4. **Renommer** les bandes avec les noms standards.
+5. **Prendre la médiane** de chaque pixel sur l'année. La médiane est robuste aux nuages résiduels et aux valeurs aberrantes, et donne une image représentative. Les valeurs masquées sont ignorées :
+
+```{python}
+import numpy as np
+
+# Un pixel vu à trois dates. NaN = masqué par le masque de nuages.
+dates = np.array([[0.12, np.nan, 0.18, 0.15],     # janvier
+                  [0.14, 0.11, np.nan, 0.16],     # avril
+                  [0.13, 0.10, 0.17, np.nan]])    # août
+print(np.nanmedian(dates, axis=0))
+```
+
+6. **Découper et exporter** en GeoTIFF avec `geemap.ee_export_image`.
+
+::: {.callout-important title="Exporter dans une projection métrique et adaptée aux surfaces"}
+La sortie est exportée en **UTM zone 28N** (`EPSG:32628`), qui convient à Saint-Louis. La projection Web Mercator (`EPSG:3857`) est courante dans les cartes web mais elle étire distances et surfaces : à 16° N, un pixel « de 30 m » ne couvre qu'environ 28,8 m au sol, de sorte que les surfaces calculées à partir de comptages de pixels seraient surestimées d'environ 8 %. Pour les surfaces, utilisez toujours une projection à unités métriques adaptée à votre région (le bon fuseau UTM, ou une projection équivalente).
+:::
+
+```{.python}
+def landsat_composite(roi, year, sensor, out_dir=".", crs="EPSG:32628", scale=30):
+    cfg = SENSORS[sensor]
+
+    def mask_clouds(image):
+        qa = image.select("QA_PIXEL")
+        return image.updateMask(qa.bitwiseAnd(CLOUD_BITS).eq(0))
+
+    def to_reflectance(image):
+        optical = image.select("SR_B.*").multiply(SCALE).add(OFFSET)
+        return image.addBands(optical, overwrite=True)
+
+    composite = (
+        ee.ImageCollection(cfg["collection"])
+        .filterBounds(roi)
+        .filterDate(f"{year}-01-01", f"{year + 1}-01-01")
+        .map(mask_clouds)
+        .map(to_reflectance)
+        .select(list(cfg["bands"].values()), list(cfg["bands"].keys()))
+        .median()
+        .clip(roi)
+    )
+
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, f"L{sensor}_{year}.tif")
+    geemap.ee_export_image(composite, filename=path, scale=scale,
+                           region=roi, crs=crs, file_per_band=False)
+    return composite
+```
+
+### Lire la fonction ligne par ligne
+
+| Code | Ce qu'il fait |
+|---|---|
+| `SENSORS[sensor]` | Choisit la collection et les noms de bandes du satellite retenu |
+| `ee.ImageCollection(cfg["collection"])` | Ouvre toute la collection, par exemple chaque scène Landsat 5 jamais acquise. Rien n'est téléchargé |
+| `.filterBounds(roi)` | Garde les scènes qui recouvrent la zone d'étude |
+| `.filterDate(start, end)` | Garde les scènes d'une année. La date de fin est **exclue**, donc `year + 1` donne le 1er janvier de l'année suivante |
+| `.map(mask_clouds)` | Exécute le masque de nuages sur chaque image |
+| `qa.bitwiseAnd(CLOUD_BITS).eq(0)` | La version côté serveur de `value & 30 == 0` : vrai là où aucun des quatre bits de nuage n'est allumé |
+| `image.updateMask(...)` | Marque comme *masqués* les pixels où le test est faux : ils sont ignorés à partir de là |
+| `.map(to_reflectance)` | Multiplie les bandes optiques par 0,0000275 et ajoute −0,2 |
+| `image.select("SR_B.*")` | Sélectionne toutes les bandes dont le nom commence par `SR_B` (le motif `.*` représente n'importe quelle fin), ce qui évite de les lister une à une |
+| `addBands(optical, overwrite=True)` | Remet les bandes converties à la place des originales |
+| `.select(old_names, new_names)` | Ne garde que les six bandes et les renomme `Blue`, `Green`... |
+| `.median()` | Prend, pour chaque pixel, la médiane de toutes les dates restantes |
+| `.clip(roi)` | Découpe l'image à la zone d'étude |
+| `geemap.ee_export_image(...)` | C'est seulement maintenant que les serveurs calculent le résultat, et que le fichier est téléchargé |
+
+::: {.callout-tip title="Vérifier ce que vous avez construit"}
+Pour voir ce que contient un objet Earth Engine, demandez-le explicitement. `composite.bandNames().getInfo()` renvoie les noms de bandes, et `ee.ImageCollection(...).filterBounds(roi).filterDate(...).size().getInfo()` renvoie le nombre de scènes trouvées. Un résultat de 0 scène signifie en général une date, une région ou un nom de collection erroné.
+:::
+
+::: {.callout-note title="Grandes zones"}
+`ee_export_image` télécharge directement et est limité aux petites requêtes. Pour une zone plus grande, exportez vers Google Drive avec `ee.batch.Export.image.toDrive`.
+:::
+
+## Télécharger les cinq composites
+
+Nous choisissons le satellite en orbite pour chaque année et appelons la fonction dans une boucle.
+
+```{.python}
+sensor_by_year = {1985: "05", 1995: "05", 2005: "07", 2015: "08", 2025: "08"}
+
+composites = {}
+for year, sensor in sensor_by_year.items():
+    print(f"Landsat {sensor} - {year}")
+    composites[year] = landsat_composite(roi, year, sensor, out_dir=out_dir)
+```
+
+Pour regarder les résultats sur une carte interactive, ajoutez chaque composite en vraies couleurs et en fausses couleurs :
+
+```{.python}
+m2 = geemap.Map()
+for year, sensor in sensor_by_year.items():
+    vis = {"min": 0.0, "max": 0.3, "gamma": 1.2}
+    m2.addLayer(composites[year], {**vis, "bands": ["Red", "Green", "Blue"]}, f"{year} RGB")
+    m2.addLayer(composites[year], {**vis, "bands": ["NIR", "Red", "Green"]}, f"{year} NRG")
+m2.center_object(roi, zoom=13)
+m2
+```
+
+Les paramètres d'affichage fixent la réflectance minimale (noir) et maximale (blanc) affichées, ici 0 et 0,3, et un gamma de 1,2 pour éclaircir légèrement l'image.
+
+## Vérifier les résultats
+
+Les composites produits par cette chaîne se trouvent dans le paquet de données du cours. Ils ont six bandes (Blue, Green, Red, NIR, SWIR1, SWIR2) sur une grille de 30 m en `EPSG:32628`. Ouvrons-en un et affichons les cinq.
+
+```{python}
+import rasterio
+
+with rasterio.open("data/images_landsat/L08_2025.tif") as src:
+    print("Bandes :", src.descriptions)
+    print("CRS :", src.crs, "| taille de pixel :", src.res, "| taille :", src.width, "x", src.height)
+```
+
+```{python}
+#| label: fig-composites
+#| fig-cap: "Composites médians annuels de la zone d'étude en vraies couleurs, de 1985 à 2025 (l'image de 2005 provient de Landsat 7), et la scène de 2025 en fausses couleurs, où la végétation apparaît en rouge."
+#| fig-alt: "Cinq images satellite de la région de Saint-Louis, de 1985 à 2025, montrant le fleuve Sénégal, l'océan et des zones bâties en expansion."
+#| fig-width: 11
+#| fig-height: 6.2
+import matplotlib.pyplot as plt
+
+files = {"1985": "L05_1985", "1995": "L05_1995", "2005": "L07_2005", "2015": "L08_2015", "2025": "L08_2025"}
+
+def rgb(path, vmax=0.3, gamma=1.2):
+    with rasterio.open(path) as src:
+        r, g, b = src.read([3, 2, 1])
+    img = np.dstack([r, g, b])
+    return np.clip(img / vmax, 0, 1) ** (1 / gamma)
+
+fig, axes = plt.subplots(2, 3, figsize=(11, 6.2))
+for ax, (year, name) in zip(axes.ravel(), files.items()):
+    ax.imshow(np.nan_to_num(rgb(f"data/images_landsat/{name}.tif"), nan=1))
+    ax.set_title(f"{year}  ·  Landsat {name[2]}", loc="left", fontsize=11)
+
+# le dernier panneau montre la même scène de 2025 en fausses couleurs (PIR, rouge, vert)
+with rasterio.open("data/images_landsat/L08_2025.tif") as src:
+    nrg = np.dstack(src.read([4, 3, 2]))
+axes[1, 2].imshow(np.clip(np.nan_to_num(nrg, nan=1) / 0.3, 0, 1) ** (1 / 1.2))
+axes[1, 2].set_title("2025  ·  fausses couleurs", loc="left", fontsize=11)
+for ax in axes.ravel():
+    ax.axis("off")
+plt.tight_layout()
+plt.show()
+```
+
+## Conclusion
+
+Vous disposez maintenant d'une chaîne de traitement complète et réutilisable :
+
+- Le **masquage des nuages** avec les bits de `QA_PIXEL` pour les nuages, bords de nuages, cirrus et ombres.
+- La **correction radiométrique** des entiers vers la réflectance avec `DN × 0.0000275 − 0.2`.
+- L'**harmonisation des bandes** entre Landsat 5, 7 et 8 grâce à un dictionnaire.
+- Des **composites médians annuels** pour cinq années clés, exportés à 30 m en UTM.
+- L'**affichage interactif** en vraies et fausses couleurs.
+
+::: {.course-nav}
+[[Précédent]{.dir}[Chapitre 1 : Python pour le travail géospatial]{.ttl}](01-python.fr.qmd){.prev}
+[[Suivant]{.dir}[Chapitre 3 : Indices spectraux]{.ttl}](03-spectral-indices.fr.qmd){.next}
+:::

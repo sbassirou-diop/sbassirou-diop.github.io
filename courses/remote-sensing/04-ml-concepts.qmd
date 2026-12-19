@@ -3,6 +3,10 @@ pagetitle: "Machine learning concepts | Remote sensing course"
 description: "The ideas behind supervised classification: features, training and test data, bias and variance, evaluation and the main algorithms."
 ---
 
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[Français](04-ml-concepts.fr.qmd){lang=fr hreflang=fr}
+:::
+
 ::: {.course-top}
 [Remote sensing course · Chapter 4 of 5]{.kicker}
 

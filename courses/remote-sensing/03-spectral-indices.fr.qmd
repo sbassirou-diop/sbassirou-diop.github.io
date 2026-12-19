@@ -1,0 +1,556 @@
+---
+pagetitle: "Indices spectraux | Cours de télédétection"
+description: "Lire la signature spectrale des surfaces et calculer des indices de végétation, d'eau, de bâti et de sol avec Python."
+lang: fr
+---
+
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[English](03-spectral-indices.qmd){lang=en hreflang=en}
+:::
+
+::: {.course-top}
+[Cours de télédétection · Chapitre 3 sur 5]{.kicker}
+
+# Indices spectraux
+
+::: {.lead-in}
+Transformer six bandes de réflectance en cartes de végétation, d'eau, de zones bâties et de sol nu, puis extraire des surfaces par de simples seuils.
+:::
+:::
+
+## Le spectre électromagnétique
+
+Le rayonnement électromagnétique se propage sous forme d'ondes caractérisées par leur **longueur d'onde** (λ). L'œil humain ne voit qu'une fine tranche du spectre, le **visible**, d'environ 400 à 700 nm. Les capteurs satellite utilisent une gamme bien plus large.
+
+Une **bande spectrale** est un intervalle de longueurs d'onde enregistré par un capteur, qui mesure la réflectance du sol dans plusieurs d'entre eux :
+
+- **Visible** (bleu, vert, rouge) : les couleurs que perçoivent nos yeux.
+- **Proche infrarouge** (PIR) : particulièrement utile pour la végétation et son état de santé.
+- **Infrarouge à ondes courtes** (SWIR) : sensible à l'humidité des sols et des plantes, il aide à distinguer l'eau, les nuages et certains minéraux.
+
+```{python}
+#| label: fig-spectrum
+#| fig-cap: "Les six bandes de réflectance de Landsat 8 sur la partie du spectre qui réfléchit la lumière du soleil."
+#| fig-alt: "Un axe horizontal de longueurs d'onde de 0,4 à 2,5 micromètres avec six cases colorées marquant les bandes Blue, Green, Red, NIR, SWIR1 et SWIR2 de Landsat 8."
+#| code-fold: true
+#| code-summary: "Afficher le code de cette figure"
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
+
+OCEAN, RIVER, LATERITE, MUTE, LINE = "#0f2a43", "#0a5f93", "#a8431f", "#51636f", "#d5dde3"
+plt.rcParams.update({"font.size": 11, "axes.spines.top": False, "axes.spines.right": False,
+                     "axes.edgecolor": OCEAN, "text.color": OCEAN, "axes.labelcolor": OCEAN})
+
+BANDS_L8 = {  # bande : (min, max) longueur d'onde en micromètres
+    "Blue": (0.452, 0.512), "Green": (0.533, 0.590), "Red": (0.636, 0.673),
+    "NIR": (0.851, 0.879), "SWIR1": (1.566, 1.651), "SWIR2": (2.107, 2.294),
+}
+COLOURS = {"Blue": "#2f6fdd", "Green": "#3aa35a", "Red": "#d33a2f", "NIR": "#7a1f1f", "SWIR1": "#8a6d3b", "SWIR2": "#5b4a2a"}
+
+fig, ax = plt.subplots(figsize=(10, 2.6))
+wl = np.linspace(0.38, 0.75, 200)
+ax.imshow(np.linspace(0, 1, 200)[None, :], extent=(0.38, 0.75, 0, 0.35), aspect="auto", cmap="nipy_spectral", alpha=0.0)
+ax.axvspan(0.38, 0.75, color="#f0f4f7")
+ax.text(0.565, 1.55, "Visible", ha="center", color=MUTE)
+for name, (lo, hi) in BANDS_L8.items():
+    ax.add_patch(Rectangle((lo, 0), hi - lo, 1, color=COLOURS[name]))
+    ax.text((lo + hi) / 2, 1.08 + (0.28 if name in ("Green",) else 0), name, ha="center", fontsize=9.5)
+ax.set(xlim=(0.38, 2.4), ylim=(0, 1.8), yticks=[], xlabel="Longueur d'onde (µm)")
+ax.spines["left"].set_visible(False)
+plt.tight_layout()
+plt.show()
+```
+
+## Réflectance et signatures spectrales
+
+La **réflectance** est le rapport entre l'énergie réfléchie par une surface et l'énergie qu'elle reçoit. Une surface parfaitement blanche a une réflectance de 1 (100 %) et une surface parfaitement noire de 0. Chaque type de surface a une **signature spectrale** caractéristique : sa réflectance en fonction de la longueur d'onde. Les indices spectraux exploitent ces signatures :
+
+- La **végétation saine** absorbe une grande partie de la lumière rouge pour alimenter la photosynthèse, et réfléchit une large part du proche infrarouge.
+- L'**eau** absorbe l'essentiel de l'énergie incidente et réfléchit très peu, surtout dans le proche infrarouge et l'infrarouge à ondes courtes.
+- Le **sol nu** réfléchit généralement davantage quand la longueur d'onde augmente.
+- Les **surfaces bâties** (béton, toits) réfléchissent davantage dans le SWIR que dans le PIR, l'inverse de la végétation.
+
+Pour le voir sur des données réelles, nous lisons le composite de 2025 et, à chacun des 236 points d'entraînement utilisés au chapitre 5, nous extrayons les six réflectances. Les points sont étiquetés eau, végétation, bâti ou sol nu.
+
+```{python}
+import rioxarray as rxr
+import geopandas as gpd
+import pandas as pd
+
+da = rxr.open_rasterio("data/images_landsat/L08_2025.tif", masked=True)
+da = da.assign_coords(band=list(da.attrs["long_name"]))     # nommer les bandes
+da = da.clip(min=0, max=1)                                     # voir l'encadré ci-dessous
+print(dict(da.sizes), "|", da.rio.crs, "| pixel :", da.rio.resolution())
+
+points = gpd.read_file("data/training/training_points_2025.gpkg")
+NAMES = {1: "Eau", 2: "Végétation", 3: "Bâti", 4: "Sol nu"}
+points["class"] = points["class_id"].map(NAMES)
+
+values = da.sel(x=points.geometry.x.to_xarray(), y=points.geometry.y.to_xarray(), method="nearest")
+signatures = pd.DataFrame(values.values.T, columns=da.band.values)
+signatures["class"] = points["class"].values
+signatures.groupby("class").mean().round(3)
+```
+
+::: {.callout-note title="Pourquoi écrêter la réflectance ?"}
+La correction atmosphérique peut produire de minuscules réflectances négatives (ici dans environ 0,3 % des pixels). Les rapports calculés avec des valeurs proches de zéro ou négatives peuvent sortir très loin de l'intervalle attendu. Écrêter la réflectance à l'intervalle physique de 0 à 1 évite ce problème.
+:::
+
+```{python}
+#| label: fig-signatures
+#| fig-cap: "Signature spectrale moyenne de chaque classe, avec la dispersion (un écart-type) entre les points d'entraînement."
+#| fig-alt: "Quatre courbes de réflectance en fonction de la longueur d'onde. L'eau est basse partout, la végétation culmine dans le proche infrarouge, le sol nu et les surfaces bâties montent vers l'infrarouge à ondes courtes."
+#| fig-width: 6.4
+#| fig-height: 3.6
+centres = {"Blue": 0.48, "Green": 0.56, "Red": 0.655, "NIR": 0.865, "SWIR1": 1.61, "SWIR2": 2.2}
+palette = {"Eau": "#75b5dc", "Végétation": "#2b5b40", "Bâti": "#d06b66", "Sol nu": "#c9a46e"}
+
+fig, ax = plt.subplots(figsize=(6.4, 3.6))
+for name, colour in palette.items():
+    sub = signatures[signatures["class"] == name][list(centres)]
+    m, s = sub.mean(), sub.std()
+    ax.plot(list(centres.values()), m, marker="o", color=colour, lw=2.4, label=name)
+    ax.fill_between(list(centres.values()), m - s, m + s, color=colour, alpha=0.15, lw=0)
+ax.set(xlabel="Longueur d'onde (µm)", ylabel="Réflectance de surface", xlim=(0.4, 2.3), ylim=(0, None))
+ax.set_xticks(list(centres.values()), list(centres.keys()), rotation=40, ha="right")
+ax.legend(frameon=False)
+plt.tight_layout()
+plt.show()
+```
+
+## Composites colorés
+
+Un écran affiche trois canaux : rouge, vert et bleu. On peut leur attribuer **n'importe quelles** trois bandes. Mettre les vraies bandes rouge, verte et bleue donne une image en vraies couleurs. D'autres combinaisons révèlent ce que l'œil ne voit pas.
+
+```{python}
+#| label: fig-composites
+#| fig-cap: "Le composite de 2025 en vraies couleurs, en fausses couleurs (végétation en rouge) et en composition SWIR."
+#| fig-alt: "Trois versions de la même scène satellite de Saint-Louis : couleurs naturelles, fausses couleurs avec la végétation en rouge vif, et composition SWIR."
+#| fig-width: 11
+#| fig-height: 3.6
+def show(ax, bands, title, vmax=0.3):
+    img = da.sel(band=bands).transpose("y", "x", "band").values / vmax
+    ax.imshow(np.clip(np.nan_to_num(img, nan=1), 0, 1) ** (1 / 1.2))
+    ax.set_title(title, loc="left", fontsize=11)
+    ax.axis("off")
+
+fig, axes = plt.subplots(1, 3, figsize=(11, 3.6))
+show(axes[0], ["Red", "Green", "Blue"], "Vraies couleurs (R, V, B)")
+show(axes[1], ["NIR", "Red", "Green"], "Fausses couleurs (PIR, R, V)")
+show(axes[2], ["SWIR2", "NIR", "Red"], "SWIR (SWIR2, PIR, R)", vmax=0.4)
+plt.tight_layout()
+plt.show()
+```
+
+## Qu'est-ce qu'un indice spectral ?
+
+Un **indice spectral** (ou indice radiométrique) est une combinaison mathématique de bandes. Il réduit les données à un seul indicateur qui met en évidence un type de surface (végétation, eau, sol, zones bâties) tout en atténuant les autres. La plupart des indices sont des **différences normalisées** :
+
+$$
+\text{Indice} = \frac{A - B}{A + B}
+$$
+
+Quand les deux réflectances sont positives, le résultat est compris entre **−1 et +1**, ce qui le rend comparable entre images, dates et capteurs :
+
+- proche de **+1** : la surface répond fortement dans la bande A,
+- proche de **−1** : la surface répond fortement dans la bande B,
+- proche de **0** : les deux bandes sont similaires.
+
+Ci-dessous, NIR, Red, Green, Blue, SWIR1 et SWIR2 désignent la réflectance dans la bande correspondante.
+
+### Indices de végétation
+
+La végétation verte absorbe la lumière rouge et réfléchit fortement le proche infrarouge. Ce contraste rouge/PIR est à la base de tous les indices de végétation.
+
+Le **NDVI** (Normalized Difference Vegetation Index, Rouse et al., 1974) est l'indice le plus utilisé au monde. Il mesure la densité et la vigueur de la végétation verte.
+
+$$
+\text{NDVI} = \frac{\text{NIR} - \text{Red}}{\text{NIR} + \text{Red}}
+$$
+
+| NDVI | Interprétation usuelle |
+|---|---|
+| inférieur à 0 | Eau, nuages, neige |
+| 0 à 0,1 | Sol nu, roche, sable |
+| 0,1 à 0,3 | Végétation clairsemée, prairie sèche |
+| 0,3 à 0,6 | Végétation modérée, cultures |
+| supérieur à 0,6 | Forêt dense, végétation très vigoureuse |
+
+Ces intervalles sont indicatifs. Ils dépendent de la saison, du sol et de la région : dans le Sahel semi-aride, un NDVI de 0,3 correspond déjà à un couvert dense.
+
+L'**EVI** (Enhanced Vegetation Index, Huete et al., 2002) ressemble au NDVI mais corrige certains effets atmosphériques et le fond de sol. Il est plus sensible que le NDVI dans la végétation dense, où le NDVI sature (vers 0,8 à 0,9), par exemple dans les forêts tropicales ou quand les aérosols sont abondants.
+
+$$
+\text{EVI} = 2.5 \times \frac{\text{NIR} - \text{Red}}{\text{NIR} + 6\,\text{Red} - 7.5\,\text{Blue} + 1}
+$$
+
+Le **SAVI** (Soil Adjusted Vegetation Index, Huete, 1988) corrige l'influence du sol sous une végétation clairsemée, ce qui le rend utile en zones semi-arides. Le facteur *L* vaut 0,5 pour un couvert intermédiaire.
+
+$$
+\text{SAVI} = \frac{\text{NIR} - \text{Red}}{\text{NIR} + \text{Red} + L} \times (1 + L)
+$$
+
+### Indices d'eau
+
+L'eau absorbe fortement le PIR et le SWIR et réfléchit mieux la lumière verte que ceux-ci.
+
+Le **NDWI** (McFeeters, 1996) met en évidence l'eau libre, comme les lacs, les rivières et les zones inondées :
+
+$$
+\text{NDWI} = \frac{\text{Green} - \text{NIR}}{\text{Green} + \text{NIR}}
+$$
+
+Les valeurs supérieures à 0 indiquent en général de l'eau libre ; la végétation, le sol et les zones bâties sont négatifs.
+
+Le **MNDWI** (Modified NDWI, Xu, 2006) remplace le PIR par le SWIR1. Les surfaces bâties réfléchissent davantage dans le PIR que dans le SWIR, ce qui réduit la confusion entre eau et bâtiments.
+
+$$
+\text{MNDWI} = \frac{\text{Green} - \text{SWIR1}}{\text{Green} + \text{SWIR1}}
+$$
+
+### Indices de bâti
+
+Les surfaces imperméables (béton, asphalte, toits) réfléchissent davantage dans le SWIR que dans le PIR, ce qui est l'inverse de la végétation.
+
+Le **NDBI** (Normalized Difference Built-up Index, Zha et al., 2003) cartographie les zones urbaines. Les valeurs positives indiquent souvent du bâti ou du sol nu.
+
+$$
+\text{NDBI} = \frac{\text{SWIR1} - \text{NIR}}{\text{SWIR1} + \text{NIR}}
+$$
+
+::: {.callout-warning title="Le NDBI confond bâti et sol nu"}
+Dans une région sèche, le sable et le sol nu donnent aussi un NDBI positif. L'indice fonctionne mieux combiné à des informations sur la végétation ou l'eau, comme dans le BUI ci-dessous.
+:::
+
+L'**UI** (Urban Index, Kawamura et al., 1996) est similaire mais utilise le SWIR2 :
+
+$$
+\text{UI} = \frac{\text{SWIR2} - \text{NIR}}{\text{SWIR2} + \text{NIR}}
+$$
+
+Le **BUI** (Built-Up Index, He et al., 2010) combine les deux pour isoler le bâti : $\text{BUI} = \text{NDBI} - \text{NDVI}$.
+
+### Indice de sol nu
+
+Le **BSI** (Bare Soil Index, Rikimaru et al., 2002) sépare le sol nu et les surfaces peu végétalisées de la végétation et de l'eau, en opposant SWIR1 et Red à NIR et Blue. Dans le catalogue Spyndex, il s'appelle `BI`.
+
+$$
+\text{BSI} = \frac{(\text{SWIR1} + \text{Red}) - (\text{NIR} + \text{Blue})}{(\text{SWIR1} + \text{Red}) + (\text{NIR} + \text{Blue})}
+$$
+
+### Indice d'humidité
+
+Le **NDMI** (Normalized Difference Moisture Index, aussi appelé **LSWI**, Land Surface Water Index, Xiao et al., 2002) est sensible à la teneur en eau liquide de la végétation et du sol, puisque l'eau absorbe fortement dans le SWIR. Il sert au suivi de la sécheresse et à la détection du stress hydrique.
+
+$$
+\text{NDMI} = \frac{\text{NIR} - \text{SWIR1}}{\text{NIR} + \text{SWIR1}}
+$$
+
+Ce **n'est pas** un indice d'eau libre : l'eau libre a un PIR faible, son NDMI est donc négatif.
+
+### Quel indice pour quel objectif ?
+
+| Objectif | Indice | Formule |
+|---|---|---|
+| Densité de végétation | NDVI | (NIR − Red) / (NIR + Red) |
+| Végétation clairsemée, semi-aride | SAVI | NDVI corrigé par *L* |
+| Forêt dense | EVI | formule à trois bandes |
+| Eau libre | NDWI | (Green − NIR) / (Green + NIR) |
+| Eau, avec moins de confusion avec le bâti | MNDWI | (Green − SWIR1) / (Green + SWIR1) |
+| Zones bâties | NDBI | (SWIR1 − NIR) / (SWIR1 + NIR) |
+| Bâti contre végétation | BUI | NDBI − NDVI |
+| Sol nu | BSI | formule à quatre bandes |
+| Humidité de la végétation | NDMI | (NIR − SWIR1) / (NIR + SWIR1) |
+
+## Calculer des indices avec Python
+
+### Spyndex
+
+**Spyndex** est une bibliothèque Python qui calcule des indices spectraux. Elle fournit tout le catalogue [Awesome Spectral Indices](https://github.com/awesome-spectral-indices/awesome-spectral-indices), une liste normalisée d'indices avec leurs formules, bandes et références, de sorte que vous n'avez pas à coder chaque formule à la main.
+
+```{python}
+import spyndex
+
+print("Indices disponibles :", len(spyndex.indices))
+ndvi_info = spyndex.indices["NDVI"]
+print(ndvi_info.long_name)
+print("Formule :", ndvi_info.formula)
+print("Référence :", ndvi_info.reference)
+```
+
+Certains indices ont besoin de constantes. Les valeurs par défaut se trouvent dans `spyndex.constants`, et les noms de bandes standards dans `spyndex.bands` :
+
+```{python}
+print(spyndex.constants["L"])
+print(spyndex.bands["B"])
+```
+
+### Calculer plusieurs indices à la fois
+
+`spyndex.computeIndex()` prend l'indice à calculer (un ou plusieurs) et un dictionnaire de paramètres qui relie les **noms symboliques de bandes** utilisés dans les formules à vos données. Ici `N` est le PIR, `R` le rouge, `G` le vert, `B` le bleu, `S1` et `S2` les deux bandes SWIR.
+
+```{python}
+bands = {
+    "N": da.sel(band="NIR"), "R": da.sel(band="Red"), "G": da.sel(band="Green"),
+    "B": da.sel(band="Blue"), "S1": da.sel(band="SWIR1"), "S2": da.sel(band="SWIR2"),
+    "L": 0.5,
+}
+names = ["NDVI", "SAVI", "MNDWI", "NDBI", "UI", "NDMI", "BI"]
+indices = {name: spyndex.computeIndex(name, params=bands) for name in names}
+
+pd.DataFrame({n: [float(i.min()), float(i.mean()), float(i.max())] for n, i in indices.items()},
+             index=["min", "moy", "max"]).round(2)
+```
+
+```{python}
+#| label: fig-indices
+#| fig-cap: "Composite en fausses couleurs et sept indices spectraux du composite de 2025. Le vert indique des valeurs élevées et le rouge des valeurs faibles."
+#| fig-alt: "Huit petites cartes : une image en fausses couleurs et les indices NDVI, SAVI, MNDWI, NDBI, UI, NDMI et BI."
+#| fig-width: 11.5
+#| fig-height: 5.6
+fig, axes = plt.subplots(2, 4, figsize=(11.5, 5.6))
+show(axes[0, 0], ["NIR", "Red", "Green"], "Fausses couleurs")
+for ax, name in zip(axes.ravel()[1:], names):
+    ax.imshow(indices[name].values, cmap="RdYlGn", vmin=-0.6, vmax=0.6)
+    ax.set_title(name, loc="left", fontsize=11)
+    ax.axis("off")
+plt.tight_layout()
+plt.show()
+```
+
+## Seuils : extraire la végétation et l'eau
+
+Le **seuillage** est la façon la plus simple de classer une image. Chaque pixel reçoit une classe selon sa valeur dans un indice :
+
+```text
+if NDVI >= 0.3  ->  "dense vegetation"
+if NDVI <  0.1  ->  "non-vegetated"
+```
+
+C'est une approche **à base de règles** : elle ne demande aucune donnée d'entraînement, et est rapide et facile à interpréter. Sa faiblesse est que les seuils dépendent de la saison, du sol et de la région, et doivent être vérifiés par rapport à ce que vous voyez sur l'image.
+
+Nous allons ici :
+
+1. Prendre le NDVI et le MNDWI calculés ci-dessus.
+2. Classer la végétation par seuils de NDVI.
+3. Extraire l'eau libre à partir du MNDWI.
+4. Cartographier et quantifier les résultats.
+
+### Regarder d'abord les distributions
+
+Avant de choisir des seuils, regardez l'**histogramme** des valeurs. Il vous dit si l'intervalle est conforme à l'attendu et où se situent les pics, qui correspondent aux types de surface.
+
+```{python}
+#| label: fig-hist
+#| fig-cap: "Distribution des valeurs de NDVI et de MNDWI, avec les seuils utilisés ci-dessous."
+#| fig-alt: "Deux histogrammes. L'histogramme du NDVI a un grand pic près de zéro et une longue queue vers 0,4, avec des lignes en pointillés à 0,1, 0,2 et 0,3. L'histogramme du MNDWI a une ligne en pointillés à zéro."
+#| fig-width: 10
+#| fig-height: 3.6
+NDVI = indices["NDVI"].values
+MNDWI = indices["MNDWI"].values
+
+fig, (a, b) = plt.subplots(1, 2, figsize=(10, 3.6))
+a.hist(NDVI[~np.isnan(NDVI)], bins=100, color="#3aa35a", alpha=0.85)
+for t, ls in [(0.1, ":"), (0.2, "--"), (0.3, "-")]:
+    a.axvline(t, color=LATERITE, ls=ls, lw=2, label=f"seuil {t}")
+a.set(xlabel="NDVI", ylabel="Nombre de pixels", xlim=(-0.5, 0.8)); a.legend(frameon=False)
+b.hist(MNDWI[~np.isnan(MNDWI)], bins=100, color=RIVER, alpha=0.85)
+b.axvline(0, color=LATERITE, ls="--", lw=2, label="seuil 0")
+b.set(xlabel="MNDWI", xlim=(-0.8, 0.9)); b.legend(frameon=False)
+plt.tight_layout()
+plt.show()
+```
+
+```{python}
+for name, arr in [("NDVI", NDVI), ("MNDWI", MNDWI)]:
+    print(f"{name}: min {np.nanmin(arr):.2f}  max {np.nanmax(arr):.2f}  "
+          f"moyenne {np.nanmean(arr):.2f}  médiane {np.nanmedian(arr):.2f}")
+```
+
+### Classes de végétation à partir du NDVI
+
+Nous utilisons trois seuils pour définir quatre classes. Ce sont des valeurs subjectives adaptées à une zone côtière semi-aride : ajustez-les à votre propre région.
+
+| NDVI | Classe |
+|---|---|
+| inférieur à 0,1 | Non végétalisé (eau, sol, bâti) |
+| 0,1 à 0,2 | Végétation clairsemée |
+| 0,2 à 0,3 | Végétation modérée |
+| 0,3 et plus | Végétation dense |
+
+Les surfaces se déduisent du nombre de pixels et de la taille du pixel. Comme l'image est dans une projection métrique (UTM), un pixel couvre exactement 30 m × 30 m = 900 m².
+
+```{python}
+T_SPARSE, T_MODERATE, T_DENSE = 0.1, 0.2, 0.3        # à adapter à votre zone
+
+valid = ~np.isnan(NDVI)
+ndvi_class = np.full(NDVI.shape, np.nan)
+ndvi_class[NDVI < T_SPARSE] = 0
+ndvi_class[(NDVI >= T_SPARSE) & (NDVI < T_MODERATE)] = 1
+ndvi_class[(NDVI >= T_MODERATE) & (NDVI < T_DENSE)] = 2
+ndvi_class[NDVI >= T_DENSE] = 3
+
+labels = ["Non végétalisé", "Végétation clairsemée", "Végétation modérée", "Végétation dense"]
+pixel_km2 = abs(da.rio.resolution()[0] * da.rio.resolution()[1]) / 1e6
+
+table = pd.DataFrame({
+    "Classe": labels,
+    "Pixels": [int(np.sum(ndvi_class == k)) for k in range(4)],
+})
+table["Surface (km²)"] = (table["Pixels"] * pixel_km2).round(2)
+table["Part (%)"] = (100 * table["Pixels"] / valid.sum()).round(1)
+table
+```
+
+### Eau libre à partir du MNDWI
+
+Le MNDWI est meilleur que le NDWI en zones bâties ou végétalisées, car le SWIR1 atténue la réflectance des bâtiments. La règle est :
+
+```text
+water = (MNDWI > 0)  AND  (NDVI < 0.1)
+```
+
+La seconde condition exclut les zones humides végétalisées, qui peuvent avoir un MNDWI positif sans être de l'eau libre.
+
+```{python}
+T_WATER = 0.0
+water = (MNDWI > T_WATER) & (NDVI < T_SPARSE)
+
+n_water = int(water.sum())
+print(f"Eau libre : {n_water:,} pixels = {n_water * pixel_km2:.1f} km² "
+      f"({100 * n_water / valid.sum():.1f} % de la zone d'étude)")
+```
+
+### Cartographier les résultats
+
+```{python}
+#| label: fig-thresholds
+#| fig-cap: "Classes de végétation selon des seuils de NDVI (à gauche) et eau libre selon le MNDWI (à droite)."
+#| fig-alt: "À gauche, une carte de quatre classes de végétation du beige au vert foncé. À droite, une carte avec l'eau libre en bleu et toutes les autres surfaces en gris clair."
+#| fig-width: 11
+#| fig-height: 3.9
+import matplotlib.colors as mcolors
+from matplotlib.patches import Patch
+
+veg_colours = ["#d9c284", "#a8d08d", "#4caf50", "#1b5e20"]
+fig, (a, b) = plt.subplots(1, 2, figsize=(11, 3.9))
+
+a.imshow(ndvi_class, cmap=mcolors.ListedColormap(veg_colours),
+         norm=mcolors.BoundaryNorm([-0.5, 0.5, 1.5, 2.5, 3.5], 4), interpolation="nearest")
+a.legend(handles=[Patch(facecolor=c, label=l) for c, l in zip(veg_colours, labels)],
+         loc="lower left", fontsize=8, framealpha=0.95)
+a.set_title("Végétation (seuils du NDVI)", loc="left", fontsize=11)
+
+b.imshow(water, cmap=mcolors.ListedColormap(["#f0f0eb", "#2166ac"]), interpolation="nearest")
+b.legend(handles=[Patch(facecolor="#f0f0eb", edgecolor="#bbb", label="Autres surfaces"),
+                  Patch(facecolor="#2166ac", label="Eau libre")], loc="lower left", fontsize=8, framealpha=0.95)
+b.set_title("Eau libre (MNDWI > 0 et NDVI < 0.1)", loc="left", fontsize=11)
+for ax in (a, b):
+    ax.axis("off")
+plt.tight_layout()
+plt.show()
+```
+
+### Enregistrer les résultats
+
+Pour utiliser les résultats dans QGIS ou dans des analyses ultérieures, enregistrez-les sous forme de GeoTIFF géoréférencés. Les indices portent la même grille que l'image ; il suffit donc d'écrire le système de coordonnées.
+
+```{python}
+from pathlib import Path
+
+out_dir = Path("results/indices_2025")
+out_dir.mkdir(parents=True, exist_ok=True)
+
+for name, index in indices.items():
+    index = index.copy()
+    index.attrs = {}                       # supprimer les noms de bandes hérités de l'image
+    index.rio.write_crs(da.rio.crs).rio.to_raster(out_dir / f"{name}.tif")
+
+# Cartes de classes en entiers 8 bits ; 255 marque les données manquantes
+import xarray as xr
+def to_raster(array, path):
+    out = xr.DataArray(np.nan_to_num(array, nan=255).astype("uint8"), coords=indices["NDVI"].coords,
+                       dims=indices["NDVI"].dims)
+    out.rio.write_crs(da.rio.crs).rio.write_nodata(255).rio.to_raster(path)
+
+to_raster(ndvi_class, out_dir / "ndvi_classes.tif")
+to_raster(water.astype(float), out_dir / "open_water.tif")
+print(sorted(p.name for p in out_dir.iterdir()))
+```
+
+## Exercices
+
+::: {.callout-important title="À vous de jouer"}
+**Exercice 1 · NDVI de 1985.** Chargez `L05_1985.tif`, nommez les bandes, calculez le NDVI et affichez la carte, l'histogramme et la valeur moyenne.
+
+**Exercice 2 · L'eau en 1985 et en 2025.** Détectez l'eau libre pour les deux années (MNDWI > 0 et NDVI < 0,1), calculez la surface en km² pour chacune et commentez la différence.
+
+**Exercice 3 · Zones bâties en 2025.** Utilisez le NDBI avec le NDVI pour estimer les zones bâties (par exemple NDBI > 0 et NDVI < 0,2). Affichez la carte et calculez la part de la zone d'étude qu'elles couvrent. Quelle autre surface pourrait être confondue avec du bâti ?
+:::
+
+::: {.callout-tip title="Solutions" collapse="true"}
+Une fonction qui charge une image et renvoie les indices évite de répéter du code.
+
+```{python}
+def load(year_file):
+    image = rxr.open_rasterio(f"data/images_landsat/{year_file}.tif", masked=True)
+    image = image.assign_coords(band=list(image.attrs["long_name"])).clip(min=0, max=1)
+    p = {"N": image.sel(band="NIR"), "R": image.sel(band="Red"), "G": image.sel(band="Green"),
+         "B": image.sel(band="Blue"), "S1": image.sel(band="SWIR1"), "S2": image.sel(band="SWIR2")}
+    return {n: spyndex.computeIndex(n, params=p) for n in ["NDVI", "MNDWI", "NDBI"]}
+
+idx85, idx25 = load("L05_1985"), load("L08_2025")
+```
+
+**Exercice 1**
+
+```{python}
+#| fig-width: 9
+#| fig-height: 3.4
+ndvi85 = idx85["NDVI"]
+print(f"NDVI moyen en 1985 : {float(ndvi85.mean()):.3f}")
+
+fig, (a, b) = plt.subplots(1, 2, figsize=(9, 3.4))
+shown = a.imshow(ndvi85.values, cmap="RdYlGn", vmin=-0.6, vmax=0.6); a.axis("off"); a.set_title("NDVI 1985", loc="left")
+fig.colorbar(shown, ax=a, shrink=0.8)
+b.hist(ndvi85.values[~np.isnan(ndvi85.values)], bins=80, color="#3aa35a"); b.set_xlabel("NDVI")
+plt.tight_layout(); plt.show()
+```
+
+**Exercice 2**
+
+```{python}
+def water_km2(idx):
+    mask = (idx["MNDWI"] > 0) & (idx["NDVI"] < 0.1)
+    return float(mask.sum()) * 900 / 1e6        # 30 m x 30 m = 900 m² par pixel
+
+print(f"Eau libre en 1985 : {water_km2(idx85):.1f} km²")
+print(f"Eau libre en 2025 : {water_km2(idx25):.1f} km²")
+```
+
+Les deux valeurs sont proches, ce qui est attendu pour une zone d'étude dominée par l'océan, le fleuve et son estuaire. Des écarts de quelques km² reflètent aussi la marée et la saison des images, et pas seulement un changement réel : un composite construit à partir de dates différentes mélange des situations. Gardez cette limite à l'esprit avant d'interpréter de petits changements.
+
+**Exercice 3**
+
+```{python}
+built = (idx25["NDBI"] > 0) & (idx25["NDVI"] < 0.2)
+share = 100 * float(built.sum()) / float(idx25["NDVI"].notnull().sum())
+print(f"Part de la zone classée comme bâtie : {share:.1f} %")
+```
+
+```{python}
+#| fig-width: 5.5
+#| fig-height: 3
+plt.figure(figsize=(5.5, 3))
+plt.imshow(built.values, cmap=mcolors.ListedColormap(["#f0f0eb", "#d06b66"]))
+plt.title("NDBI > 0 and NDVI < 0.2", loc="left", fontsize=11); plt.axis("off"); plt.show()
+```
+
+Dans une zone côtière sèche, le **sable nu et le sol** ont le même comportement spectral que les toits et les chaussées : ils sont donc aussi signalés. C'est pourquoi un classifieur supervisé, qui apprend à partir d'exemples étiquetés (chapitre 5), fait en général mieux.
+:::
+
+::: {.course-nav}
+[[Précédent]{.dir}[Chapitre 2 : Images Landsat avec Google Earth Engine]{.ttl}](02-landsat-gee.fr.qmd){.prev}
+[[Suivant]{.dir}[Chapitre 4 : Notions d'apprentissage automatique]{.ttl}](04-ml-concepts.fr.qmd){.next}
+:::

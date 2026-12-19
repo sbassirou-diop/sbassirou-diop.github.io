@@ -1,0 +1,547 @@
+---
+pagetitle: "Python pour le travail géospatial | Cours de télédétection"
+description: "Installer Python avec conda, configurer un éditeur et apprendre les bases nécessaires pour lire et cartographier des images satellite."
+lang: fr
+---
+
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[English](01-python.qmd){lang=en hreflang=en}
+:::
+
+::: {.course-top}
+[Cours de télédétection · Chapitre 1 sur 5]{.kicker}
+
+# Python pour le travail géospatial
+
+::: {.lead-in}
+Mettre en place un environnement Python opérationnel, puis apprendre juste assez du langage pour lire, calculer et tracer des images satellite.
+:::
+:::
+
+## Pourquoi Python ?
+
+**Python** est un langage généraliste, facile à lire et rapide à apprendre. Il a été créé par Guido van Rossum et publié pour la première fois en 1991. Malgré le logo, son nom ne vient pas du serpent : Guido était fan de la série comique britannique *Monty Python's Flying Circus* et voulait un nom court et un peu décalé.
+
+Python est aujourd'hui le principal langage du calcul scientifique. En télédétection, il donne accès en un seul endroit à tout ce dont nous avons besoin : des tableaux pour les bandes d'image, des bibliothèques pour lire les rasters géoréférencés, de l'apprentissage automatique, et un accès direct à Google Earth Engine.
+
+::: {.callout-tip title="Comment l'apprendre"}
+N'essayez pas d'apprendre tout Python d'un coup. Pour ce cours, il suffit de devenir à l'aise, pas à pas, avec les variables, les listes, les fonctions, les bibliothèques, et la lecture et l'écriture de fichiers. Exercez-vous souvent sur de petits exemples.
+
+Ressources gratuites pour aller plus loin (en anglais) :
+
+- [Le tutoriel officiel de Python](https://docs.python.org/3/tutorial/)
+- [Real Python](https://realpython.com/) : des tutoriels détaillés et de grande qualité
+- [Automate the Boring Stuff with Python](https://automatetheboringstuff.com/) : un livre gratuit pour débutants
+- [Tutoriel Python de W3Schools](https://www.w3schools.com/python/) : de courtes leçons interactives
+:::
+
+## Installer Python avec conda
+
+### Distributions
+
+Python peut s'installer de plusieurs façons, appelées *distributions*. Elles partagent le même langage mais regroupent des outils différents.
+
+| Distribution | Ce que c'est | Quand l'utiliser |
+|---|---|---|
+| [CPython](https://www.python.org/downloads/) | L'implémentation de référence de python.org | Usage général. Les bibliothèques s'installent avec `pip`. |
+| [Anaconda](https://www.anaconda.com/download) | Python plus des centaines de paquets scientifiques et le gestionnaire `conda` | Pratique pour les débutants, mais lourde à télécharger et à installer. |
+| [Miniconda](https://www.anaconda.com/docs/getting-started/miniconda/install) | Python et `conda` seulement ; vous ajoutez ce dont vous avez besoin | Légère, idéale pour ce cours. |
+| [PyPy](https://pypy.org/) | Une implémentation plus rapide pour certains codes en Python pur | Usage avancé. Souvent incompatible avec les bibliothèques scientifiques. |
+
+Nous utilisons **conda**, car les bibliothèques géospatiales dépendent de bibliothèques C compilées (GDAL, PROJ) que conda installe proprement sous Windows, macOS et Linux. Anaconda comme Miniconda conviennent : les commandes ci-dessous sont identiques.
+
+### Qu'est-ce qu'un environnement ?
+
+Un *environnement* est un espace de travail isolé, avec sa propre version de Python et ses propres bibliothèques. Il évite que les projets n'interfèrent entre eux.
+
+```text
+base
+├── Python 3.12
+├── NumPy
+└── Pandas
+
+rs-course
+├── Python 3.11
+├── GeoPandas, Rasterio
+└── Scikit-learn, Matplotlib
+```
+
+### Pas à pas
+
+1. Téléchargez et lancez l'installateur depuis les liens ci-dessus. Choisissez **Just Me** (moi seul), gardez le dossier par défaut et terminez l'assistant. Si Windows affiche un avertissement de sécurité, cliquez sur **Exécuter quand même**.
+2. Ouvrez un terminal. Sous Windows, cherchez **Anaconda Prompt** dans le menu Démarrer. Sous macOS et Linux, utilisez le terminal habituel.
+3. Vérifiez l'installation :
+
+```bash
+python --version
+conda --version
+```
+
+Les deux commandes doivent afficher un numéro de version.
+
+4. Créez l'environnement du cours :
+
+```bash
+conda create -n rs-course -c conda-forge python=3.11 geopandas rasterio rioxarray xarray matplotlib seaborn scikit-learn spyndex geemap earthengine-api jupyterlab ipykernel
+```
+
+5. Activez-le :
+
+```bash
+conda activate rs-course
+```
+
+L'invite commence maintenant par `(rs-course)`, ce qui indique que l'environnement est actif. Activez-le chaque fois que vous ouvrez un nouveau terminal pour ce cours.
+
+::: {.callout-note title="Ce que fait la commande"}
+`-n rs-course` nomme l'environnement. `-c conda-forge` sélectionne le canal *conda-forge*, qui propose des paquets géospatiaux récents et compatibles entre eux. Viennent ensuite la version de Python, puis les bibliothèques :
+
+- **pandas** et **geopandas** : tableaux et données vectorielles
+- **rasterio**, **rioxarray** et **xarray** : données raster
+- **matplotlib** et **seaborn** : graphiques
+- **scikit-learn** : apprentissage automatique
+- **spyndex** : indices spectraux (chapitre 3)
+- **geemap** et **earthengine-api** : Google Earth Engine (chapitre 2)
+- **jupyterlab** et **ipykernel** : carnets (notebooks)
+:::
+
+### QGIS
+
+Le chapitre 5 utilise [QGIS](https://qgis.org/download/) pour numériser des points d'entraînement. Installez la dernière version à support long depuis la page officielle. C'est un programme séparé, qui n'a pas besoin de l'environnement conda.
+
+## Un éditeur de code : VS Code
+
+Il vous faut un éditeur pour écrire et exécuter du code. [Visual Studio Code](https://code.visualstudio.com/) est gratuit, léger et très répandu. Il offre la coloration syntaxique et l'autocomplétion, un terminal intégré, la prise en charge des carnets Jupyter et l'intégration de Git. C'est un éditeur, pas un langage : il lui faut une installation de Python, comme celle ci-dessus.
+
+1. Ouvrez le panneau **Extensions** (`Ctrl+Shift+X`).
+2. Installez **Python** et **Jupyter**, tous deux publiés par Microsoft.
+3. Appuyez sur `Ctrl+Shift+P`, tapez **Python: Select Interpreter** et choisissez l'environnement `rs-course`. Les carnets et scripts utiliseront désormais les bibliothèques qui y sont installées.
+
+Cela fait, vous pouvez créer un carnet (un fichier `.ipynb`) et mélanger cellules de texte et de code. Cliquez sur **Select Kernel** en haut à droite et choisissez l'environnement `rs-course`, puis exécutez une cellule avec le bouton lecture ou `Maj+Entrée`. Le résultat s'affiche juste en dessous de la cellule.
+
+![Un carnet Jupyter dans VS Code : une cellule Markdown avec un titre, une cellule de code et sa sortie imprimée en dessous.](images/vscode-notebook.webp){fig-alt="Une fenêtre Visual Studio Code avec l'explorateur de fichiers à gauche et un carnet ouvert : une cellule de titre, une cellule de code calculant un NDVI moyen avec rasterio, et la sortie Mean NDVI 0.085."}
+
+## Bases de Python
+
+Le reste du chapitre est un court tour du langage. Chaque bloc de code peut être copié et exécuté dans un carnet ou un script. La sortie affichée sous chaque bloc provient d'une exécution réelle.
+
+### Hello, world
+
+Par tradition, le premier programme dans un nouveau langage affiche un message de bienvenue. La fonction `print()` affiche ce que vous placez entre ses parenthèses. Le texte se met entre guillemets.
+
+```{python}
+print("Bonjour, le monde !")
+```
+
+::: {.callout-note title="À retenir"}
+- `print()` est une **fonction** : du code réutilisable qui effectue une action.
+- Le texte entre guillemets est une **chaîne de caractères** (`str`).
+- Plusieurs éléments séparés par des virgules sont affichés côte à côte : `print("Bonjour", "tout le monde")`.
+:::
+
+### Variables
+
+Une **variable** est une boîte étiquetée dans laquelle on range une valeur pour la réutiliser plus tard. On en crée une avec un nom, un signe égal et une valeur.
+
+```{python}
+city = "Saint-Louis"
+year = 2025
+
+print(city)
+print(year)
+print("Carte d'occupation du sol de", city, "en", year)
+```
+
+Une variable peut être réutilisée, modifiée et utilisée dans des calculs :
+
+```{python}
+year = year + 1          # ajouter 1 à l'année
+print("Année suivante :", year)
+```
+
+::: {.callout-note title="Règles de nommage"}
+- Un nom commence par une lettre ou un tiret bas, ne contient pas d'espace et n'est pas un mot réservé.
+- Choisissez des noms explicites : `pixel_size` plutôt que `p`.
+- Par convention, les noms Python sont en minuscules avec des tirets bas : `study_area`, `max_depth`.
+:::
+
+### Types
+
+Chaque valeur a un **type**. Les quatre types de base sont :
+
+| Type | Nom Python | Exemple | Description |
+|---|---|---|---|
+| Entier | `int` | `20` | Un nombre entier |
+| Décimal | `float` | `1.75` | Un nombre avec une partie décimale |
+| Chaîne | `str` | `"Landsat"` | Du texte |
+| Booléen | `bool` | `True` / `False` | Une valeur oui/non |
+
+```{python}
+satellite = "Landsat"
+resolution = 30
+cloud_cover = 12.5
+is_free = True
+
+print(type(satellite), type(resolution), type(cloud_cover), type(is_free))
+```
+
+::: {.callout-warning title="Les guillemets changent le type"}
+`20` est un entier, mais `"20"` est une chaîne même s'il ressemble à un nombre. Les débutants tombent souvent dans ce piège :
+:::
+
+```{python}
+a = 5       # entier
+b = "5"     # chaîne
+
+print(a + a)    # addition : 10
+print(b + b)    # concaténation de texte : 55
+```
+
+On peut convertir entre types avec `int()`, `float()` et `str()` :
+
+```{python}
+text = "30"
+number = int(text)
+print(number * 2, type(number))
+```
+
+### Listes
+
+Une **liste** regroupe plusieurs valeurs dans une seule variable. Elle s'écrit entre crochets. Chaque élément a une position appelée **indice**, et Python commence à compter à **0**.
+
+```{python}
+cities = ["Dakar", "Thies", "Saint-Louis", "Mbour"]
+
+print(cities)
+print(cities[0])     # premier élément
+print(cities[-1])    # dernier élément
+```
+
+Une liste peut être modifiée :
+
+```{python}
+cities[1] = "Kaolack"        # remplacer le deuxième élément
+cities.append("Ziguinchor")  # en ajouter un à la fin
+
+print(cities)
+print("Nombre de villes :", len(cities))
+```
+
+### Tuples
+
+Un **tuple** ressemble à une liste mais s'écrit avec des parenthèses et est **immuable** : on ne peut pas le modifier après sa création. Utilisez-le pour des valeurs qui ne doivent pas changer, comme des coordonnées.
+
+```{python}
+saint_louis = (16.03, -16.49)     # (latitude, longitude) en degrés
+
+print("Latitude :", saint_louis[0])
+print("Longitude :", saint_louis[1])
+```
+
+Essayer de modifier un tuple déclenche une erreur. Savoir lire les messages d'erreur est une compétence clé : ils disent en général exactement ce qui ne va pas.
+
+```{python}
+#| error: true
+saint_louis[0] = 50.0
+```
+
+### Dictionnaires
+
+Un **dictionnaire** stocke des paires **clé : valeur**, comme un dictionnaire relie un mot à sa définition. Il s'écrit avec des accolades. On lit une valeur par sa clé plutôt que par sa position.
+
+```{python}
+station = {"name": "Saint-Louis", "river": "Senegal", "country": "Senegal"}
+
+print(station["name"])
+station["status"] = "active"      # ajouter une nouvelle paire
+print(station)
+```
+
+Méthodes utiles : `.keys()`, `.values()` et `.items()`.
+
+### Conditions
+
+Les conditions permettent à un programme de prendre des décisions avec `if`, `elif` (sinon si) et `else` (sinon). On compare les valeurs avec `==` (égal), `!=` (différent), `>`, `<`, `>=` et `<=`.
+
+```{python}
+ndvi = 0.42
+
+if ndvi >= 0.6:
+    print("Végétation dense")
+elif ndvi >= 0.2:
+    print("Végétation clairsemée à modérée")
+elif ndvi >= 0:
+    print("Surface nue")
+else:
+    print("Eau")
+```
+
+::: {.callout-warning title="L'indentation compte"}
+En Python, les espaces au début d'une ligne font partie de la syntaxe. Le bloc sous `if`, `elif` ou `else` **doit** être indenté, en général de quatre espaces. Sinon Python déclenche une erreur.
+:::
+
+### Boucles
+
+Une boucle `for` répète un bloc pour chaque élément d'une collection :
+
+```{python}
+for band in ["Bleu", "Vert", "Rouge", "PIR"]:
+    print("Bande :", band)
+```
+
+### Fonctions
+
+Une **fonction** est un bloc de code nommé que l'on peut appeler autant de fois que l'on veut. Vous avez déjà utilisé `print()`, `len()` et `type()`. On définit les siennes avec `def` ; `return` renvoie le résultat.
+
+```{python}
+def ndvi(nir, red):
+    """Indice de végétation par différence normalisée de deux valeurs de réflectance."""
+    return (nir - red) / (nir + red)
+
+print(round(ndvi(0.45, 0.10), 2))   # végétation dense
+print(round(ndvi(0.02, 0.03), 2))   # eau
+```
+
+::: {.callout-note title="À retenir"}
+- Une fonction est **définie** une fois et **appelée** plusieurs fois.
+- Les valeurs entre parenthèses sont des **paramètres**.
+- Sans `return`, une fonction ne renvoie rien.
+- Les fonctions évitent de répéter du code, ce qui est un pilier de la bonne programmation.
+:::
+
+### Modules
+
+Un **module** est un fichier de fonctions toutes faites que l'on importe au lieu de les réécrire. Python en fournit beaucoup (la *bibliothèque standard*), et l'on peut en installer d'autres, comme celles de votre environnement.
+
+```{python}
+import math
+from random import randint
+
+print(math.sqrt(16), math.pi)
+print(randint(1, 100))      # un entier aléatoire entre 1 et 100
+```
+
+Les alias suivants sont des conventions que vous verrez partout :
+
+```python
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+```
+
+## Bibliothèques scientifiques
+
+### Tableaux avec pandas
+
+Les données réelles se présentent le plus souvent sous forme de tableaux. **pandas** est construit autour du **DataFrame**, un tableau de lignes et de colonnes où chaque colonne a son propre type. On peut en construire un à partir d'un dictionnaire dont chaque clé devient une colonne.
+
+```{python}
+import pandas as pd
+
+rain = pd.DataFrame({
+    "month": ["Juin", "Juil", "Août", "Sep", "Oct"],
+    "rainfall_mm": [12, 55, 130, 90, 18],        # valeurs illustratives
+    "temperature_c": [30.5, 29.0, 28.2, 28.8, 30.1],
+})
+rain
+```
+
+Quelques commandes pour explorer un tableau :
+
+```{python}
+print(rain.columns.tolist())
+print(rain["rainfall_mm"].describe())
+```
+
+Sélectionner des lignes avec une condition :
+
+```{python}
+rain[rain["rainfall_mm"] > 50]
+```
+
+GeoPandas, utilisé plus loin pour les données vectorielles, fonctionne de la même manière et ajoute une colonne de géométrie (points, lignes, polygones).
+
+### Tableaux avec NumPy
+
+**NumPy** est la base du calcul scientifique en Python. Son **array** (tableau) ressemble à une liste mais il est bien plus rapide et conçu pour calculer sur de nombreux nombres. Il sous-tend pandas, GeoPandas, Rasterio et Xarray, et **une bande satellite n'est qu'un tableau 2D**.
+
+```{python}
+import numpy as np
+
+temperatures = np.array([12.5, 14.0, 15.2, 13.8, 16.1])
+
+print(temperatures * 9 / 5 + 32)     # convertir toutes les valeurs en Fahrenheit d'un coup
+print(temperatures.mean(), temperatures.min(), temperatures.max())
+```
+
+La force des tableaux est le **calcul vectorisé** : une opération s'applique à chaque élément sans boucle. Les tableaux peuvent avoir plusieurs dimensions, décrites par leur **forme** (*shape*) :
+
+```{python}
+grid = np.array([[1, 2, 3],
+                 [4, 5, 6]])
+print(grid)
+print("Forme (lignes, colonnes) :", grid.shape)
+```
+
+Une image satellite a la forme (bandes, lignes, colonnes).
+
+### Tableaux étiquetés avec Xarray
+
+**Xarray** ajoute des **étiquettes** aux tableaux. Au lieu de « ligne 3, colonne 5 », on sélectionne les données par de vraies coordonnées : une date, une latitude, une longitude. Cela convient aux données géospatiales et climatiques, qui ont souvent plusieurs dimensions (temps, y, x, bande).
+
+```{python}
+import xarray as xr
+
+temperature = xr.DataArray(
+    np.array([[[12.5, 13.0], [11.8, 12.2]],
+              [[14.1, 14.6], [13.5, 13.9]],
+              [[15.0, 15.4], [14.2, 14.8]]]),
+    dims=["time", "y", "x"],
+    coords={"time": ["2026-06-01", "2026-06-02", "2026-06-03"],
+            "y": [16.0, 16.1], "x": [-16.5, -16.4]},
+    name="temperature",
+)
+temperature
+```
+
+Sélectionner par étiquette, ou moyenner sur une dimension :
+
+```{python}
+print(temperature.sel(time="2026-06-01").values)
+print(temperature.mean(dim="time").values)
+```
+
+::: {.callout-note title="À retenir"}
+- Un `DataArray` est un tableau NumPy avec des **dimensions** et des **coordonnées** nommées.
+- Un `Dataset` regroupe plusieurs `DataArray` sur les mêmes coordonnées (par exemple la température *et* les précipitations).
+:::
+
+### Lire un raster avec Rasterio
+
+Une image satellite est une grille de nombres plus un **géoréférencement** : où la grille se situe sur Terre, avec quelle résolution et dans quel système de coordonnées. **Rasterio** est la bibliothèque Python de référence pour lire, écrire et manipuler ces fichiers.
+
+Pour apprendre sans image réelle, nous créons d'abord un petit raster fictif : une grille de 10 × 10 valeurs croissantes, placée près de Saint-Louis dans la projection **UTM zone 28N** (`EPSG:32628`) avec des pixels de 30 m.
+
+```{python}
+from pathlib import Path
+import rasterio
+from rasterio.transform import from_origin
+
+Path("results").mkdir(exist_ok=True)
+values = np.arange(100, dtype="float32").reshape(10, 10)
+
+# coin supérieur gauche (x = ouest, y = nord), taille de pixel de 30 m
+transform = from_origin(west=340000, north=1775000, xsize=30, ysize=30)
+
+with rasterio.open(
+    "results/example_raster.tif", "w", driver="GTiff",
+    height=10, width=10, count=1, dtype=values.dtype,
+    crs="EPSG:32628", transform=transform,
+) as file:
+    file.write(values, 1)
+```
+
+Ouvrons-le maintenant comme une image réelle :
+
+```{python}
+with rasterio.open("results/example_raster.tif") as image:
+    print("Taille (largeur x hauteur) :", image.width, "x", image.height)
+    print("Bandes :", image.count)
+    print("CRS :", image.crs)
+    print("Limites :", image.bounds)
+    band_1 = image.read(1)       # première bande sous forme de tableau NumPy
+
+print("Type :", type(band_1), " forme :", band_1.shape)
+```
+
+```{python}
+#| label: fig-example-raster
+#| fig-cap: "Le raster fictif, tracé avec Matplotlib."
+#| fig-alt: "Une grille de 10 sur 10 dont les couleurs passent du sombre au clair du haut à gauche vers le bas à droite."
+import matplotlib.pyplot as plt
+
+fig, ax = plt.subplots(figsize=(4.2, 3.6))
+im = ax.imshow(band_1, cmap="terrain")
+fig.colorbar(im, label="Valeur")
+ax.set_title("Raster fictif")
+plt.show()
+```
+
+::: {.callout-note title="À retenir"}
+- `rasterio.open()` donne les **métadonnées** (taille, bandes, SCR, limites) et, via `.read()`, les **valeurs**.
+- `.read(1)` renvoie un **tableau NumPy** : tout ce que vous savez de NumPy s'applique aux images satellite.
+- Écrire `with ... as ... :` ferme correctement le fichier après usage.
+:::
+
+### Lire un raster avec rioxarray
+
+**rioxarray** réunit les deux mondes. Il utilise Rasterio pour lire le fichier mais renvoie un objet Xarray avec dimensions nommées, coordonnées et géoréférencement inclus. C'est l'outil que nous utilisons le plus dans ce cours.
+
+```{python}
+import rioxarray
+
+image = rioxarray.open_rasterio("results/example_raster.tif")
+image
+```
+
+Le géoréférencement est accessible via l'accesseur `.rio` :
+
+```{python}
+print("Dimensions :", image.dims)
+print("CRS :", image.rio.crs)
+print("Résolution :", image.rio.resolution())
+```
+
+```{python}
+#| label: fig-example-rioxarray
+#| fig-cap: "Le même raster, tracé avec la méthode plot de Xarray. Les axes sont des coordonnées UTM en mètres."
+#| fig-alt: "La même grille de 10 sur 10, avec des coordonnées UTM sur les deux axes."
+fig, ax = plt.subplots(figsize=(4.6, 3.6))
+image.plot(cmap="terrain", ax=ax)
+ax.set(title="", aspect="equal")
+ax.ticklabel_format(useOffset=False, style="plain")
+ax.tick_params(axis="x", rotation=30)
+plt.tight_layout()
+plt.show()
+```
+
+::: {.callout-note title="À retenir"}
+- `rioxarray.open_rasterio()` ouvre directement un raster comme un **objet Xarray géoréférencé**.
+- Les opérations spatiales se trouvent sous `.rio` : `.rio.crs`, `.rio.resolution()`, `.rio.reproject()`, `.rio.clip()`.
+- Utilisez **Rasterio** pour une lecture et une écriture rapides et de bas niveau, et **rioxarray** pour un travail de haut niveau avec étiquettes.
+:::
+
+## Exercices
+
+::: {.callout-important title="À vous de jouer"}
+1. Créez trois variables : `city` (une chaîne), `population` (un entier) et `area_km2` (un nombre décimal). Affichez une phrase qui utilise les trois.
+2. Écrivez une fonction `mean_ndvi(values)` qui prend une liste de valeurs de NDVI et renvoie leur moyenne. Testez-la sur `[0.2, 0.5, 0.7]`.
+3. Mettez les valeurs de NDVI `[0.35, -0.10, 0.62, 0.05, 0.48]` dans un tableau NumPy et n'affichez que les valeurs supérieures à 0,3.
+:::
+
+::: {.callout-tip title="Solutions" collapse="true"}
+```{python}
+# 1. Valeurs illustratives : utilisez votre propre ville
+city = "Saint-Louis"
+population = 250000
+area_km2 = 24.5
+print(f"{city} compte environ {population} habitants sur {area_km2} km².")
+
+# 2.
+def mean_ndvi(values):
+    return sum(values) / len(values)
+
+print(mean_ndvi([0.2, 0.5, 0.7]))
+
+# 3.
+ndvi_values = np.array([0.35, -0.10, 0.62, 0.05, 0.48])
+print(ndvi_values[ndvi_values > 0.3])
+```
+:::
+
+Vous avez maintenant les bases pour explorer et manipuler des données, y compris des images satellite. Dans le chapitre suivant, vous téléchargerez de vraies images Landsat.
+
+::: {.course-nav}
+[[Précédent]{.dir}[Présentation du cours]{.ttl}](index.fr.qmd){.prev}
+[[Suivant]{.dir}[Chapitre 2 : Images Landsat avec Google Earth Engine]{.ttl}](02-landsat-gee.fr.qmd){.next}
+:::

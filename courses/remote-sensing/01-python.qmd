@@ -3,6 +3,10 @@ pagetitle: "Python for geospatial work | Remote sensing course"
 description: "Install Python with conda, set up an editor and learn the basics needed to read and map satellite images."
 ---
 
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[Français](01-python.fr.qmd){lang=fr hreflang=fr}
+:::
+
 ::: {.course-top}
 [Remote sensing course · Chapter 1 of 5]{.kicker}
 
