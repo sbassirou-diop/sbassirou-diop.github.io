@@ -1,0 +1,66 @@
+---
+pagetitle: "S. Bassirou Diop, hydrologue"
+description: "Hydrologue, assistanat de recherche à IMT Alès et Espace-Dev. Modélisation hydrologique, ressources en eau, extrêmes et changement climatique."
+image: ../assets/share.jpg
+twitter-card:
+  card-style: summary
+page-layout: full
+---
+
+::: {.intro}
+::: {}
+# J'étudie l'eau dans un climat qui change
+
+Hydrologue titulaire d'un doctorat, je mène mes recherches à IMT Alès et à Espace-Dev. Je travaille sur les débits des bassins jaugés et non jaugés, l'évapotranspiration, les extrêmes hydrologiques et les impacts du changement climatique sur les ressources en eau. Mes travaux combinent modélisation hydrologique, statistiques et apprentissage automatique, avec l'objectif de produire des résultats utiles à l'adaptation et à la gestion de l'eau. Ce qui m'anime : relier la compréhension physique des processus et les méthodes pilotées par les données pour répondre à l'un des défis les plus pressants d'un climat qui change.
+
+::: {.profiles}
+[Google Scholar](https://scholar.google.com/citations?user=NmzPtpwAAAAJ)
+[ORCID](https://orcid.org/0009-0002-8743-3660)
+[ResearchGate](https://www.researchgate.net/profile/Serigne-Bassirou-Diop)
+[LinkedIn](https://www.linkedin.com/in/s-bassirou-diop-b78961259/)
+[CV](cv.qmd)
+:::
+:::
+
+::: {.portrait}
+![](../assets/portrait.jpg){fig-alt="Portrait de S. Bassirou Diop"}
+
+[S. Bassirou Diop, PhD]{.name}\
+[09.bachir.diop.10@gmail.com](mailto:09.bachir.diop.10@gmail.com)
+
+Centre de recherche et d'enseignement Environnement et Risques (CREER), IMT Mines Alès, France
+:::
+:::
+
+## Publications récentes
+
+::: {.pubs}
+**Diop, S. B.**, Kate, F., Souassi, I., Bodian, A., Dieppois, B., Guerin, J., Hostache, R., Johannet, A., Kratzert, F., Oudin, L., Sivelle, V., Traore, K., & Tramblay, Y. (2026). [Large-scale streamflow regionalization in ungauged West African catchments: How do classical and deep learning approaches compare?](https://doi.org/10.5194/egusphere-2026-7029) *EGUsphere* [Preprint].
+
+[]{.req-here}**Diop, S. B.**, Tramblay, Y., Bodian, A., Dieppois, B., & Ouarda, T. B. M. J. (2026). [Intercomparison of regional flood frequency estimation procedures in West Africa](https://doi.org/10.1007/s00477-026-03258-3). *Stochastic Environmental Research and Risk Assessment, 40*(6), 124.
+
+**Diop, S. B.**, Ekolu, J., Tramblay, Y., Dieppois, B., Grimaldi, S., Bodian, A., Blanchet, J., Rameshwaran, P., Salamon, P., & Sultan, B. (2025). [Climate change impacts on floods in West Africa: New insight from two large-scale hydrological models](https://doi.org/10.5194/nhess-25-3161-2025). *Natural Hazards and Earth System Sciences, 25*(9), 3161–3184.
+:::
+
+[Toutes les publications](publications.qmd)
+
+## Un outil à utiliser
+
+::: {.entry}
+::: {.shot}
+![](../assets/dashboard.webp){fig-alt="Tableau de bord montrant les quantiles de crue décennale sur une carte de l'Afrique de l'Ouest"}
+:::
+::: {.body}
+### Tableau de bord de gestion des crues
+
+Tendances historiques des crues, modèles de valeurs extrêmes et projections futures sur 246 bassins versants d'Afrique de l'Ouest, avec des estimations de crues de projet pour 1 203 bassins non jaugés.
+
+::: {.go}
+[Ouvrir le tableau de bord (idéal sur ordinateur portable)](https://sbassirou-diop-thesis-dashboard.share.connect.posit.cloud/?lang=fr)
+:::
+:::
+:::
+
+::: {.course-nav}
+[[Suivant]{.dir}[Publications]{.ttl}](publications.qmd){.next}
+:::

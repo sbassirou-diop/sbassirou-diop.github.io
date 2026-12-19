@@ -1,0 +1,68 @@
+---
+pagetitle: "Projets"
+description: "Projets de recherche en hydrologie et outils interactifs de S. Bassirou Diop."
+page-layout: full
+---
+
+# Projets
+
+::: {.entry}
+::: {.shot}
+![](../assets/previa.webp){fig-alt="Couverture du projet PREV'IA, financé par l'État français dans le cadre de France 2030 et opéré par l'ADEME"}
+:::
+::: {.body}
+## Projections climatiques et correction de biais {#previa}
+
+[Assistanat de recherche, IMT Alès (CREER) et Espace-Dev, nov. 2026 – aujourd'hui]{.when}
+
+Dans le cadre du [projet de recherche PREV'IA financé par l'ADEME](https://librairie.ademe.fr/societe-et-politiques-publiques/9322-previa-gestion-des-ressources-en-eau-assistee-par-intelligence-artificielle.html) à IMT Mines Alès, mon travail porte sur l'extraction et le traitement des [simulations climatiques CMIP6](https://wcrp-cmip.org/cmip-phases/cmip6/), et sur la mise en œuvre de méthodes de correction de biais et de descente d'échelle fondées sur les statistiques et l'apprentissage automatique, pour le sud de la France (Montpellier et Perpignan).
+:::
+:::
+
+::: {.entry}
+::: {.shot .duo}
+![](../assets/dashboard.webp){fig-alt="Tableau de bord montrant les quantiles de crue décennale sur une carte de l'Afrique de l'Ouest"}
+
+![](../assets/ungauged-basins.webp){fig-alt="Vue Bassins non jaugés du tableau de bord : carte des bassins non jaugés et quantiles de crue avec incertitude à 95 % pour un bassin sélectionné"}
+:::
+::: {.body}
+## Outil interactif d'aide à la décision pour la gestion des crues {#dashboard}
+
+[Projet CECC, IRD/AFD]{.when}
+
+Une application web conçue pour combler le fossé entre la recherche hydrologique et la gestion pratique de l'eau en Afrique de l'Ouest. Fondée sur une base de données inédite de 246 bassins versants, elle permet aux chercheurs, ingénieurs et décideurs d'explorer les tendances historiques des crues et les modèles de valeurs extrêmes ajustés (GEV et Gumbel), de visualiser les courbes enveloppes régionales et d'évaluer les projections de crues du XXIe siècle selon les scénarios CMIP6 (SSP2-4.5 et SSP5-8.5).
+
+Elle donne aussi un accès immédiat aux estimations de crues de projet pour 1 203 bassins quasi naturels non jaugés, délimités à partir de HydroSHEDS : cliquez sur l'exutoire ou la surface d'un bassin sur la carte pour obtenir ses quantiles de crue estimés. Les estimations reposent sur le cadre régional d'analyse fréquentielle des crues de [Diop et al. (2026)](https://doi.org/10.1007/s00477-026-03258-3) et appuient le dimensionnement des infrastructures hydrauliques et l'évaluation du risque d'inondation dans les régions pauvres en données. Développé dans le cadre du [projet Cycle de l'Eau et Changement Climatique (CECC)](https://www.projet-cecc.org/?page_id=3731&lang=fr).
+
+::: {.go}
+[Ouvrir le tableau de bord (idéal sur ordinateur portable)](https://sbassirou-diop-thesis-dashboard.share.connect.posit.cloud/?lang=fr)
+[Recherche et documentation](https://sbdiop.quarto.pub/ffa-westafrica-dashboard-about/fr.html)
+:::
+:::
+:::
+
+::: {.entry}
+::: {.shot}
+![](../assets/map-west-africa.webp){fig-alt="Carte satellite de la zone d'étude en Afrique de l'Ouest"}
+:::
+::: {.body}
+## Thèse : analyse fréquentielle régionale des crues en Afrique de l'Ouest dans un contexte de changement climatique {#phd}
+
+[Université Gaston Berger, 2023 – 2025. Financée par l'IRD/AFD]{.when}
+
+Ma recherche doctorale a été menée dans le cadre du [projet Cycle de l'Eau et Changement Climatique (CECC)](https://www.projet-cecc.org/?page_id=3731&lang=fr), mis en œuvre par l'[Institut de recherche pour le développement (IRD)](https://www.ird.fr/) et cofinancé par l'[Agence française de développement (AFD)](https://www.afd.fr/fr). À partir de débits journaliers et de données hydro-environnementales sur 246 bassins versants, elle a traité trois questions :
+
+1. Estimation locale de la fréquence des crues et changements de régime non stationnaires ([Diop et al., 2025](https://doi.org/10.1111/jfr3.70001))
+2. Régionalisation vers les bassins non jaugés à l'aide de modèles statistiques et d'apprentissage automatique ([Diop et al., 2026](https://doi.org/10.1007/s00477-026-03258-3))
+3. Aléas de crue futurs avec des modèles hydrologiques à grande échelle ([Diop et al., 2025](https://doi.org/10.5194/nhess-25-3161-2025))
+
+::: {.go}
+[]{.req-here data-label="Request report" data-ref="Diop, S. B. (2026). Flood regionalization in West Africa in a context of climate change [PhD thesis]. Gaston Berger University, Saint-Louis, Senegal."}
+:::
+:::
+:::
+
+::: {.course-nav}
+[[Précédent]{.dir}[Publications]{.ttl}](publications.qmd){.prev}
+[[Suivant]{.dir}[Cours et guides]{.ttl}](courses.qmd){.next}
+:::

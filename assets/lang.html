@@ -1,0 +1,44 @@
+<script>
+// English / French: language switch in the navbar, and French labels for the navbar and footer on /fr/ pages
+// (Quarto cannot give a sub-folder its own navbar). English is the default; the browser language is ignored.
+(function () {
+  var fr = document.documentElement.lang === "fr";
+  var off = document.querySelector('meta[name="quarto:offset"]');
+  var base = new URL(off ? off.content : "./", location.href);          // site root
+  var rel = decodeURIComponent(location.pathname).slice(base.pathname.length);
+  if (rel === "" || rel.slice(-1) === "/") rel += "index.html";
+  if (!/\.[a-z]+$/i.test(rel)) rel += ".html";                           // /publications -> publications.html
+  var inFr = rel.indexOf("fr/") === 0, name = inFr ? rel.slice(3) : rel;
+  var PAGES = { "index.html": "Accueil", "publications.html": "Publications", "projects.html": "Projets", "courses.html": "Cours et guides", "cv.html": "CV" };
+  function page(n, french) { return new URL((french ? "fr/" : "") + n, base).href; }
+
+  if (fr) {
+    document.querySelectorAll(".navbar a[href]").forEach(function (a) {
+      var n = a.getAttribute("href").split("#")[0].split("/").pop() || "index.html";
+      if (n === "") n = "index.html";
+      var label = a.querySelector(".menu-text");
+      if (PAGES[n] && (label || a.classList.contains("navbar-brand"))) {
+        a.href = page(n, true);
+        if (label) label.textContent = PAGES[n];
+      }
+    });
+    document.querySelectorAll(".nav-footer a").forEach(function (a) {
+      if (a.textContent.trim() === "Email") a.textContent = "E-mail";
+    });
+  }
+
+  if (PAGES[name]) {                                                     // pages that exist in both languages
+    var list = document.querySelector(".navbar-nav");
+    if (list) {
+      var li = document.createElement("li"), a = document.createElement("a");
+      li.className = "nav-item"; a.className = "nav-link lang-switch";
+      a.href = page(name, !inFr);
+      a.lang = inFr ? "en" : "fr"; a.hreflang = a.lang;
+      a.title = inFr ? "English version" : "Version française";
+      a.innerHTML = '<span class="menu-text">' + (inFr ? "EN" : "FR") + "</span>";
+      a.addEventListener("click", function () { try { localStorage.setItem("siteLang", inFr ? "en" : "fr"); } catch (e) {} });
+      li.appendChild(a); list.appendChild(li);
+    }
+  }
+})();
+</script>

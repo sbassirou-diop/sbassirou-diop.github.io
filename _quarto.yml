@@ -46,7 +46,10 @@ format:
     anchor-sections: false
     email-obfuscation: references
     link-external-newwindow: true
+    include-in-header:
+      - assets/notranslate.html
     include-after-body:
+      - assets/lang.html
       - assets/side-nav.html
       - assets/request.html
       - assets/artibot.html

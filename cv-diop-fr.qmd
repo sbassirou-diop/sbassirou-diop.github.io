@@ -1,0 +1,56 @@
+---
+format:
+  typst:
+    papersize: a4
+    margin: {x: 2cm, y: 1.8cm}
+    mainfont: Commissioner
+    fontsize: 9.5pt
+---
+
+```{=typst}
+#let ocean = rgb("#0f2a43")
+#let river = rgb("#0a5f93")
+#let mute = rgb("#51636f")
+#set document(title: "Curriculum vitae, Serigne Bassirou Diop", author: "Serigne Bassirou Diop")
+#set text(font: "Commissioner", size: 9.5pt, fill: ocean, lang: "fr")
+#set par(justify: false, leading: 0.62em)
+#set page(numbering: none, footer: align(right, text(size: 8pt, fill: mute)[S. Bassirou Diop, #counter(page).display()]))
+#show link: set text(fill: river)
+#show heading: it => block(above: 1.7em, below: 0.9em, breakable: false, text(size: 12.5pt, weight: "bold", it.body))
+#show terms: it => {
+  for item in it.children {
+    block(breakable: false, above: 0.75em, below: 0.75em, grid(
+      columns: (3.6cm, 1fr), column-gutter: 0.5cm,
+      text(fill: mute, item.term), item.description))
+  }
+}
+#text(size: 23pt, weight: "bold")[Serigne Bassirou Diop, PhD]
+#v(-0.9em)
+#text(size: 11pt)[#link("mailto:09.bachir.diop.10@gmail.com")[09.bachir.diop.10\@gmail.com]]
+#v(-0.3em)
+#text(size: 11.5pt, fill: mute)[Hydrologue, assistanat de recherche (IMT Alès, Espace-Dev), France]
+#v(-0.3em)
+#link("https://orcid.org/0009-0002-8743-3660")[ORCID 0009-0002-8743-3660]
+#h(1.2em) #link("https://www.linkedin.com/in/s-bassirou-diop-b78961259/")[LinkedIn]
+#h(1.2em) #link("https://scholar.google.com/citations?user=NmzPtpwAAAAJ")[Google Scholar]
+```
+
+## Domaines de recherche
+
+Mes recherches se situent à l'intersection de l'hydrologie, des statistiques et de la science du climat, avec un accent sur la compréhension et la prédiction des extrêmes hydrologiques. Je développe et applique des méthodes statistiques, géostatistiques et d'apprentissage automatique pour la régionalisation des débits, l'analyse fréquentielle des crues et l'évaluation des impacts du changement climatique sur les ressources en eau. Je m'intéresse en particulier à l'amélioration des normes de dimensionnement hydrologique et à l'appui d'une gestion des ressources en eau fondée sur des preuves.
+
+{{< include _cv-positions-fr.md >}}
+
+```{=typst}
+#[
+#set par(hanging-indent: 1.2em)
+#show par: set block(spacing: 0.95em)
+```
+
+{{< include _publications-fr.md >}}
+
+```{=typst}
+]
+```
+
+{{< include _cv-activities-fr.md >}}

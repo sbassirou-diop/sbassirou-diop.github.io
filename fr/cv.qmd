@@ -1,0 +1,23 @@
+---
+pagetitle: "CV"
+description: "Curriculum vitae de S. Bassirou Diop, hydrologue."
+page-layout: full
+---
+
+# Curriculum vitae
+
+::: {.lead-in}
+Je développe et applique des méthodes statistiques, géostatistiques et d'apprentissage automatique pour la régionalisation des débits, l'analyse fréquentielle des crues et l'évaluation des impacts du changement climatique sur les ressources en eau.
+:::
+
+::: {.btn-cv}
+[Télécharger le CV (PDF)](../cv-diop-fr.pdf)
+:::
+
+{{< include ../_cv-positions-fr.md >}}
+
+{{< include ../_cv-activities-fr.md >}}
+
+::: {.course-nav}
+[[Précédent]{.dir}[Cours et guides]{.ttl}](courses.qmd){.prev}
+:::

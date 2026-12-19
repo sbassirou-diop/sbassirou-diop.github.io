@@ -1,0 +1,44 @@
+---
+pagetitle: "Publications"
+description: "Articles de revues, prépublications et communications de S. Bassirou Diop."
+page-layout: full
+---
+
+# Publications
+
+::: {.lead-in}
+Les indicateurs de citation sont sur [Google Scholar](https://scholar.google.com/citations?user=NmzPtpwAAAAJ) et [ORCID](https://orcid.org/0009-0002-8743-3660). Lorsqu'un document n'est pas en accès libre, utilisez « Demander une copie » pour m'en demander le texte intégral.
+:::
+
+## Thèses
+
+::: {.pubs}
+
+[]{.req-here}**Diop, S. B.** (2026). *Flood regionalization in West Africa in a context of climate change* [Thèse de doctorat, en français]. Université Gaston Berger, Saint-Louis, Sénégal. Sous la direction de A. Bodian et Y. Tramblay.
+
+<details><summary>Résumé</summary>
+
+Les crues sont un aléa récurrent et destructeur en Afrique de l'Ouest, et le manque de données de débit fiables a longtemps limité l'analyse fréquentielle régionale des crues. À partir d'une nouvelle base de données hydrologiques, les débits maximaux annuels de 246 bassins (1975–2018) ont été analysés avec des lois des valeurs extrêmes. La loi des valeurs extrêmes généralisée (GEV) ajustée par maximum de vraisemblance généralisé a donné les quantiles les plus fiables et a permis d'établir les premières courbes enveloppes régionales de crues pour l'Afrique de l'Ouest. Pour les bassins non jaugés, les méthodes de crue indicielle combinées à la régression et à l'apprentissage automatique ont surpassé la régression directe, l'analyse canonique des corrélations et la régression à vecteurs de support donnant les erreurs les plus faibles. Un réseau de neurones LSTM a aussi surpassé le modèle conceptuel GR4J pour prédire les débits et les régimes de crue. Les crues futures ont été évaluées avec deux modèles hydrologiques à grande échelle (LISFLOOD-OS et HMF-WA) forcés par cinq modèles climatiques CMIP6 corrigés des biais, sous SSP2-4.5 et SSP5-8.5. Les deux montrent une nette intensification de la fréquence et de l'ampleur des crues à presque toutes les stations, avec des hausses supérieures à 45 % à certaines, et un signal de changement climatique déjà visible depuis les années 1980 dans plusieurs bassins.
+
+</details>
+
+[]{.req-here}**Diop, S. B.** (2021). *Evaluation, calibration and trend analysis of reference evapotranspiration in the Casamance and Gambia river basins* [Mémoire de master, en français]. Université Gaston Berger, Saint-Louis, Sénégal. Sous la direction de A. Bodian.
+
+<details><summary>Résumé</summary>
+
+L'évapotranspiration de référence (ET0) est essentielle à la modélisation hydrologique et à la planification de l'irrigation. La méthode FAO56 Penman-Monteith est la référence, mais elle exige des données climatiques souvent indisponibles. Ce travail a évalué vingt méthodes alternatives d'estimation de l'ET0 nécessitant moins de variables, calé les meilleures pour les bassins de la Casamance et de la Gambie, et analysé les tendances annuelles et saisonnières de l'ET0 (1984–2019) et leur sensibilité aux variables climatiques, à partir de données de réanalyse de la NASA. Les méthodes de Valiantzas 2, de Droogers et Allen, et d'Oudin ont donné les meilleurs résultats dans le bassin de la Gambie, et celles de Hargreaves, Valiantzas 3 et Trajkovic dans le bassin de la Casamance. L'ET0 a augmenté de façon significative sur 33 % du bassin de la Casamance et 4 % de celui de la Gambie en moyenne annuelle, surtout à cause du réchauffement et du rayonnement solaire, mais elle a diminué sur 68 % et 18 % de ces bassins, ce qui évoque un « paradoxe de l'évaporation ». L'ET0 est surtout sensible au rayonnement solaire, à l'humidité relative et à la température maximale.
+
+</details>
+
+:::
+
+::: {.pubs}
+
+{{< include ../_publications-fr.md >}}
+
+:::
+
+::: {.course-nav}
+[[Précédent]{.dir}[Accueil]{.ttl}](index.qmd){.prev}
+[[Suivant]{.dir}[Projets]{.ttl}](projects.qmd){.next}
+:::

@@ -7,11 +7,12 @@
   });
   if (heads.length < 2) return;
 
-  var KEY = "side-nav-collapsed";
+  var KEY = "side-nav-collapsed", FR = document.documentElement.lang === "fr";
+  var T_PAGE = FR ? "Sur cette page" : "On this page", T_SHOW = FR ? "Afficher les sections" : "Show sections", T_HIDE = FR ? "Masquer les sections" : "Hide sections";
   var nav = document.createElement("nav");
-  nav.id = "side-nav"; nav.setAttribute("aria-label", "On this page");
+  nav.id = "side-nav"; nav.setAttribute("aria-label", T_PAGE);
   nav.innerHTML = '<button type="button" class="side-toggle" aria-controls="side-list" aria-expanded="true">' +
-    '<span class="side-chevron" aria-hidden="true"></span><span class="side-title">On this page</span></button>' +
+    '<span class="side-chevron" aria-hidden="true"></span><span class="side-title">' + T_PAGE + '</span></button>' +
     '<ul id="side-list"></ul>';
   var list = nav.querySelector("ul"), links = {};
   heads.forEach(function (h) {
@@ -26,7 +27,7 @@
   function set(collapsed) {
     document.body.classList.toggle("side-collapsed", collapsed);
     btn.setAttribute("aria-expanded", String(!collapsed));
-    btn.title = collapsed ? "Show sections" : "Hide sections";
+    btn.title = collapsed ? T_SHOW : T_HIDE;
     try { localStorage.setItem(KEY, collapsed ? "1" : "0"); } catch (e) {}
   }
   var saved = null; try { saved = localStorage.getItem(KEY); } catch (e) {}

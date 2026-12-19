@@ -1,0 +1,87 @@
+---
+pagetitle: "Cours et guides"
+description: "Cours ouverts et pratiques, et diaporamas sur l'analyse des valeurs extrêmes, l'analyse fréquentielle des crues, la modélisation hydro-climatique et la télédétection."
+image: ../assets/courses-preview.jpg
+page-layout: full
+---
+
+# Cours et guides
+
+::: {.lead-in}
+Des tutoriels ouverts et pratiques pour les étudiants et les chercheurs. Les cours eux-mêmes sont en anglais, sauf le cours d'analyse fréquentielle des crues, en français.
+:::
+
+::: {.entry}
+::: {.shot}
+![](../assets/extreme-values.webp){fig-alt="Distribution de probabilité avec sa queue supérieure mise en évidence comme événements extrêmes"}
+:::
+::: {.body}
+## Introduction à l'analyse des valeurs extrêmes
+
+[Avec Y. Tramblay, 2026 · en anglais]{.when}
+
+Un tutoriel pratique qui présente les fondements statistiques et la modélisation des extrêmes hydrologiques et des phénomènes de queue de distribution.
+
+::: {.go}
+[Ouvrir le cours](../courses/extreme-value/index.qmd){target="_blank"}
+:::
+:::
+:::
+
+::: {.entry}
+::: {.shot}
+![](../assets/ffa-slides.webp){fig-alt="Courbes de niveaux de retour de quatre distributions ajustées sur les mêmes maxima annuels, divergeant au-delà de la plage observée (Bafing à Makana)"}
+:::
+::: {.body}
+## Analyse fréquentielle des crues : diaporamas du cours
+
+[Master OA2C, UFR SAT, Université Gaston Berger, Saint-Louis, Sénégal · en français]{.when}
+
+Un cours sous forme de diaporamas sur l'analyse fréquentielle des crues, construit autour de 40 ans de débits journaliers du Bafing à Makana, haut bassin du fleuve Sénégal (base ROBIN), avec des figures calculées sous [R](https://www.r-project.org/). Il commence par la théorie (probabilité, période de retour, théorie des valeurs extrêmes, estimation, qualité d'ajustement, incertitude), puis suit une série de l'échantillonnage jusqu'à la crue de projet : périodes de retour, lois GEV et de Gumbel, L-moments et maximum de vraisemblance, graphiques de diagnostic et tests d'adéquation, intervalles de confiance, dépassements de seuil et non-stationnarité.
+
+Conçu pour les étudiants du master Océan, Atmosphère, Climat et Chimie de l'eau, il montre comment le choix de la loi et de la méthode d'estimation se répercute jusqu'au quantile de crue de projet.
+
+::: {.go}
+[Ouvrir les diaporamas](../courses/ffa-oa2c/index.qmd){target="_blank"}
+:::
+:::
+:::
+
+::: {.entry}
+::: {.shot}
+![](../assets/hydro-workflow.webp){fig-alt="Schéma du cycle de l'eau, des précipitations au débit"}
+:::
+::: {.body}
+## Chaîne de modélisation hydro-climatique : un guide pratique
+
+[Avec Y. Tramblay, 2026 · en anglais]{.when}
+
+Un guide pas à pas d'une chaîne complète de modélisation hydro-climatique pour l'analyse des crues extrêmes sous changement climatique. Il couvre l'installation des logiciels, la préparation de la base de données hydrométéorologiques, le calage et la validation d'un modèle pluie-débit, la correction statistique de biais des projections climatiques et la simulation des crues futures.
+
+::: {.go}
+[Ouvrir le cours](../courses/hydro-modelling/index.qmd){target="_blank"}
+:::
+:::
+:::
+
+::: {.entry}
+::: {.shot}
+![](../assets/remote-sensing.webp){fig-alt="Carte d'occupation du sol de la région de Saint-Louis au Sénégal : eau en bleu, végétation en vert, zones bâties en rouge et sol nu en beige"}
+:::
+::: {.body}
+## Télédétection et cartographie de l'occupation du sol avec Python
+
+[Niveau licence, 2026 · en anglais]{.when}
+
+Un cours pratique en cinq chapitres qui va des premières lignes de Python à une carte d'occupation du sol. Il couvre l'imagerie Landsat et les composites sans nuages avec Google Earth Engine, les indices spectraux, les principes de l'apprentissage automatique et une classification supervisée par forêts aléatoires de la région de Saint-Louis au Sénégal, avec des données d'entraînement numérisées sous QGIS et la surface de chaque classe mesurée dans une projection adaptée.
+
+::: {.go}
+[Ouvrir le cours](../courses/remote-sensing/index.qmd){target="_blank"}
+:::
+:::
+:::
+
+::: {.course-nav}
+[[Précédent]{.dir}[Projets]{.ttl}](projects.qmd){.prev}
+[[Suivant]{.dir}[CV]{.ttl}](cv.qmd){.next}
+:::
