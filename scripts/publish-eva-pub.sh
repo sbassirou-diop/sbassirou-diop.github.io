@@ -9,7 +9,7 @@ export QUARTO_PYTHON="${QUARTO_PYTHON:-/home/bachir/anaconda3/envs/td_l3_geo/bin
 
 rm -rf "$BUILD"; mkdir -p "$BUILD/assets"
 cp -r "$ROOT"/courses/extreme-value/. "$BUILD"/
-cp "$ROOT"/theme.scss "$ROOT"/theme-dark.scss "$ROOT"/_site-rules.scss "$BUILD"/
+cp "$ROOT"/theme.scss "$ROOT"/theme-dark.scss "$ROOT"/_site-rules.scss "$ROOT"/_modern.scss "$BUILD"/
 cp -r "$ROOT"/assets/fonts "$ROOT"/assets/side-nav.html "$BUILD"/assets/
 # the frozen R outputs of the main site are reused, keyed by the new document paths
 mkdir -p "$BUILD/_freeze"
@@ -17,7 +17,7 @@ for d in "$ROOT"/_freeze/courses/extreme-value/*/; do cp -r "$d" "$BUILD/_freeze
 cp -r "$ROOT"/_freeze/courses/extreme-value/../../site_libs "$BUILD/_freeze/" 2>/dev/null || true
 
 # stand-alone site: no link back to the main site (drop the "Next: Courses & Guides" card of the last chapter)
-sed -i '/\.\.\/\.\.\/courses\.qmd/d' "$BUILD"/0*.qmd "$BUILD"/index.qmd
+sed -i '/\.\.\/\.\.\/\(fr\/\)\?courses\.qmd/d' "$BUILD"/0*.qmd "$BUILD"/index.qmd "$BUILD"/index.fr.qmd
 
 cat > "$BUILD/_quarto.yml" <<'YML'
 project:
