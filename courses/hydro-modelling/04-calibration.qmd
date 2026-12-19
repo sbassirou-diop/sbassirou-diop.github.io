@@ -3,6 +3,10 @@ pagetitle: "Model calibration | Hydro-climatic modelling course"
 description: "Calibrate the GR4J rainfall-runoff model against observed streamflow with the KGE, then try the same with IHACRES."
 ---
 
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[Français](04-calibration.fr.qmd){lang=fr hreflang=fr}
+:::
+
 ::: {.course-top}
 [Hydro-climatic modelling course · Chapter 4 of 7]{.kicker}
 

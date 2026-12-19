@@ -8,7 +8,7 @@ page-layout: full
 # Cours et guides
 
 ::: {.lead-in}
-Des tutoriels ouverts et pratiques pour les étudiants et les chercheurs. Les cours eux-mêmes sont en anglais, sauf le cours d'analyse fréquentielle des crues, en français.
+Des tutoriels ouverts et pratiques pour les étudiants et les chercheurs. Les cours sur les valeurs extrêmes et sur la modélisation hydro-climatique existent en français et en anglais ; le cours d'analyse fréquentielle des crues est en français et celui de télédétection en anglais.
 :::
 
 ::: {.entry}
@@ -18,12 +18,12 @@ Des tutoriels ouverts et pratiques pour les étudiants et les chercheurs. Les co
 ::: {.body}
 ## Introduction à l'analyse des valeurs extrêmes
 
-[Avec Y. Tramblay, 2026 · en anglais]{.when}
+[Avec Y. Tramblay, 2026 · en français et en anglais]{.when}
 
 Un tutoriel pratique qui présente les fondements statistiques et la modélisation des extrêmes hydrologiques et des phénomènes de queue de distribution.
 
 ::: {.go}
-[Ouvrir le cours](../courses/extreme-value/index.qmd){target="_blank"}
+[Ouvrir le cours](../courses/extreme-value/index.fr.qmd){target="_blank"}
 :::
 :::
 :::
@@ -54,12 +54,12 @@ Conçu pour les étudiants du master Océan, Atmosphère, Climat et Chimie de l'
 ::: {.body}
 ## Chaîne de modélisation hydro-climatique : un guide pratique
 
-[Avec Y. Tramblay, 2026 · en anglais]{.when}
+[Avec Y. Tramblay, 2026 · en français et en anglais]{.when}
 
 Un guide pas à pas d'une chaîne complète de modélisation hydro-climatique pour l'analyse des crues extrêmes sous changement climatique. Il couvre l'installation des logiciels, la préparation de la base de données hydrométéorologiques, le calage et la validation d'un modèle pluie-débit, la correction statistique de biais des projections climatiques et la simulation des crues futures.
 
 ::: {.go}
-[Ouvrir le cours](../courses/hydro-modelling/index.qmd){target="_blank"}
+[Ouvrir le cours](../courses/hydro-modelling/index.fr.qmd){target="_blank"}
 :::
 :::
 :::

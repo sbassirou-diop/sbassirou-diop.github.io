@@ -5,6 +5,10 @@ image: hero.webp
 page-layout: full
 ---
 
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[Français](index.fr.qmd){lang=fr hreflang=fr}
+:::
+
 ::: {.hero-split}
 ::: {.course-hero}
 [Open course · Hydro-climatic modelling]{.kicker}

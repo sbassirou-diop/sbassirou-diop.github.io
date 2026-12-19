@@ -1,0 +1,303 @@
+---
+pagetitle: "Scénarios climatiques | Cours de modélisation hydro-climatique"
+description: "Simuler les débits futurs sous RCP4.5 et RCP8.5 et comparer les débits moyens et les crues maximales annuelles à la période historique."
+lang: fr
+---
+
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[English](07-scenarios.qmd){lang=en hreflang=en}
+:::
+
+::: {.course-top}
+[Cours de modélisation hydro-climatique · Chapitre 7 sur 7]{.kicker}
+
+# Scénarios climatiques
+
+::: {.lead-in}
+Simuler les débits futurs sous RCP4.5 et RCP8.5 et comparer les débits moyens et les crues maximales annuelles à la période historique.
+:::
+:::
+
+```{r}
+#| include: false
+source("_theme.R")
+set.seed(42)
+```
+
+## Charger les bibliothèques nécessaires
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+library(zoo)
+library(airGR)
+library(dplyr)
+library(tidyr)
+library(extRemes)
+library(lubridate)
+```
+
+## Charger les données corrigées et les paramètres calés de GR4J
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+gr4j_param = readRDS("output_modelcalibration/fittedGR4J_lez.rds")
+str(gr4j_param)
+
+adjCNRM = readRDS("output_biascorrection/biascorrectedCNRM-MBCn.rds")
+lapply(adjCNRM, function(df) head(df, 5))
+```
+
+
+Comme dans les sections précédentes, nous chargeons la fonction utilitaire [**`run_gr4j_simulation(...)`**](https://github.com/diopBachir/tp_modhydroclimat/blob/main/helper_functions/run_gr4j_simulation.R), qui prépare tous les objets d'entrée requis par le modèle GR4J à partir des paramètres déjà calés.
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+source(file.path("helper_functions", "run_gr4j_simulation.R"))
+```
+
+
+Nous exécutons ensuite GR4J avec les données corrigées historiques, RCP45 et RCP85.
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+gr4jsim_hist_CNRM = run_gr4j_simulation(
+  adjCNRM[["histCNRM_adj"]], "PR_adj", "PET_adj", NA, gr4j_param
+)[,c("Date", "Qsim")]
+
+gr4jsim_rcp45_CNRM = run_gr4j_simulation(
+  adjCNRM[["rcp45CNRM_adj"]], "PR_adj", "PET_adj", NA, gr4j_param
+)[,c("Date", "Qsim")]
+
+gr4jsim_rcp85_CNRM = run_gr4j_simulation(
+  adjCNRM[["rcp85CNRM_adj"]], "PR_adj", "PET_adj", NA, gr4j_param
+)[,c("Date", "Qsim")]
+
+```
+
+
+## Comparaison des débits journaliers et mensuels moyens historiques et projetés (RCP4.5 et RCP8.5)
+
+
+Traçons les débits journaliers et mensuels moyens pour les simulations historique, RCP4.5 et RCP8.5. Dans le bloc ci-dessous, nous chargeons la fonction utilitaire [**`compute_mean_daily_cycle(...)`**](https://github.com/diopBachir/tp_modhydroclimat/blob/main/helper_functions/compute_mean_daily_cycle.R).
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+source(file.path("helper_functions", "compute_mean_daily_cycle.R"))
+```
+
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+histGR4J_CNRM = compute_mean_daily_cycle(gr4jsim_hist_CNRM, "HIST", "Qsim")
+
+rcp45GR4J_CNRM = compute_mean_daily_cycle(gr4jsim_rcp45_CNRM, "RCP4.5", "Qsim")
+
+rcp85GR4J_CNRM = compute_mean_daily_cycle(gr4jsim_rcp85_CNRM, "RCP8.5", "Qsim")
+
+```
+
+Nous traçons maintenant le **débit journalier moyen** sur l'année hydrologique pour évaluer le signal climatique.
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+#| code-fold: true
+#| code-summary: Afficher le code
+#| fig-width: 9
+#| fig-height: 4
+#| label: fig-climate_sign_avg_mean_doyQ
+#| fig-cap: "Débit journalier moyen (moyenne mobile sur 30 jours) simulé par GR4J avec les données CNRM corrigées : période historique (1977-2005) et fin du siècle (2070-2098) sous RCP4.5 et RCP8.5."
+
+library(ggplot2)
+
+scen = c("Historique", "RCP4.5", "RCP8.5")
+scen_cols = setNames(c(ev$ocean, ev$river, ev$rust), scen)
+
+smooth30 = function(x) as.numeric(stats::filter(x, rep(1 / 30, 30), sides = 2, circular = TRUE))
+
+cycle_data = bind_rows(Map(function(df, name) {
+  df = df %>% filter(HydroDOY >= 1, HydroDOY <= 365)
+  data.frame(Day = df$HydroDOY, Q = smooth30(df$MeanDailyQ), Scenario = name)
+}, list(histGR4J_CNRM, rcp45GR4J_CNRM, rcp85GR4J_CNRM), scen))
+
+ggplot(cycle_data, aes(Day, Q, colour = Scenario)) +
+  geom_line(linewidth = .8) +
+  scale_colour_manual(values = scen_cols) +
+  scale_x_continuous(breaks = c(1, 31, 62, 92, 123, 154, 182, 213, 243, 274, 304, 335),
+                     labels = c("Sep", "Oct", "Nov", "Déc", "Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août")) +
+  labs(x = NULL, y = "Débit journalier moyen (m³/s)", colour = "Scénario")
+```
+
+
+Nous traçons aussi le **débit mensuel moyen** 
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+#| code-fold: true
+#| code-summary: Afficher le code
+#| fig-width: 9
+#| fig-height: 4
+#| label: fig-climate_sign_avg_mean_monthQ
+#| fig-cap: "Débit mensuel moyen simulé par GR4J avec les données CNRM corrigées : période historique (1977-2005) et fin du siècle (2070-2098) sous RCP4.5 et RCP8.5."
+
+compute_monthly_mean = function(df, scenario, Q_col = "Qsim") {
+  df %>%
+    mutate(
+      # GR4J renvoie des mm/jour : conversion en m3/s (superficie du bassin : 178 km2)
+      Q_val = (.data[[Q_col]] * 178) / 86.4,
+      Month = month(as.Date(Date))
+    ) %>%
+    group_by(Month) %>%
+    summarise(MeanQ = mean(Q_val, na.rm = TRUE), .groups = "drop") %>%
+    mutate(Scenario = scenario)
+}
+
+hydro_months = c(9:12, 1:8)
+month_labels = c("Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc")
+
+monthly_data = bind_rows(
+  compute_monthly_mean(gr4jsim_hist_CNRM,  "Historique"),
+  compute_monthly_mean(gr4jsim_rcp45_CNRM, "RCP4.5"),
+  compute_monthly_mean(gr4jsim_rcp85_CNRM, "RCP8.5")
+) %>%
+  mutate(Month = factor(Month, levels = hydro_months, labels = month_labels[hydro_months]))
+
+ggplot(monthly_data, aes(Month, MeanQ, fill = Scenario)) +
+  geom_col(position = position_dodge(width = .8), width = .72) +
+  scale_fill_manual(values = scen_cols) +
+  scale_y_continuous(expand = expansion(mult = c(0, .06))) +
+  labs(x = NULL, y = "Débit mensuel moyen (m³/s)", fill = "Scénario") +
+  theme(panel.grid.major.x = element_blank())
+```
+
+
+## Analyse des valeurs extrêmes
+
+Pour évaluer l'impact du changement climatique sur les hauts débits, nous avons réalisé une analyse des valeurs extrêmes selon la méthode des crues maximales annuelles (AMF). Les débits de pointe annuels ont été extraits pour chaque année hydrologique (de septembre à août) et une loi des valeurs extrêmes généralisée (GEV) a été ajustée par la méthode des L-moments, bien adaptée aux échantillons courts comme les 29 maxima annuels environ disponibles ici. Cette approche permet d'estimer l'ampleur d'événements rares, essentiels pour le dimensionnement des infrastructures et la gestion du risque d'inondation.
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+#| code-fold: true
+#| code-summary: Afficher le code
+#| fig-width: 9
+#| fig-height: 4.5
+#| label: fig-climate_sign_rl
+#| fig-cap: "Niveaux de retour du débit maximal annuel simulé par GR4J avec les données CNRM corrigées, pour la période historique (1977-2005) et la fin du siècle (2070-2098) sous RCP4.5 et RCP8.5. Lignes : lois GEV ajustées par les L-moments. Points : maxima annuels simulés à leurs périodes de retour empiriques (position de tracé de Gringorten)."
+
+extract_amax = function(df, Q_col = "Qsim")
+{
+  df %>%
+    mutate(
+      # Convertir de mm/jour en m3/s (superficie du bassin : 178 km2)
+      Q_val = (.data[[Q_col]] * 178) / 86.4,
+      Date = as.Date(Date),
+      # Définir l'année hydrologique (1er septembre)
+      WaterYear = ifelse(month(Date) >= 9, year(Date) + 1, year(Date))
+    ) %>%
+    group_by(WaterYear) %>%
+    summarise(AMF   = max(Q_val, na.rm = TRUE), .groups = "drop") %>%
+    pull(AMF)
+}
+
+# débits maximaux annuels de chaque scénario
+amf = list(
+  "Historique" = extract_amax(gr4jsim_hist_CNRM),
+  "RCP4.5"     = extract_amax(gr4jsim_rcp45_CNRM),
+  "RCP8.5"     = extract_amax(gr4jsim_rcp85_CNRM)
+)
+
+# ajuster une loi GEV à chaque échantillon (L-moments)
+fits = lapply(amf, fevd, type = "GEV", method = "Lmoments")
+
+# niveau de retour = quantile de probabilité de non-dépassement 1 - 1/T
+periods = exp(seq(log(1.1), log(100), length.out = 200))
+
+rl_curves = bind_rows(lapply(scen, function(s) {
+  p = fits[[s]]$results  # position, échelle, forme
+  data.frame(
+    Scenario = s, T = periods,
+    Q = extRemes::qevd(1 - 1 / periods, loc = p[1], scale = p[2], shape = p[3], type = "GEV")
+  )
+}))
+
+rl_points = bind_rows(lapply(scen, function(s) {
+  x = sort(amf[[s]])
+  prob = (seq_along(x) - 0.44) / (length(x) + 0.12)
+  data.frame(Scenario = s, T = 1 / (1 - prob), Q = x)
+}))
+
+ggplot(rl_curves, aes(T, Q, colour = Scenario)) +
+  geom_line(linewidth = .8) +
+  geom_point(data = rl_points, size = 1.6, alpha = .65) +
+  scale_colour_manual(values = scen_cols) +
+  scale_x_log10(breaks = c(2, 5, 10, 20, 50, 100)) +
+  labs(x = "Période de retour (années)", y = "Débit maximal annuel (m³/s)", colour = "Scénario")
+```
+
+
+## Exercices
+
+### Exercice 1 : GR4J avec SMHI-MPI
+
+Réaliser une évaluation de l'impact du changement climatique avec le **`modèle GR4J`** calé, forcé par les projections climatiques **`SMHI-MPI`** corrigées.
+
+Analyser et discuter les changements par rapport à la période de référence en utilisant les mêmes indicateurs hydrologiques que précédemment.
+
+
+### Exercice 2 : IHACRES avec CNRM
+
+Réaliser la même évaluation de l'impact du changement climatique avec le **`modèle IHACRES`** calé, forcé par les projections climatiques **`CNRM`** corrigées.
+
+Comparer les résultats avec ceux de l'exercice 1 et discuter les différences.
+
+
+### Exercice 3 : IHACRES avec SMHI–MPI
+
+Réaliser la même évaluation de l'impact du changement climatique avec le modèle **`IHACRES`** calé, forcé par les projections climatiques **`SMHI–MPI`** corrigées.
+
+Discuter l'influence relative du modèle hydrologique et du modèle climatique sur les changements hydrologiques projetés.
+
+
+### Exercice 4 : question de synthèse
+
+À partir de l'ensemble des exercices, discuter la sensibilité des évaluations d'impact du changement climatique :
+
+- au choix du modèle hydrologique,
+- au choix du modèle climatique.
+
+::: {.course-nav}
+[[Précédent]{.dir}[Chapitre 6 : Validation hydrologique]{.ttl}](06-validation.fr.qmd){.prev}
+[[Suivant]{.dir}[Cours et guides]{.ttl}](../../fr/courses.qmd){.next}
+:::

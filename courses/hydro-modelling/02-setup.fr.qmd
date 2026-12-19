@@ -1,0 +1,139 @@
+---
+pagetitle: "Données, logiciels et installation | Cours de modélisation hydro-climatique"
+description: "Télécharger les données, installer R et RStudio ainsi que les packages utilisés dans les chapitres."
+lang: fr
+---
+
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[English](02-setup.qmd){lang=en hreflang=en}
+:::
+
+::: {.course-top}
+[Cours de modélisation hydro-climatique · Chapitre 2 sur 7]{.kicker}
+
+# Données, logiciels et installation
+
+::: {.lead-in}
+Télécharger les données, installer R et RStudio ainsi que les packages utilisés dans les chapitres.
+:::
+:::
+
+```{r}
+#| include: false
+source("_theme.R")
+set.seed(42)
+```
+
+## Récupérer les données utilisées
+
+Les données utilisées dans cette séance pratique sont disponibles ci-dessous et dans le [dépôt GitHub](https://github.com/diopBachir/tp_modhydroclimat/) du projet. L'analyse repose sur des chroniques de débits journaliers observés et des données de projections climatiques pour le bassin versant du `LEZ`. Les métadonnées détaillées de ce bassin sont disponibles sur le [site HydroPortail (ici)](https://www.hydro.eaufrance.fr/stationhydro/Y320002001/fiche). 
+
+::: {.callout-note icon="false"}
+### Télécharger les données
+
+::: {.btn-cv}
+[Télécharger les données et les fonctions utilitaires (ZIP)](hydro-course-data.zip){download="hydro-course-data.zip"}
+:::
+
+Décompressez le fichier dans votre répertoire de travail. Vous obtiendrez deux dossiers, `data/` et `helper_functions/`, que le code des chapitres suivants lit avec des chemins relatifs.
+:::
+
+## R (environnement) et RStudio (IDE)
+
+::: {.callout-note}
+Un **`IDE (environnement de développement intégré)`** est une **application logicielle** qui offre aux développeurs un ensemble complet d'outils pour **écrire, tester et déboguer du code** au même endroit.
+:::
+
+
+### 🧠 Qu'est-ce que R ?
+[**`R`**](https://www.r-project.org/) est un **langage de programmation** et un **environnement logiciel** conçus principalement pour le **calcul statistique**, l'**analyse de données** et la **visualisation**.
+
+![Quelques avantages clés de l'apprentissage du langage R. *(Source : [C# Corner](https://www.c-sharpcorner.com/article/installing-and-setting-up-r-environment-on-windows/))*](images/whylearnR.webp){#fig-Rbenefits width=100% fig-alt="Avantages de l'apprentissage du langage R"}
+
+
+### 🖥️ Qu'est-ce que RStudio ?
+[**`RStudio`**](https://posit.co/download/rstudio-desktop/) est un **`IDE (environnement de développement intégré)`** conçu spécifiquement pour travailler avec **`R`**. Il offre une interface bien plus pratique et puissante que la **`console R`** de base :
+
+* 📝 Éditeur de scripts avec coloration syntaxique et autocomplétion
+* 💻 Console pour l'exécution interactive
+* 📦 Visionneuse d'environnement pour voir vos variables, fonctions et données
+* 📊 Visionneuse de graphiques, 🗂️ navigateur de fichiers, 📖 panneau d'aide, et plus encore
+* ⚙️ Accès facile à la gestion des packages, 🔄 au contrôle de version et 📄 à [`R Markdown / Quarto`](https://quarto.org/)
+
+![Aperçu des quatre principaux panneaux de l'**interface RStudio**. **Panneau source (en haut à gauche) :** où les scripts et fichiers R Markdown sont écrits et modifiés. **Panneau console (en bas à gauche) :** où les commandes R sont exécutées de façon interactive. **Panneau environnement (en haut à droite) :** affiche l'espace de travail courant, avec les variables et les données. **Panneau de sortie (en bas à droite) :** montre les graphiques, fichiers, packages, pages d'aide, etc. *(Source : [Posit](https://docs.posit.co/ide/user/ide/guide/ui/ui-panes.html))*](images/rstudio-panes-labeled.webp){#fig-rstudiopane width=100% fig-alt="Panneaux de RStudio annotés"}
+
+
+### 🔧 Comment les utiliser ensemble ?
+
+1- Installer **`R`** → [https://cran.r-project.org](https://cran.r-project.org)
+
+2- Installer **`RStudio`** → [https://posit.co/download/rstudio-desktop/](https://posit.co/download/rstudio-desktop/)
+
+3- Ouvrir ensuite **`RStudio`** → il utilise automatiquement le moteur R installé en arrière-plan.
+
+![**L'environnement R**, le moteur qui propulse votre analyse de données, et **RStudio**, le tableau de bord et les commandes qui rendent la conduite (le codage) efficace et conviviale.  *(Source : [umanitoba.ca](https://home.cc.umanitoba.ca/~gersteia/MBIO7040/02-Intro.html))*](images/R-Rstudio.webp){#fig-r_rstudio width=100% fig-alt="R et RStudio"}
+
+
+## Bibliothèques (packages)
+
+
+Voici les **packages R** utilisés dans ces travaux pratiques, avec des liens et de courtes descriptions. La façon générale la plus simple d'installer un package R est :
+
+```{r}
+#| echo: true
+#| eval: false
+#| message: false
+#| warning: false
+
+install.packages("nom_du_package") # installer depuis le CRAN
+library(nom_du_package)            # le charger après l'installation
+```
+
+Si le package se trouve sur [**GitHub**](https://github.com/), nous pouvons utiliser le package **`remotes`** ou **`devtools`** :
+
+```{r}
+#| echo: true
+#| eval: false
+#| message: false
+#| warning: false
+
+# installer remotes s'il n'est pas déjà installé
+if (!requireNamespace("remotes", quietly = TRUE)) install.packages("remotes")
+
+# installer un package depuis GitHub
+remotes::install_github("utilisateur/nom_du_depot")
+
+# le charger
+library(nom_du_package)
+```
+
+::: {.callout-note title="Les packages R utilisés dans ces travaux pratiques"}
+
+📦 [**`{dplyr}`**](https://dplyr.tidyverse.org/) — Grammaire de la manipulation de données, avec un ensemble cohérent de verbes qui résolvent les problèmes de manipulation les plus courants.
+
+📦 [**`{tidyr}`**](https://tidyr.tidyverse.org/) — Aide à créer des données ordonnées (*tidy*).
+
+📦 [**`{ggplot2}`**](https://ggplot2.tidyverse.org/) — Crée des graphiques fondés sur la grammaire des graphiques.
+
+📦 [**`{zoo}`**](https://cran.r-project.org/web/packages/zoo/index.html) — Outils et fonctions pour l'analyse et la manipulation de séries temporelles.
+
+📦 [**`{trend}`**](https://cran.r-project.org/web/packages/trend/index.html) — Fournit des tests non paramétriques de détection de tendance.
+
+📦 [**`{lubridate}`**](https://cran.r-project.org/web/packages/lubridate/index.html) — Pour manipuler les dates-heures et les durées.
+
+📦 [**`{extRemes}`**](https://www.jstatsoft.org/article/view/v072i08) — Pour ajuster et analyser les lois de valeurs extrêmes.
+
+📦 [**`{airGR}`**](https://hydrogr.github.io/airGR/) — Boîte à outils de modèles hydrologiques GR pour la modélisation pluie-débit.
+
+📦 [**`{hydromad}`**](https://hydromad.github.io/) — Fournit un cadre de modélisation pour l'hydrologie environnementale.
+
+📦 [**`{EnvStats}`**](https://cran.r-project.org/web/packages/EnvStats/index.html) — Analyses graphiques et statistiques de données environnementales.
+
+📦 [**`{MBC}`**](https://github.com/cran/MBC/tree/master) — Pour calibrer et appliquer des algorithmes de correction de biais univariés et multivariés aux simulations de modèles climatiques de plusieurs variables climatiques.
+
+:::
+
+::: {.course-nav}
+[[Précédent]{.dir}[Chapitre 1 : Introduction]{.ttl}](01-introduction.fr.qmd){.prev}
+[[Suivant]{.dir}[Chapitre 3 : Base de données]{.ttl}](03-database.fr.qmd){.next}
+:::

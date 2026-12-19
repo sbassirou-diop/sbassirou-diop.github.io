@@ -3,6 +3,10 @@ pagetitle: "Introduction | Hydro-climatic modelling course"
 description: "The watershed, the main families of hydrological models, and the steps that lead from climate projections to future floods."
 ---
 
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[Français](01-introduction.fr.qmd){lang=fr hreflang=fr}
+:::
+
 ::: {.course-top}
 [Hydro-climatic modelling course · Chapter 1 of 7]{.kicker}
 

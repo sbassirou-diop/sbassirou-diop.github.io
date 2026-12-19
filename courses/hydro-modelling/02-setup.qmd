@@ -3,6 +3,10 @@ pagetitle: "Data, software and setup | Hydro-climatic modelling course"
 description: "Download the data, install R and RStudio and the packages used in the chapters."
 ---
 
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[Français](02-setup.fr.qmd){lang=fr hreflang=fr}
+:::
+
 ::: {.course-top}
 [Hydro-climatic modelling course · Chapter 2 of 7]{.kicker}
 

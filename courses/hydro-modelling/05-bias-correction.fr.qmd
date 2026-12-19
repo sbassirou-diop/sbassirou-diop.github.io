@@ -1,0 +1,415 @@
+---
+pagetitle: "Correction de biais | Cours de modélisation hydro-climatique"
+description: "Calculer l'évapotranspiration potentielle à partir des sorties du modèle climatique et corriger précipitations et ETP avec l'algorithme multivarié MBCn."
+lang: fr
+---
+
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[English](05-bias-correction.qmd){lang=en hreflang=en}
+:::
+
+::: {.course-top}
+[Cours de modélisation hydro-climatique · Chapitre 5 sur 7]{.kicker}
+
+# Correction des biais des modèles climatiques
+
+::: {.lead-in}
+Calculer l'évapotranspiration potentielle à partir des sorties du modèle climatique et corriger précipitations et ETP avec l'algorithme multivarié MBCn.
+:::
+:::
+
+```{r}
+#| include: false
+source("_theme.R")
+set.seed(42)
+```
+
+## Charger les bibliothèques nécessaires
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+library(zoo)
+library(MBC)
+library(dplyr)
+library(lubridate)
+library(EnvStats)
+```
+
+## Charger les données prétraitées
+
+Comme décrit dans la [**section sur la base de données**](03-database.fr.qmd#sec-exportpreprocessed), les jeux de données prétraités peuvent être rechargés efficacement avec la fonction **`readRDS()`**. Dans le bloc de code ci-dessous, nous rechargeons le jeu de données d'observations et de projections climatiques préparé et exporté précédemment. La structure des **objets R** est entièrement préservée : les données observées sont stockées dans un data frame, tandis que les projections climatiques sont organisées en liste imbriquée, ce qui permet de les réutiliser sans difficulté dans les analyses suivantes.
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+hist_obs = readRDS("output_preprocessed/processed_obsdata_lez.rds")
+names(hist_obs) = c("Date", "PR", "T", "PET", "Q")
+
+head(hist_obs)
+```
+
+
+Bien que les données aient été préparées et stockées pour trois modèles climatiques, seul le modèle CNRM est utilisé ici à titre de démonstration. Les lecteurs qui souhaitent aller plus loin peuvent tester les autres modèles en exercice facultatif.
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+clim_proj = readRDS("output_preprocessed/processed_climatedata_lez.rds")
+climdataCNRM = clim_proj[["climdataCNRM"]]
+
+lapply(climdataCNRM, function(df) head(df, 5))
+```
+
+## Calculer l'évapotranspiration potentielle (ETP)
+
+Avant d'appliquer la correction de biais, nous calculons d'abord l'**ETP** à partir des données du modèle climatique. Nous utilisons l'équation de **`Hargreaves et Samani`** [@Hargreaves1985], une méthode fondée sur la température très répandue, qui estime l'**ETP** à partir des extrêmes de température journaliers et du rayonnement extraterrestre. Calculer l'**ETP** à ce stade garantit que précipitations et évapotranspiration sont représentées de façon cohérente, ce qui est essentiel pour la modélisation hydrologique et les procédures de correction de biais qui suivent. Pour simplifier, nous fournissons une fonction prête à l'emploi nommée [**`calc_hargreaves(...)`**](https://github.com/diopBachir/tp_modhydroclimat/blob/main/helper_functions/calc_hargreaves.R), disponible dans le [dossier des fonctions utilitaires](https://github.com/diopBachir/tp_modhydroclimat/blob/main/helper_functions/) du dépôt de ces travaux pratiques. Le bloc ci-dessous charge cette fonction :
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+source(file.path("helper_functions", "calc_hargreaves.R"))
+```
+
+```{r}
+#| echo: true
+#| eval: true
+
+# Appliquer la fonction calc_hargreaves() à 'hist', 'rcp45' et 'rcp85'
+climdataCNRM = lapply(climdataCNRM, 
+                      function(df) 
+                      {
+                        df$PET = calc_hargreaves(df, lat = 44.1958)
+                        df[, c("Date", "PR", "PET")]
+                      })
+
+lapply(climdataCNRM, function(df) head(df, 5))
+```
+
+
+## Correction de biais des données de modèles climatiques
+
+Les techniques de correction de biais sont couramment appliquées pour réduire les écarts systématiques entre simulations des modèles climatiques et observations, afin de rendre les projections climatiques utilisables pour des applications hydrologiques. De nombreuses méthodes ont été développées pour corriger les biais des variables climatiques simulées. Dans ces travaux pratiques, nous appliquons la **`méthode MBC`**. La **_`M`ultivariate `B`ias `C`orrection_** (correction de biais multivariée) est conçue pour **calibrer** et **appliquer des algorithmes de correction de biais multivariés** aux simulations de modèles climatiques portant simultanément sur **plusieurs variables climatiques** [@Alex2015; @Alex2016; @Alex2018].
+
+**`MBC`** et **`CDF-t`** visent tous deux à réduire les biais des sorties de modèles climatiques, mais diffèrent par leur portée et leur complexité. **`MBC`** traite plusieurs variables simultanément en tenant compte des corrélations entre variables, alors que **`CDF-t`** se concentre sur les distributions d'une seule variable : plus simple, mais limitée à la correction univariée. En pratique, le choix de la méthode dépend des variables étudiées et de la nécessité de préserver les structures de dépendance multivariées dans les études d'impact.
+
+
+### Application de l'algorithme MBCn
+
+Nous utilisons l'**algorithme `MBCn` (correction de biais multivariée à N dimensions)**, du **package `MBC`**, pour réaliser la correction de biais. La **méthode `MBCn`** repose sur une **transformation de la fonction de densité de probabilité**, ce qui en fait une approche puissante pour corriger les biais des sorties de modèles climatiques (voir @Alex2018 pour les détails méthodologiques).
+
+Contrairement aux méthodes univariées traditionnelles qui ajustent chaque variable indépendamment, **`MBCn`** corrige plusieurs variables simultanément, comme les **précipitations** et l'**évapotranspiration potentielle (ETP)**, tout en préservant explicitement leur **structure de dépendance multivariée**. Cette propriété est particulièrement importante en modélisation hydrologique, où les interactions entre variables climatiques influencent directement la dynamique de l'humidité du sol, l'évapotranspiration et la génération du ruissellement.
+
+
+#### Prise en compte de la saisonnalité
+
+Pour bien tenir compte de la **saisonnalité**, la procédure de correction de biais est appliquée **séparément pour chaque mois civil**. Les données sont d'abord divisées en sous-ensembles mensuels (tous les janviers ensemble, tous les févriers ensemble, etc.). L'**algorithme `MBCn`** est ensuite appliqué indépendamment à chaque « tranche » mensuelle, puis les données corrigées sont recombinées en séries temporelles continues.
+
+Cette stratification saisonnière garantit que les relations statistiques apprises pour les **pluies d'été** ne sont pas appliquées par inadvertance aux **précipitations d'hiver**, ce qui améliore la cohérence physique et la fiabilité des variables climatiques corrigées.
+
+
+#### Appliquer la correction de biais
+
+La fonction utilitaire [**`seasonalMBCn(...)`**](https://github.com/diopBachir/tp_modhydroclimat/blob/main/helper_functions/seasonalMBCn.R), chargée dans le bloc ci-dessous, fournit une enveloppe simple autour de la routine **`MBCn()`**. Elle extrait automatiquement les composantes de date, applique la correction de biais multivariée aux simulations historiques et futures, et renvoie des jeux de données corrigés prêts pour la modélisation hydrologique qui suit.
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+source(file.path("helper_functions", "seasonalMBCn.R"))
+```
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+# corriger RCP45
+MBCnSeasonalRCP45 = seasonalMBCn(hist_obs, 
+                                 climdataCNRM[["hist"]], 
+                                 climdataCNRM[["rcp45"]])
+
+# corriger RCP85
+MBCnSeasonalRCP85 = seasonalMBCn(hist_obs, 
+                                 climdataCNRM[["hist"]], 
+                                 climdataCNRM[["rcp85"]])
+
+# extraire les données corrigées
+histCNRM_MBCn_adj = MBCnSeasonalRCP45[['hist']]
+rcp45CNRM_MBCn_adj = MBCnSeasonalRCP45[['proj']]
+rcp85CNRM_MBCn_adj = MBCnSeasonalRCP85[['proj']]
+```
+       
+
+
+#### Visualiser les résultats de la correction de biais
+
+Pour visualiser les résultats de la correction de biais, nous comparons d'abord les quantiles des distributions observée et simulée avec des **graphiques Q-Q**, afin de vérifier l'efficacité de l'**`algorithme MBCn`**.
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+#| code-fold: true
+#| code-summary: Afficher le code
+#| fig-width: 9
+#| fig-height: 4.2
+#| label: fig-biascorr_hist
+#| fig-cap: "Graphiques Q-Q des précipitations journalières (jours pluvieux) et de l'ETP sur la période historique : simulations CNRM brutes et corrigées contre les observations. La ligne en pointillés est la droite 1:1."
+
+library(ggplot2)
+
+# Graphique Q-Q du modèle brut et corrigé contre les observations
+plot_qq_correction = function(obs_df, mod_df, vars = c("PR", "PET")) {
+  labels = c(PR = "Précipitations, jours pluvieux (mm/jour)", PET = "ETP (mm/jour)")
+  probs = seq(.001, .999, length.out = 400)
+
+  qq = bind_rows(lapply(vars, function(v) {
+    keep = function(x) {
+      x = x[!is.na(x)]
+      if (v == "PR") x[x > 0.1] else x
+    }
+    q = function(x) as.numeric(quantile(keep(x), probs))
+    obs = q(obs_df[[v]])
+    rbind(
+      data.frame(Variable = labels[[v]], Obs = obs, Model = q(mod_df[[v]]), Series = "RCM brut"),
+      data.frame(Variable = labels[[v]], Obs = obs, Model = q(mod_df[[paste0(v, "_adj")]]), Series = "RCM corrigé")
+    )
+  }))
+  qq$Variable = factor(qq$Variable, levels = labels[vars])
+  qq$Series = factor(qq$Series, levels = c("RCM brut", "RCM corrigé"))
+
+  ggplot(qq, aes(Obs, Model, colour = Series)) +
+    geom_abline(colour = ev$grey, linetype = 2) +
+    geom_point(size = 1.3, alpha = .75) +
+    scale_colour_manual(values = c("RCM brut" = ev$rust, "RCM corrigé" = ev$river)) +
+    facet_wrap(~ Variable, scales = "free") +
+    labs(x = "Quantiles observés", y = "Quantiles du modèle", colour = "Série") +
+    theme(strip.text = element_text(face = "bold", colour = ev$ocean))
+}
+
+plot_qq_correction(hist_obs, histCNRM_MBCn_adj)
+```
+
+Pour mieux comprendre les régimes saisonniers des précipitations et de l'évapotranspiration potentielle, nous calculons le cycle journalier moyen sur toutes les années. Contrairement à l'année civile standard, nous alignons le cycle journalier sur l'année hydrologique, qui commence le 1er septembre. Cela permet de saisir de façon cohérente la dynamique saisonnière des périodes humides et sèches. Pour réduire la variabilité d'un jour à l'autre et faire ressortir le signal saisonnier sous-jacent, les séries journalières obtenues sont ensuite lissées par une moyenne mobile centrée sur 30 jours avant d'être visualisées.
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+#| code-fold: true
+#| code-summary: Afficher le code
+#| fig-width: 9
+#| fig-height: 3.8
+#| label: fig-biascorr_acycle
+#| fig-cap: "Cycle saisonnier moyen des précipitations (à gauche) et de l'ETP (à droite) sur la période historique, par année hydrologique : observations, simulation CNRM brute et simulation corrigée par MBCn."
+
+# Jour de l'année hydrologique (1 = 1er septembre)
+hydro_doy = function(dates) {
+  start_year = year(dates) - (month(dates) < 9)
+  doy = as.integer(as.Date(dates) - as.Date(paste0(start_year, "-09-01"))) + 1
+  pmin(doy, 365)
+}
+
+# Cycle journalier moyen, lissé par une moyenne mobile centrée sur 30 jours
+# (circulaire, pour que fin août se raccorde au début de septembre)
+daily_cycle = function(dates, x) {
+  clim = as.numeric(tapply(x, hydro_doy(dates), mean, na.rm = TRUE))
+  as.numeric(stats::filter(clim, rep(1 / 30, 30), sides = 2, circular = TRUE))
+}
+
+plot_cycle_correction = function(obs_df, mod_df, vars = c("PR", "PET")) {
+  labels = c(PR = "Précipitations (mm/jour)", PET = "ETP (mm/jour)")
+  series = c("Observé", "RCM brut", "RCM corrigé")
+
+  cyc = bind_rows(lapply(vars, function(v) {
+    data.frame(
+      Variable = labels[[v]],
+      Day = rep(1:365, 3),
+      Value = c(daily_cycle(obs_df$Date, obs_df[[v]]),
+                daily_cycle(mod_df$Date, mod_df[[v]]),
+                daily_cycle(mod_df$Date, mod_df[[paste0(v, "_adj")]])),
+      Series = rep(series, each = 365)
+    )
+  }))
+  cyc$Variable = factor(cyc$Variable, levels = labels[vars])
+  cyc$Series = factor(cyc$Series, levels = series)
+
+  ggplot(cyc, aes(Day, Value, colour = Series)) +
+    geom_line(linewidth = .8) +
+    scale_colour_manual(values = setNames(c(ev$ocean, ev$rust, ev$river), series)) +
+    scale_x_continuous(breaks = c(1, 62, 123, 182, 243, 304),
+                       labels = c("Sep", "Nov", "Jan", "Mar", "Mai", "Juil")) +
+    facet_wrap(~ Variable, scales = "free_y") +
+    labs(x = NULL, y = NULL, colour = "Série") +
+    theme(strip.text = element_text(face = "bold", colour = ev$ocean))
+}
+
+plot_cycle_correction(hist_obs, histCNRM_MBCn_adj)
+```
+
+Comme dans les sections précédentes, les jeux de données climatiques corrigés sont sauvegardés avec la fonction **`saveRDS()`**. Cette approche préserve la structure interne des **objets R** (listes et data frames) et facilite leur rechargement et leur réutilisation efficaces dans les étapes de traitement suivantes.
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+# Créer un répertoire de sortie s'il n'existe pas
+if (!dir.exists("output_biascorrection")) dir.create("output_biascorrection")
+
+# Sauvegarder les données climatiques corrigées en préservant la structure des objets
+saveRDS(list("histCNRM_adj" = histCNRM_MBCn_adj,
+             "rcp45CNRM_adj" = rcp45CNRM_MBCn_adj,
+             "rcp85CNRM_adj" = rcp85CNRM_MBCn_adj), 
+        file="output_biascorrection/biascorrectedCNRM-MBCn.rds")
+```
+
+
+### Exercice
+
+Maintenant que nous avons corrigé avec succès le jeu de données CNRM, il est temps d'appliquer la même rigueur au second modèle climatique régional (RCM) de notre base de données : le modèle **`SMHI-MPI`**.
+
+
+::: {.callout-note title="Indice : charger les données"}
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+clim_proj = readRDS("output_preprocessed/processed_climatedata_lez.rds")
+climdata_SMHI_MPI = clim_proj[["climdataSHMI_MPI"]]
+
+# lapply(climdata_SMHI_MPI, function(df) head(df, 5))
+```
+
+::: 
+
+
+::: {.callout-note title="Indice : calculer l'évapotranspiration potentielle (ETP)"}
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+# Appliquer la fonction calc_hargreaves() à 'hist', 'rcp45' et 'rcp85'
+climdata_SMHI_MPI = lapply(climdata_SMHI_MPI, 
+                           function(df) 
+                           {
+                              df$PET = calc_hargreaves(df, lat = 44.1958)
+                              df[, c("Date", "PR", "PET")]
+                           })
+
+# lapply(climdata_SMHI_MPI, function(df) head(df, 5))
+```
+
+:::
+
+
+Les projections **`SMHI-MPI`** étant chargées et l'ETP calculée, voici vos tâches :
+
+- Exécuter la correction : lancer la fonction **`seasonalMBCn(...)`** sur votre matrice de variables (précipitations et ETP).
+
+- Validation : utiliser la série de visualisations fournie pour produire des graphiques comparatifs.
+
+- Analyse : observer comment la distribution des données SMHI-MPI corrigées s'aligne sur les observations de référence, par rapport à la sortie brute du modèle.
+
+- Sauvegarde des résultats : enregistrer les données corrigées dans **`output_biascorrection/biascorrectedSMHI-MPI.rds`**.
+
+::: {.callout-note title="Indice : résultats de référence"}
+
+Une fois que la fonction **`seasonalMBCn(...)`** a terminé, vos visualisations de sortie doivent démontrer l'efficacité de la correction. Plus précisément, vous devez observer l'« effondrement » des erreurs systématiques du modèle vers la référence des observations historiques.
+
+```{r}
+#| echo: false
+#| eval: true
+#| warning: false
+#| message: false
+
+# corriger RCP45
+MBCnSeasonalRCP45 = seasonalMBCn(hist_obs, 
+                                 climdata_SMHI_MPI[["hist"]], 
+                                 climdata_SMHI_MPI[["rcp45"]])
+
+# corriger RCP85
+MBCnSeasonalRCP85 = seasonalMBCn(hist_obs, 
+                                 climdata_SMHI_MPI[["hist"]], 
+                                 climdata_SMHI_MPI[["rcp85"]])
+
+# extraire les données corrigées
+histSMHI_MPI_MBCn_adj = MBCnSeasonalRCP45[['hist']]
+rcp45SMHI_MPI_MBCn_adj = MBCnSeasonalRCP45[['proj']]
+rcp85SMHI_MPI_MBCn_adj = MBCnSeasonalRCP85[['proj']]
+```
+
+```{r}
+#| echo: false
+#| eval: true
+#| warning: false
+#| message: false
+#| code-fold: true
+#| code-summary: Afficher le code
+#| fig-width: 9
+#| fig-height: 4.2
+#| label: fig-biascorr_hist_smhi
+#| fig-cap: "Graphiques Q-Q des précipitations journalières (jours pluvieux) et de l'ETP sur la période historique : simulations SMHI-MPI brutes et corrigées contre les observations. La ligne en pointillés est la droite 1:1."
+
+plot_qq_correction(hist_obs, histSMHI_MPI_MBCn_adj)
+```
+
+
+```{r}
+#| echo: false
+#| eval: true
+#| warning: false
+#| message: false
+#| code-fold: true
+#| code-summary: Afficher le code
+#| fig-width: 9
+#| fig-height: 3.8
+#| label: fig-biascorr_acycle_smhi
+#| fig-cap: "Cycle saisonnier moyen des précipitations (à gauche) et de l'ETP (à droite) sur la période historique, par année hydrologique : observations, simulation SMHI-MPI brute et simulation corrigée par MBCn."
+
+plot_cycle_correction(hist_obs, histSMHI_MPI_MBCn_adj)
+```
+
+:::
+
+## Ce que la correction de biais NE fait PAS
+
+Les **`jours`** utilisés dans les modèles climatiques ne correspondent souvent pas exactement aux **jours du calendrier réel**. Ce n'est **pas une erreur**, mais une **simplification mathématique** délibérée qui rend plus maniables les calculs considérables nécessaires aux projections climatiques. Ainsi, différents modèles climatiques utilisent des calendriers différents, comme le **`calendrier à 360 jours`** ou le **`calendrier à 365 jours (sans année bissextile)`**. Seuls quelques modèles climatiques suivent le **calendrier standard (grégorien)**, avec **365 jours les années non bissextiles et 366 les années bissextiles**. Par conséquent, comme cela a été fait pour les données utilisées dans ces travaux pratiques, il est recommandé de convertir les sorties des modèles climatiques en calendrier grégorien standard avant d'appliquer la correction de biais.
+
+
+
+## Références
+
+
+::: {#refs}
+:::
+
+::: {.course-nav}
+[[Précédent]{.dir}[Chapitre 4 : Calage du modèle]{.ttl}](04-calibration.fr.qmd){.prev}
+[[Suivant]{.dir}[Chapitre 6 : Validation hydrologique]{.ttl}](06-validation.fr.qmd){.next}
+:::

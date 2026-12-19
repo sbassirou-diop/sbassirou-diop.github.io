@@ -1,0 +1,346 @@
+---
+pagetitle: "Validation hydrologique | Cours de modélisation hydro-climatique"
+description: "Forcer GR4J avec les simulations brutes et corrigées, et vérifier dans quelle mesure chacune reproduit le cycle saisonnier, les débits moyens, les crues et les étiages."
+lang: fr
+---
+
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[English](06-validation.qmd){lang=en hreflang=en}
+:::
+
+::: {.course-top}
+[Cours de modélisation hydro-climatique · Chapitre 6 sur 7]{.kicker}
+
+# Validation hydrologique des données climatiques corrigées
+
+::: {.lead-in}
+Forcer GR4J avec les simulations brutes et corrigées, et vérifier dans quelle mesure chacune reproduit le cycle saisonnier, les débits moyens, les crues et les étiages.
+:::
+:::
+
+```{r}
+#| include: false
+source("_theme.R")
+set.seed(42)
+```
+
+## Charger les bibliothèques nécessaires
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+library(zoo)
+library(airGR)
+library(dplyr)
+library(tidyr)
+library(lubridate)
+library(EnvStats)
+```
+
+## Charger les données d'observation prétraitées
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+hist_obs = readRDS("output_preprocessed/processed_obsdata_lez.rds")
+head(hist_obs)
+```
+
+## Validation hydrologique de la correction de biais CNRM avec le modèle GR4J (période historique)
+
+Dans cette section, nous réalisons des expériences ou simulations hydrologiques avec le modèle GR4J calé, forcé par des données hydro-climatiques observées et par les sorties corrigées des RCM. Nous chargeons d'abord les données CNRM (brutes et corrigées) et les paramètres optimisés de GR4J obtenus dans la [section sur le calage du modèle GR4J](04-calibration.fr.qmd#sec-gr4jcalib).
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+# données climatiques
+adjCNRM_MBCn = readRDS("output_biascorrection/biascorrectedCNRM-MBCn.rds")
+lapply(adjCNRM_MBCn, function(df) head(df, 5))
+
+# paramètres de GR4J
+gr4j_param = readRDS("output_modelcalibration/fittedGR4J_lez.rds")
+gr4j_param
+```
+
+
+Avant de lancer les simulations GR4J, nous chargeons la fonction utilitaire [**`run_gr4j_simulation(...)`**](https://github.com/diopBachir/tp_modhydroclimat/blob/main/helper_functions/run_gr4j_simulation.R), qui prépare tous les objets d'entrée requis par le modèle à partir des paramètres déjà calés. Cette fonction simplifie le déroulement des simulations, évite de répéter les étapes de préparation des entrées et garantit la cohérence entre toutes les exécutions du modèle.
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+source(file.path("helper_functions", "run_gr4j_simulation.R"))
+```
+
+Simulation de référence (repère établi avec les données de la station) :
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+Qobs_data = hist_obs$Q
+gr4jsim_hist_obs = run_gr4j_simulation(
+  hist_obs, "P", "PET", Qobs_data, gr4j_param
+)
+head(gr4jsim_hist_obs)
+```
+
+Nous exécutons ensuite GR4J sur les données historiques brutes et corrigées.
+ 
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+gr4jsim_histCNRM_raw = run_gr4j_simulation(
+  na.omit(adjCNRM_MBCn[["histCNRM_adj"]]), "PR", "PET", Qobs_data, gr4j_param
+)
+head(gr4jsim_histCNRM_raw)
+
+gr4jsim_histCNRM_adj = run_gr4j_simulation(
+  adjCNRM_MBCn[["histCNRM_adj"]], "PR_adj", "PET_adj", Qobs_data, gr4j_param
+)
+head(gr4jsim_histCNRM_adj)
+```
+
+Nous définissons l'**`année hydrologique`** commençant le **`1er septembre`**. Une fois l'année hydrologique définie, nous calculons les statistiques suivantes pour les observations et pour chaque simulation de modèle climatique :
+
+- **Débit annuel moyen**
+- **Maximum annuel**
+- **Débit minimal annuel sur 7 jours (VCN7)**
+- **Hydrogramme journalier moyen sur l'année hydrologique**
+
+Ci-dessous, nous chargeons deux fonctions utilitaires pour calculer ces indicateurs (**`compute_mean_daily_cycle(...)`** et **`compute_hydro_indices(...)`**) depuis le dossier `helper_functions/`.
+
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+source(file.path("helper_functions", "compute_mean_daily_cycle.R"))
+source(file.path("helper_functions", "compute_hydro_indices.R"))
+```
+
+
+Nous pouvons appliquer ces fonctions pour calculer les indicateurs des simulations GR4J forcées par les observations et par les modèles climatiques :
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+# Débits journaliers moyens observés
+ObsmeanDaily = compute_mean_daily_cycle(
+  gr4jsim_hist_obs, "Observé", "Qobs"
+)
+
+# Débit annuel moyen, maximum annuel et VCN7 pour GR4J forcé par les observations
+histGR4JObsMetrics = compute_hydro_indices(
+  gr4jsim_hist_obs, "GR4J avec observations", "Qsim"
+)
+# head(histGR4JObsMetrics)
+
+# Débits journaliers moyens pour GR4J forcé par les observations
+histGR4JObsmeanDaily = compute_mean_daily_cycle(
+  gr4jsim_hist_obs, "GR4J avec observations", "Qsim"
+)
+# head(histGR4JObsmeanDaily)
+
+# Débit annuel moyen, maximum annuel et VCN7 pour GR4J forcé par les données RCM brutes
+RawhistGR4JclimAdjMetrics = compute_hydro_indices(
+  gr4jsim_histCNRM_raw, "GR4J avec données RCM brutes", "Qsim"
+)
+# head(RawhistGR4JclimAdjMetrics)
+
+# Débits journaliers moyens pour GR4J forcé par les données RCM brutes
+RawhistGR4JclimAdjmeanDaily = compute_mean_daily_cycle(
+  gr4jsim_histCNRM_raw, "GR4J avec données RCM brutes", "Qsim"
+)
+# head(RawhistGR4JclimAdjmeanDaily)
+
+
+# Débit annuel moyen, maximum annuel et VCN7 pour GR4J forcé par les données corrigées
+AdjhistGR4JclimAdjMetrics = compute_hydro_indices(
+  gr4jsim_histCNRM_adj, "GR4J avec données corrigées", "Qsim"
+)
+# head(AdjhistGR4JclimAdjMetrics)
+
+# Débits journaliers moyens pour GR4J forcé par les données corrigées
+AdjhistGR4JclimAdjmeanDaily = compute_mean_daily_cycle(
+  gr4jsim_histCNRM_adj, "GR4J avec données corrigées", "Qsim"
+)
+# head(AdjhistGR4JclimAdjmeanDaily)
+```
+
+Nous pouvons maintenant comparer les indicateurs observés à leurs équivalents simulés. Pour le **débit annuel moyen**, le **débit maximal annuel** et le **VCN7**, nous utilisons des nuages de points contre la droite 1:1 (comparaisons de type graphique Q-Q), qui donnent une visualisation directe du biais et de la dispersion du modèle. En revanche, une représentation en série temporelle du **débit journalier moyen** sur l'année hydrologique convient mieux pour évaluer la capacité du modèle à reproduire le cycle saisonnier des débits.
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+#| code-fold: true
+#| code-summary: Afficher le code
+#| fig-width: 9
+#| fig-height: 4.3
+#| label: fig-acyclegr4j
+#| fig-cap: "Débit journalier moyen sur l'année hydrologique (moyenne mobile sur 30 jours) : observations, et simulations GR4J forcées par les données observées, par les sorties RCM brutes et par les sorties RCM corrigées."
+
+library(ggplot2)
+
+smooth30 = function(x) as.numeric(stats::filter(x, rep(1 / 30, 30), sides = 2, circular = TRUE))
+
+series = c("Observé", "GR4J avec données observées", "GR4J avec RCM brut", "GR4J avec RCM corrigé")
+cycles = list(ObsmeanDaily, histGR4JObsmeanDaily, RawhistGR4JclimAdjmeanDaily, AdjhistGR4JclimAdjmeanDaily)
+
+daily_cycle_plot = bind_rows(Map(function(df, name) {
+  df = df %>% filter(HydroDOY >= 1, HydroDOY <= 365)
+  data.frame(Day = df$HydroDOY, Q = smooth30(df$MeanDailyQ), Series = name)
+}, cycles, series))
+daily_cycle_plot$Series = factor(daily_cycle_plot$Series, levels = series)
+
+ggplot(daily_cycle_plot, aes(Day, Q, colour = Series, linetype = Series)) +
+  geom_line(linewidth = .8) +
+  scale_colour_manual(values = setNames(c(ev$ocean, ev$green, ev$rust, ev$river), series)) +
+  scale_linetype_manual(values = setNames(c(2, 1, 1, 1), series)) +
+  scale_x_continuous(breaks = c(1, 31, 62, 92, 123, 154, 182, 213, 243, 274, 304, 335),
+                     labels = c("Sep", "Oct", "Nov", "Déc", "Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août")) +
+  labs(x = NULL, y = "Débit journalier moyen (m³/s)", colour = "Série", linetype = "Série") +
+  guides(colour = guide_legend(nrow = 2), linetype = guide_legend(nrow = 2))
+```
+
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+#| code-fold: true
+#| code-summary: Afficher le code
+#| fig-width: 9
+#| fig-height: 4
+#| label: fig-scatter_an_metrics
+#| fig-cap: "Graphiques Q-Q du débit annuel moyen, du débit maximal annuel et du VCN7 (m³/s). GR4J forcé par les données observées (axe x) contre GR4J forcé par les données CNRM brutes ou corrigées (axe y), sur les mêmes années hydrologiques. La ligne en pointillés est la droite 1:1."
+
+# Joindre les trois jeux d'indicateurs annuels par année hydrologique
+get_metrics = function(df, source) {
+  df %>%
+    select(WaterYear, AnMean, Amax, minVCN7) %>%
+    pivot_longer(-WaterYear, names_to = "Metric", values_to = source)
+}
+
+plot_data = get_metrics(histGR4JObsMetrics, "Ref") %>%
+  inner_join(get_metrics(RawhistGR4JclimAdjMetrics, "RCM brut"), by = c("WaterYear", "Metric")) %>%
+  inner_join(get_metrics(AdjhistGR4JclimAdjMetrics, "RCM corrigé"), by = c("WaterYear", "Metric")) %>%
+  # ne garder une année que si elle est disponible dans les trois simulations
+  filter(is.finite(Ref), is.finite(`RCM brut`), is.finite(`RCM corrigé`)) %>%
+  pivot_longer(c(`RCM brut`, `RCM corrigé`), names_to = "Forcing", values_to = "Sim") %>%
+  group_by(Metric, Forcing) %>%
+  # graphique Q-Q : comparer les valeurs triées du même ensemble d'années
+  mutate(Ref = sort(Ref), Sim = sort(Sim)) %>%
+  ungroup() %>%
+  mutate(
+    Metric = factor(Metric, levels = c("AnMean", "Amax", "minVCN7"),
+                    labels = c("Moyenne annuelle", "Maximum annuel", "Étiage (VCN7)")),
+    Forcing = factor(Forcing, levels = c("RCM brut", "RCM corrigé"))
+  )
+
+ggplot(plot_data, aes(Ref, Sim, colour = Forcing)) +
+  geom_abline(colour = ev$grey, linetype = 2) +
+  geom_point(size = 1.8, alpha = .8) +
+  scale_colour_manual(values = c("RCM brut" = ev$rust, "RCM corrigé" = ev$river)) +
+  facet_wrap(~ Metric, scales = "free") +
+  labs(x = "GR4J avec données observées (m³/s)", y = "GR4J avec données RCM (m³/s)", colour = "Forçage") +
+  theme(strip.text = element_text(face = "bold", colour = ev$ocean),
+        panel.spacing = grid::unit(1.2, "lines"))
+```
+
+
+
+## Exercices
+
+
+### Exercice 1 : valider la correction de biais SMHI-MPI avec le modèle GR4J (période historique)
+
+**Objectifs :**
+
+- Exécuter des simulations GR4J avec les données climatiques **`SMHI-MPI`** brutes et corrigées.
+- Calculer les indicateurs hydrologiques (moyenne annuelle, maximum et VCN7) de ces simulations.
+- Comparer les résultats avec la simulation de référence (GR4J forcé par les données observées de la station) par une comparaison visuelle.
+
+**Données :**
+
+Les données SMHI-MPI ont été prétraitées et sauvegardées dans votre dossier de sortie.
+
+- Chemin des données climatiques : **`output_biascorrection/biascorrectedSMHI-MPI.rds`** (exercice précédent)
+- Superficie du bassin : 178 $km^2$ (à utiliser pour la conversion de $mm$ en $m^3/s$).
+
+**Consignes :**
+
+- Charger les données **`SMHI-MPI`** : utiliser readRDS() pour charger le jeu de données SMHI-MPI corrigé.
+- Simuler le débit : utiliser la fonction run_gr4j_simulation() pour les variables SMHI-MPI brutes et corrigées.
+- Calculer les indicateurs : appliquer compute_hydro_indices() et compute_mean_daily_cycle() à vos résultats.
+- Visualiser : créer un graphique à plusieurs panneaux (similaire à la @fig-scatter_an_metrics) pour voir si la correction de biais de **`SMHI-MPI`** améliore la représentation des étiages (VCN7) et des pointes (Amax) par rapport aux données brutes.
+
+
+### Exercice 2 : valider la correction de biais des deux modèles climatiques avec le modèle hydrologique IHACRES calé
+
+Vous êtes invité à répéter cette validation avec le **modèle IHACRES calé** du [chapitre sur le calage](04-calibration.fr.qmd#sec-ihacrescalib) : un bon exercice pour celles et ceux qui souhaitent approfondir !
+
+::: {.callout-tip title="Astuce : exécuter le modèle IHACRES calé avec les données RCM historiques (CNRM)"}
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+
+library(hydromad)
+
+# charger l'objet IHACRES calé 
+fit_ihacres = readRDS("output_modelcalibration/fittedIHACRES_lez.rds")
+
+# préparer les entrées
+histRCM = adjCNRM_MBCn[["histCNRM_adj"]]
+input_data = data.frame(
+  P = as.numeric(histRCM$PR), 
+  E = as.numeric(histRCM$PET)
+)
+input_data = zoo(input_data, order.by = as.Date(histRCM$Date))
+
+# lancer la prévision IHACRES
+Qsim_ihacres = predict(fit_ihacres, newdata = input_data)
+
+# combiner avec les dates par commodité
+ihacres_sim = data.frame(
+  Date = histRCM$Date,
+  Qobs = hist_obs$Q,
+  Qsim = Qsim_ihacres
+)
+
+tail(ihacres_sim)
+```
+
+:::
+
+::: {.course-nav}
+[[Précédent]{.dir}[Chapitre 5 : Correction de biais]{.ttl}](05-bias-correction.fr.qmd){.prev}
+[[Suivant]{.dir}[Chapitre 7 : Scénarios climatiques]{.ttl}](07-scenarios.fr.qmd){.next}
+:::

@@ -3,6 +3,10 @@ pagetitle: "Database | Hydro-climatic modelling course"
 description: "Discover the observations and the climate projections, set the historical and future periods, and save analysis-ready datasets."
 ---
 
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[Français](03-database.fr.qmd){lang=fr hreflang=fr}
+:::
+
 ::: {.course-top}
 [Hydro-climatic modelling course · Chapter 3 of 7]{.kicker}
 

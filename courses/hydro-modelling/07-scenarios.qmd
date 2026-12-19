@@ -3,6 +3,10 @@ pagetitle: "Climate scenarios | Hydro-climatic modelling course"
 description: "Simulate future streamflow under RCP4.5 and RCP8.5 and compare mean flows and annual maximum floods with the historical period."
 ---
 
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[Français](07-scenarios.fr.qmd){lang=fr hreflang=fr}
+:::
+
 ::: {.course-top}
 [Hydro-climatic modelling course · Chapter 7 of 7]{.kicker}
 

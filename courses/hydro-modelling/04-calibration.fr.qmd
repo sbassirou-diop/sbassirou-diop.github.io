@@ -1,0 +1,500 @@
+---
+pagetitle: "Calage du modèle | Cours de modélisation hydro-climatique"
+description: "Caler le modèle pluie-débit GR4J sur les débits observés avec le KGE, puis faire de même avec IHACRES."
+lang: fr
+---
+
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[English](04-calibration.qmd){lang=en hreflang=en}
+:::
+
+::: {.course-top}
+[Cours de modélisation hydro-climatique · Chapitre 4 sur 7]{.kicker}
+
+# Calage du modèle hydrologique sur la période historique
+
+::: {.lead-in}
+Caler le modèle pluie-débit GR4J sur les débits observés avec le KGE, puis faire de même avec IHACRES.
+:::
+:::
+
+```{r}
+#| include: false
+source("_theme.R")
+set.seed(42)
+```
+
+## Charger les bibliothèques nécessaires
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+library(airGR)
+library(lubridate)
+```
+
+## Charger les données d'observation prétraitées
+
+Comme décrit dans la [**section sur la base de données**](03-database.fr.qmd#sec-exportpreprocessed), les jeux de données prétraités peuvent être rechargés efficacement avec la fonction **`readRDS()`**. Dans le bloc de code ci-dessous, nous rechargeons le jeu de données hydro-climatiques historiques préparé et exporté précédemment. Ce jeu de données sert d'entrée au calage des modèles hydrologiques dans les étapes suivantes.
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+hist_obs = readRDS("output_preprocessed/processed_obsdata_lez.rds")
+str(hist_obs)
+```
+
+
+## Calage du modèle GR4J {#sec-gr4jcalib}
+
+Le modèle **GR4J** (**`G`**énie **`R`**ural à **`4`** paramètres **`J`**ournalier) est un modèle pluie-débit conceptuel global et parcimonieux, très utilisé dans les études hydrologiques. Il représente les processus du bassin versant par un réservoir de production (humidité du sol), qui contrôle la transformation des précipitations en pluie efficace en tenant compte de l'évapotranspiration et du stockage d'eau dans le sol, et par un réservoir de routage, qui simule le transfert retardé de l'eau vers l'exutoire (@fig-gr4jschema). Comme son nom l'indique, le modèle est gouverné par quatre paramètres : la capacité du réservoir de production ($x_1$), le coefficient d'échange souterrain ($x_2$), la capacité du réservoir de routage ($x_3$) et le temps de base de l'hydrogramme unitaire ($x_4$). Pour une description détaillée de la structure et de la paramétrisation du modèle, nous renvoyons à @PERRIN2003275.
+
+![Structure schématique du **modèle pluie-débit GR4J** [@PERRIN2003275]. $P$ désigne la pluie (mm), $E$ l'évapotranspiration potentielle (mm), $S$ le niveau du réservoir de production (mm), $R$ le niveau du réservoir de routage (mm) et $Q$ le débit simulé (mm). $UH$ désigne l'hydrogramme unitaire et $F(X₂)$ la fonction d'échange souterrain.](images/gr4j-illustr.webp){#fig-gr4jschema width=35% fig-alt="Structure schématique du modèle GR4J journalier"}
+
+Pour optimiser les quatre paramètres du **modèle GR4J** ($x_1, x_2, x_3, x_4$), nous utilisons l'**`algorithme de calage de Michel`**, intégré dans le **`package R airGR`** [@CORON2017166]. L'**`algorithme de Michel`** est une méthode de recherche locale itérative sans gradient : il commence par explorer l'espace des paramètres sur une grille grossière prédéfinie pour repérer la région la plus prometteuse de « bons » jeux de paramètres. À partir du meilleur point de départ trouvé sur la grille, il effectue une recherche locale itérative, en ajustant les paramètres dans les directions qui maximisent une fonction objectif mesurant la qualité d'ajustement entre débits observés et simulés. Nous utilisons ici l'**efficience de Kling-Gupta** (KGE ; @GUPTA200980) comme fonction objectif. 
+
+::: {.callout-note title="Mathématiques du KGE"}
+Le **KGE** est une décomposition de l'**efficience de Nash-Sutcliffe** (NSE ; @NASH1970282) conçue pour offrir une évaluation plus équilibrée de la performance du modèle. Contrairement au **`NSE`**, qui peut mettre disproportionnellement l'accent sur les hautes eaux, le **KGE** prend en compte conjointement la corrélation $(r)$, le biais $(\beta)$ et la variabilité $(\alpha)$. Les valeurs du **KGE** vont de $-∞$ à $1$, $1$ indiquant un accord parfait avec les observations.
+
+$$
+\text{KGE} = 1 - \sqrt{(r-1)^2 + (\alpha-1)^2 + (\beta-1)^2}
+$$
+
+où :
+
+- $r$ est la corrélation linéaire entre débits simulés et observés,
+- $\alpha = \frac{\sigma_s}{\sigma_o}$ est le rapport des écarts-types des séries simulée ($\sigma_s$) et observée ($\sigma_o$),  
+- $\beta = \frac{\mu_s}{\mu_o}$ est le rapport des débits moyens simulé ($\mu_s$) et observé ($\mu_o$).
+:::
+
+Les étapes décrites ci-dessus sont adaptées du [**`site d'airGR`**](https://hydrogr.github.io/airGR/), qui donne un aperçu complet du package, des descriptions détaillées de ses fonctions et des tutoriels pratiques pour débuter en modélisation hydrologique avec **`R`**.
+
+::: {.callout-note title="Préparer les entrées des modèles **`airGR`**"}
+Pour exécuter un modèle hydrologique avec le package **`airGR`**, les fonctions exigent des données et des options dans des formats précis. Pour simplifier cette étape, le package fournit des fonctions dédiées :
+
+- **`CreateInputsModel()`** – prépare les entrées du modèle, comme les séries temporelles de dates, de précipitations et de débits observés.  
+- **`CreateRunOptions()`** – définit les paramètres d'exécution du modèle, dont les périodes de mise en route et de calage.  
+- **`CreateInputsCrit()`** – précise le critère d'efficience et les éventuelles transformations du débit (par exemple log ou racine carrée).  
+- **`CreateCalibOptions()`** – configure l'algorithme de calage, notamment les paramètres à optimiser et les valeurs prédéfinies des paramètres fixes.
+
+Ces fonctions utilitaires garantissent que toutes les entrées requises sont correctement structurées pour une exécution du modèle fluide et sans erreur.
+:::
+
+
+Nous convertissons d'abord la colonne **`Date`** au format POSIXt requis par l'**`écosystème airGR`**.
+
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+hist_obs$Date = as.POSIXct(hist_obs$Date)
+str(hist_obs$Date)
+```
+
+
+Ensuite, nous préparons les données d'entrée avec la fonction **`CreateInputsModel()`**.
+
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+InputsModel = CreateInputsModel(
+    FUN_MOD = RunModel_GR4J, 
+    DatesR = hist_obs$Date,
+    Precip = hist_obs$P, 
+    PotEvap = hist_obs$PET
+)
+str(InputsModel)
+```
+
+
+Avant d'exécuter le **modèle GR4J**, nous devons choisir la période sur laquelle l'exécuter. Il est recommandé d'inclure une **période de mise en route** d'au moins un an. Elle permet aux réservoirs internes du modèle d'atteindre des états initiaux réalistes et évite des simulations de débit de mauvaise qualité au début de l'exécution, dues à une initialisation inexacte.
+
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+# définir deux ans de période de mise en route
+ind_WarmUp = seq(
+  which(hist_obs$Date == min(hist_obs$Date)), 
+  which(hist_obs$Date == hist_obs$Date[2]+years(2))
+)
+
+str(ind_WarmUp)
+
+# période d'exécution
+ind_Run = seq(
+  max(ind_WarmUp) + 1, 
+  which(hist_obs$Date == max(hist_obs$Date))
+)
+
+str(ind_Run)
+```
+
+
+Nous pouvons maintenant créer les options d'exécution en passant les objets **`InputsModel`**, **`ind_WarmUp`** et **`ind_Run`** comme arguments de la fonction **`CreateRunOptions()`**.
+
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+RunOptions = CreateRunOptions(
+  FUN_MOD = RunModel_GR4J,
+  InputsModel = InputsModel,
+  IndPeriod_WarmUp = ind_WarmUp,
+  IndPeriod_Run = ind_Run, 
+)
+str(RunOptions)
+```
+
+Nous utilisons ensuite la fonction **`CreateInputsCrit()`**, qui rassemble toutes les données et informations nécessaires au calcul du critère de calage.
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+InputsCrit = CreateInputsCrit(
+  # le nom des fonctions de critère d'erreur :
+      #* ErrorCrit_RMSE() : racine de l'erreur quadratique moyenne (RMSE)
+      #* ErrorCrit_NSE() : coefficient d'efficience de Nash-Sutcliffe (NSE)
+      #* ErrorCrit_KGE() : critère d'efficience de Kling-Gupta (KGE)
+      #* ErrorCrit_KGE2() : critère d'efficience de Kling-Gupta modifié (KGE')
+  FUN_CRIT = ErrorCrit_KGE, 
+  #* les entrées du modèle hydrologique préparées précédemment par la 
+  #* fonction CreateInputsModel()
+  InputsModel = InputsModel, 
+  #* les options du modèle hydrologique préparées précédemment par la 
+  #* fonction CreateRunOptions()
+  RunOptions = RunOptions,      
+  # le nom de la variable considérée (par défaut "Q" pour le débit)
+  VarObs = "Q",       
+  # série temporelle de la variable observée (par exemple le débit exprimé en mm/pas de temps)
+  Obs = hist_obs$Q[ind_Run]   
+)
+
+str(InputsCrit)
+```
+
+Avant d'utiliser l'outil de calage automatique, nous devons préparer les options de calage avec la fonction **`CreateCalibOptions()`**.
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+CalibOptions = CreateCalibOptions(  
+  FUN_MOD = RunModel_GR4J,        # le nom de la fonction du modèle
+  FUN_CALIB = Calibration_Michel  # le nom de l'algorithme de calage
+)
+
+str(CalibOptions)
+```
+
+Nous sommes maintenant prêts à caler le modèle GR4J avec la fonction **`Calibration_Michel()`**.
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+OutputsCalib = Calibration_Michel(
+  #* les entrées du modèle hydrologique préparées précédemment par la 
+  #* fonction CreateInputsModel()
+  InputsModel = InputsModel, 
+  #* les options du modèle hydrologique préparées précédemment par la 
+  #* fonction CreateRunOptions()
+  RunOptions = RunOptions,
+  #* les options du modèle hydrologique préparées précédemment par la 
+  #* fonction CreateInputsCrit()
+  InputsCrit = InputsCrit, 
+  #* les options du modèle de calage hydrologique préparées précédemment par  
+  #* la fonction CreateCalibOptions()
+  CalibOptions = CalibOptions,
+  #* le modèle à utiliser 
+  FUN_MOD = RunModel_GR4J
+)
+
+```
+
+La fonction **`Calibration_Michel()`** renvoie un vecteur contenant les paramètres optimisés du **modèle GR4J**. Nous pouvons extraire ces valeurs pour les réutiliser dans les simulations et analyses suivantes.
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+gr4j_params = OutputsCalib$ParamFinalR
+kge = OutputsCalib$CritFinal
+```
+
+```{r}
+#| echo: false
+
+cat(
+  " Résumé du calage \n", 
+  "\tX1: ", gr4j_params[1], "\n",
+  "\tX2: ", gr4j_params[2], "\n",
+  "\tX3: ", gr4j_params[3], "\n",
+  "\tX4: ", gr4j_params[4], "\n",
+  "------------------------------\n",
+  "\tKGE: ", round(kge, 2), "\n",
+  "==============================\n\n"
+)
+```
+
+Enfin, nous pouvons visualiser les résultats du calage du modèle GR4J. Le package **`airGR`** permet d'utiliser la fonction **`plot()`**. Les titres et légendes de ce graphique sont produits par le package en anglais.
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+#| fig-width: 11
+#| fig-height: 8
+#| par: false
+#| label: fig-calibgr4j
+#| fig-cap: "Résultats du calage du modèle GR4J : la première ligne montre la série temporelle des précipitations totales ; la deuxième compare débits observés et simulés ; la troisième (en bas à gauche) présente la moyenne interannuelle des débits journaliers simulés et observés ; en bas au milieu, le graphique des fréquences cumulées des débits simulés et observés ; et en bas à droite, la corrélation entre débits simulés et observés."
+
+OutputsModel = RunModel_GR4J(
+  InputsModel = InputsModel, 
+  RunOptions = RunOptions, 
+  Param = gr4j_params
+)
+plot(OutputsModel, Qobs = hist_obs$Q[ind_Run])
+```
+
+
+Comme pour le prétraitement des données, le **modèle GR4J calé** est réutilisé dans les sections suivantes. Travailler directement avec les paramètres optimisés assure la cohérence méthodologique, évite des recalages inutiles et fournit une base fiable pour les analyses et simulations ultérieures.
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+# Créer un répertoire de sortie s'il n'existe pas
+if (!dir.exists("output_modelcalibration")) dir.create("output_modelcalibration")
+
+# Exporter avec saveRDS
+saveRDS(gr4j_params, file="output_modelcalibration/fittedGR4J_lez.rds")
+```
+
+
+## Pour aller plus loin : calage du modèle IHACRES {#sec-ihacrescalib}
+
+Bien que le **modèle GR4J** soit utilisé pour le reste des travaux pratiques, une analyse complémentaire peut inclure le calage du **modèle IHACRES**. **IHACRES** signifie **`I`**dentification of unit **`H`**ydrographs **`A`**nd **`C`**omponent flows from **`R`**ainfall, **`E`**vaporation and **`S`**treamflow data. Le modèle IHACRES est un modèle pluie-débit conceptuel global dont l'architecture se divise en deux modules fondamentaux (@fig-ihacresschema). Le **module de perte non linéaire** convertit la pluie observée en pluie efficace en tenant compte des conditions d'humidité antérieures par un indice d'humidité du bassin, contrôlé par un petit nombre de paramètres régissant l'assèchement du bassin et l'efficacité pluie-débit, généralement influencés par la température ou l'évapotranspiration potentielle (@fig-ihacresschema). Le **module de routage linéaire** transforme ensuite cette pluie efficace en débit à l'aide de réservoirs linéaires dont les paramètres contrôlent le temps de réponse et la contribution relative de l'écoulement rapide (ruissellement de surface ou de proche surface) et de l'écoulement lent (contribution des eaux souterraines ou débit de base). Pour une description détaillée de la structure et de la paramétrisation du modèle, nous renvoyons à @Jakeman93WR00877.
+
+![Structure schématique du modèle IHACRES [@Zhaonh2019047]. $C$ représente le bilan de masse qui garantit que le volume de pluie efficace à long terme correspond au débit observé, $\tau_s$ est le taux d'assèchement de référence, qui définit la vitesse d'assèchement du sol à une température de référence, et $f$ est la modulation du taux d'assèchement par la température](images/ihacres-illustr.webp){#fig-ihacresschema width=100% fig-alt="Structure schématique du modèle IHACRES"}
+
+::: {.callout-warning title="Remarque sur l'installation du package **`hydromad`**"}
+
+Sous **`R`**, la façon la plus courante et la plus robuste d'utiliser le modèle **`IHACRES`** passe par le **`package hydromad`**. Il est spécifiquement conçu pour la modélisation pluie-débit conceptuelle et permet de traiter séparément ou conjointement les modules de **perte non linéaire** et de **routage linéaire**. 
+
+Pour les versions récentes de **`R`**, **`hydromad`** n'est plus disponible. Sous **Windows**, il faut l'installer depuis les sources en deux étapes : installer d'abord les **compilateurs C/Fortran (Rtools)** pour que Windows puisse « compiler » le code, puis récupérer les sources sur GitHub.
+
+
+1. Télécharger **`Rtools` dans la même version que votre `R`** depuis le [**CRAN**](https://cran.r-project.org/bin/windows/Rtools/).
+2. Lancer l'installateur
+3. Redémarrer RStudio après l'installation.
+4. Installer les dépendances
+```{r}
+#| echo: true
+#| eval: false
+
+# 1. Installer le package 'remotes' pour gérer les téléchargements GitHub
+if (!require("remotes")) install.packages("remotes")
+
+# 2. Installer les dépendances obligatoires depuis le CRAN
+install.packages(c("zoo", "latticeExtra", "polynom", "car", 
+                   "Hmisc", "reshape", "DEoptim", "dream"))
+```
+
+5. Installer hydromad depuis les sources (GitHub) : dans ces travaux pratiques, nous utilisons **`R 4.5`**, mais le code source de **`hydromad`** est un peu plus ancien. L'**`erreur error: 'PI' undeclared`** peut apparaître parce que les **compilateurs C modernes (comme celui de Rtools45)** ne reconnaissent plus automatiquement **`PI`** ; ils attendent **`M_PI`** de la bibliothèque **`math`**. Comme le code source sur GitHub n'a pas encore été mis à jour pour **`R 4.5`**, voici une façon de contourner le problème :
+```{r}
+#| echo: true
+#| eval: false
+
+# Définir les options du compilateur pour ignorer certaines erreurs et inclure les constantes mathématiques
+Sys.setenv(PKG_CPPFLAGS = "-DPI=3.14159265358979323846")
+
+# Essayer maintenant l'installation
+remotes::install_github("JosephGuillaume/hydromad")
+
+# Réinitialiser la variable ensuite (pour ne pas affecter les autres packages)
+Sys.unsetenv("PKG_CPPFLAGS")
+```
+
+:::
+
+Le modèle **IHACRES** nécessite un objet de série temporelle (**`zoo`** ou **`xts`**) contenant la pluie ($P$), la température ($T$) ou l'évapotranspiration potentielle ($E$), et le débit observé ($Q$).
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+library(hydromad)
+
+# Convertir les données en objet zoo
+hist_obs$Date = as.Date(hist_obs$Date)
+ts_data = with(
+  hist_obs, 
+  zoo(cbind(P = P, E = PET, Q = Q), order.by = Date)
+)
+
+head(ts_data)
+```
+
+Nous définissons ensuite la structure du **modèle IHACRES** en précisant les deux modules. Dans le bloc ci-dessous, nous utilisons l'**`indice d'humidité du bassin (CWI, Catchment Wetness Index)`** pour le **module de perte** et l'**`hydrogramme unitaire exponentiel (expuh)`** pour le **routage**. 
+
+```{r}
+#| echo: true
+#| eval: true
+
+# Définir la structure du modèle
+# sma : comptabilité de l'humidité du sol (perte non linéaire)
+# routing : routage linéaire (écoulements rapide et lent)
+ihacres = hydromad(ts_data, 
+                   sma = "cwi", 
+                   routing = "expuh",
+                   # Définir les bornes des paramètres (exemple)
+                   tau_q = c(0.1, 2),   # Constante de temps de l'écoulement rapide
+                   tau_s = c(10, 100),  # Constante de temps de l'écoulement lent
+                   v_s = c(0, 1))       # Volume relatif de l'écoulement lent
+```
+
+Pour caler les paramètres du **modèle IHACRES**, nous utilisons l'optimiseur global **Shuffled Complex Evolution (SCE)**. L'**`algorithme SCE`**, développé à l'**Université d'Arizona** [@DUAN1994265], est une stratégie d'optimisation globale conçue spécifiquement pour explorer efficacement des espaces de paramètres complexes et de grande dimension où existent plusieurs optima locaux. Notons que le **modèle IHACRES** compte jusqu'à neuf (9) paramètres à optimiser (cf. @KIM2015543). Nous définissons d'abord une fonction objectif **KGE** robuste pour **`hydromad`**.
+
+```{r}
+#| echo: true
+#| eval: true
+#| code-fold: false
+#| code-summary: Afficher le code
+
+kge_fun = function(Q, X, ...) 
+{
+  # Supprimer les valeurs manquantes pour éviter que cor/sd renvoient NA
+  ok = complete.cases(Q, X)
+  if (sum(ok) < 2) return(NA)
+  
+  Q = Q[ok]
+  X = X[ok]
+  
+  r = cor(X, Q)                     # corrélation
+  alpha = sd(X) / sd(Q)             # rapport de variabilité
+  beta = mean(X) / mean(Q)          # rapport de biais
+  
+  # Calculer le KGE
+  val = 1 - sqrt((r - 1)^2 + (alpha - 1)^2 + (beta - 1)^2)
+
+  val
+}
+```
+
+
+::: {.callout-warning title="Remarque sur la durée du calage"}
+Le calage du **modèle IHACRES** avec l'**`algorithme SCE`** peut être **très coûteux en calcul**. Selon la **longueur de la série temporelle** et la **puissance de l'ordinateur**, cette étape **peut prendre plusieurs minutes**. Soyez patient et évitez d'interrompre le processus. Pour des tests, la liste **`control`** (par exemple `maxit`, `ncomplex`) peut être ajustée pour réduire le temps d'exécution.
+:::
+
+```{r}
+#| echo: true
+#| eval: true
+
+# Lancer le calage avec l'algorithme SCE et le KGE comme fonction objectif
+fit_ihacres = fitBySCE(
+  ihacres, 
+  objective = kge_fun,
+  # Lancer SCE avec seulement 5 itérations (très court, juste pour tester)
+  # Utiliser 2 complexes dans la population (là aussi, un minimum).
+  control = list(maxit = 5, ncomplex = 2)
+)
+
+# Résumé des paramètres calés
+summary(fit_ihacres)
+```
+
+
+```{r}
+#| echo: true
+#| eval: true
+
+# Extraire la valeur du KGE
+kge_val = objFunVal(fit_ihacres, objective = kge_fun)
+cat("KGE du calage IHACRES :", kge_val)
+```
+
+Contrairement au **`package airGR`**, qui fournit une **fonction graphique intégrée** dédiée à la visualisation des résultats de calage, le **`package hydromad`** n'offre pas de sortie graphique complète équivalente. Nous limitons donc l'évaluation graphique à une comparaison directe des séries temporelles de débits observés et simulés, ce qui donne néanmoins une évaluation claire et instructive de la performance du modèle (@fig-calibihacres).
+
+```{r}
+#| echo: true
+#| eval: true
+#| warning: false
+#| message: false
+#| code-fold: true
+#| code-summary: Afficher le code
+#| fig-width: 9
+#| fig-height: 4
+#| label: fig-calibihacres
+#| fig-cap: "Résultats du calage du modèle IHACRES : débits journaliers observés et simulés (mm/jour)."
+
+library(ggplot2)
+
+qsim = fitted(fit_ihacres, all = TRUE)
+qobs = ts_data[, "Q"]
+
+ihacres_plot = rbind(
+  data.frame(Date = index(qobs), Q = as.numeric(qobs), Series = "Observé"),
+  data.frame(Date = index(qsim), Q = as.numeric(qsim), Series = "IHACRES")
+)
+ihacres_plot$Series = factor(ihacres_plot$Series, levels = c("Observé", "IHACRES"))
+
+ggplot(ihacres_plot, aes(Date, Q, colour = Series)) +
+  geom_line(linewidth = .35, na.rm = TRUE) +
+  scale_colour_manual(values = c(Observé = ev$ocean, IHACRES = ev$rust)) +
+  scale_x_date(date_breaks = "5 years", date_labels = "%Y") +
+  labs(x = NULL, y = "Débit (mm/jour)", colour = "Série")
+```
+
+
+Comme pour le modèle GR4J, nous pouvons sauvegarder le modèle IHACRES calé pour un usage ultérieur.
+
+```{r}
+#| echo: true
+#| eval: true
+
+saveRDS(fit_ihacres, file="output_modelcalibration/fittedIHACRES_lez.rds")
+```
+
+## Références
+
+::: {#refs}
+:::
+
+::: {.course-nav}
+[[Précédent]{.dir}[Chapitre 3 : Base de données]{.ttl}](03-database.fr.qmd){.prev}
+[[Suivant]{.dir}[Chapitre 5 : Correction de biais]{.ttl}](05-bias-correction.fr.qmd){.next}
+:::

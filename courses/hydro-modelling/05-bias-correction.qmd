@@ -3,6 +3,10 @@ pagetitle: "Bias correction | Hydro-climatic modelling course"
 description: "Compute potential evapotranspiration from the climate model outputs and correct precipitation and PET with the multivariate MBCn algorithm."
 ---
 
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[Français](05-bias-correction.fr.qmd){lang=fr hreflang=fr}
+:::
+
 ::: {.course-top}
 [Hydro-climatic modelling course · Chapter 5 of 7]{.kicker}
 

@@ -1,0 +1,174 @@
+---
+pagetitle: "Chaîne de modélisation hydro-climatique | Cours"
+description: "Un guide pratique pour analyser les crues sous changement climatique avec R : calage d'un modèle pluie-débit, correction des biais des projections climatiques et simulation des crues futures."
+image: hero.webp
+page-layout: full
+lang: fr
+---
+
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[English](index.qmd){lang=en hreflang=en}
+:::
+
+::: {.hero-split}
+::: {.course-hero}
+[Cours en accès libre · Modélisation hydro-climatique]{.kicker}
+
+# Chaîne de modélisation hydro-climatique
+
+::: {.lead-in}
+Un guide pas à pas pour analyser les crues sous changement climatique. À partir de données observées sur le bassin du Lez et de projections climatiques régionales, vous calerez un modèle pluie-débit sous R, corrigerez les biais du modèle climatique et simulerez les crues de la fin du siècle.
+:::
+
+::: {.btn-cv}
+[Commencer par le chapitre 1](01-introduction.fr.qmd) [Télécharger les données](#data){.alt}
+:::
+
+::: {.hero-authors}
+**Yves Tramblay** ([ORCID](http://orcid.org/0000-0003-0481-5330){.orcid-icon aria-label="ORCID"}), IRD\
+**S. Bassirou Diop** ([ORCID](https://orcid.org/0009-0002-8743-3660){.orcid-icon aria-label="ORCID"}), IMT Alès, Espace-Dev
+:::
+:::
+
+::: {.hero-figure .compact}
+![De la pluie au débit avec un modèle hydrologique.](hero.webp){fig-alt="Illustration d'un modèle pluie-débit."}
+:::
+:::
+
+::: {.facts}
+::: {}
+**Format**\
+Travaux pratiques, 7 chapitres
+:::
+::: {}
+**Outils**\
+R, RStudio, airGR, MBC
+:::
+::: {}
+**Données**\
+Observations journalières et projections climatiques
+:::
+::: {}
+**Méthodes**\
+GR4J, MBCn, GEV
+:::
+:::
+
+## Ce que vous apprendrez
+
+::: {.cards}
+::: {.card}
+### Préparer des données hydro-climatiques
+Lire des observations journalières et des projections climatiques régionales, les aligner sur des périodes communes et calculer l'évapotranspiration potentielle.
+:::
+::: {.card}
+### Caler un modèle pluie-débit
+Caler les quatre paramètres de GR4J sur les débits observés avec l'efficience de Kling-Gupta, puis aller plus loin avec IHACRES.
+:::
+::: {.card}
+### Corriger les biais des modèles climatiques
+Appliquer l'algorithme multivarié MBCn mois par mois, et évaluer la correction sur les variables climatiques et sur les débits simulés.
+:::
+::: {.card}
+### Évaluer les crues futures
+Simuler les débits sous RCP4.5 et RCP8.5, et comparer le cycle saisonnier et la distribution des crues maximales annuelles à la période historique.
+:::
+:::
+
+## Les sept chapitres
+
+::: {.chapters}
+::: {.chapter}
+[1]{.num}
+
+::: {}
+### [Modélisation hydrologique](01-introduction.fr.qmd)
+Le bassin versant, les grandes familles de modèles hydrologiques et les étapes qui mènent des projections climatiques aux crues futures.
+
+[Bassin versant · types de modèles · biais · ETP]{.tags}
+:::
+:::
+::: {.chapter}
+[2]{.num}
+
+::: {}
+### [Données, logiciels et installation](02-setup.fr.qmd)
+Télécharger les données, installer R et RStudio ainsi que les packages utilisés dans les chapitres.
+
+[R · RStudio · airGR · hydromad · MBC]{.tags}
+:::
+:::
+::: {.chapter}
+[3]{.num}
+
+::: {}
+### [Description de la base de données et préparation des données](03-database.fr.qmd)
+Découvrir les observations et les projections climatiques, définir les périodes historique et future, et sauvegarder des jeux de données prêts pour l'analyse.
+
+[Observations · CNRM · SMHI-MPI · RCP]{.tags}
+:::
+:::
+::: {.chapter}
+[4]{.num}
+
+::: {}
+### [Calage du modèle hydrologique](04-calibration.fr.qmd)
+Caler le modèle pluie-débit GR4J sur les débits observés avec le KGE, puis faire de même avec IHACRES.
+
+[GR4J · IHACRES · KGE]{.tags}
+:::
+:::
+::: {.chapter}
+[5]{.num}
+
+::: {}
+### [Correction des biais des modèles climatiques](05-bias-correction.fr.qmd)
+Calculer l'évapotranspiration potentielle à partir des sorties du modèle climatique et corriger précipitations et ETP avec l'algorithme multivarié MBCn.
+
+[Hargreaves · MBCn · graphiques Q-Q]{.tags}
+:::
+:::
+::: {.chapter}
+[6]{.num}
+
+::: {}
+### [Validation hydrologique](06-validation.fr.qmd)
+Forcer GR4J avec les simulations brutes et corrigées, et vérifier dans quelle mesure chacune reproduit le cycle saisonnier, les débits moyens, les crues et les étiages.
+
+[Cycle saisonnier · maxima annuels · VCN7]{.tags}
+:::
+:::
+::: {.chapter}
+[7]{.num}
+
+::: {}
+### [Scénarios climatiques](07-scenarios.fr.qmd)
+Simuler les débits futurs sous RCP4.5 et RCP8.5 et comparer les débits moyens et les crues maximales annuelles à la période historique.
+
+[RCP4.5 · RCP8.5 · GEV]{.tags}
+:::
+:::
+:::
+
+## Les données {#data}
+
+Les travaux pratiques utilisent des précipitations, températures, évapotranspirations potentielles et débits journaliers pour le **bassin du Lez** (France), ainsi que les précipitations et températures journalières simulées par deux modèles climatiques régionaux (CNRM et SMHI-MPI), pour la période historique et sous RCP4.5 et RCP8.5. La station est décrite sur le [site HydroPortail](https://www.hydro.eaufrance.fr/stationhydro/Y320002001/fiche).
+
+::: {.btn-cv}
+[Télécharger les données et les fonctions utilitaires (ZIP)](hydro-course-data.zip){download="hydro-course-data.zip"}
+:::
+
+Décompressez le fichier dans votre répertoire de travail. Il contient les fichiers CSV dans `data/` et les fonctions R utilisées dans les chapitres dans `helper_functions/`.
+
+## Avant de commencer
+
+- Un ordinateur sous Windows, macOS ou Linux.
+- Des notions de base en hydrologie, en statistique et en R.
+- [R](https://www.r-project.org/) et [RStudio](https://posit.co/download/rstudio-desktop/), tous deux gratuits. Le chapitre 2 explique comment les installer.
+
+Les commentaires et corrections sont les bienvenus.
+
+::: {.course-nav}
+[[Précédent]{.dir}[Cours et guides]{.ttl}](../../fr/courses.qmd){.prev}
+[[Suivant]{.dir}[Chapitre 1 : Introduction]{.ttl}](01-introduction.fr.qmd){.next}
+:::

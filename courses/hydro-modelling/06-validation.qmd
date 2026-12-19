@@ -3,6 +3,10 @@ pagetitle: "Hydrological validation | Hydro-climatic modelling course"
 description: "Drive GR4J with raw and bias-corrected simulations and check how well each reproduces the seasonal cycle, mean flows, floods and low flows."
 ---
 
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[Français](06-validation.fr.qmd){lang=fr hreflang=fr}
+:::
+
 ::: {.course-top}
 [Hydro-climatic modelling course · Chapter 6 of 7]{.kicker}
 
