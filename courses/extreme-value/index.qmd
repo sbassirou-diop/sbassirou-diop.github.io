@@ -12,7 +12,7 @@ page-layout: full
 # Introduction to extreme value analysis
 
 ::: {.lead-in}
-A practical tutorial on the statistical modelling of hydrological extremes. Starting from 62 years of daily streamflow, you will sample floods, test for trends, fit extreme value distributions in R and estimate the flood that happens once in 100 years.
+A practical tutorial on the statistical modelling of hydrological extremes. Starting from 62 years of daily streamflow, you will sample floods, test for trends, fit extreme value distributions in R and estimate return levels, the floods expected once every 10, 20, 50 or 100 years.
 :::
 
 ::: {.btn-cv}
