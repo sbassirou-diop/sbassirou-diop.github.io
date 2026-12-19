@@ -123,7 +123,7 @@ L'**indépendance (absence d'autocorrélation)** et la **stationnarité** des s�
 
 ### 📌 Concepts clés de l'AVE
 
-#### 📈 L'approche par maxima par blocs
+#### 📈 L'approche des maxima par blocs
 Elle sélectionne la valeur maximale dans des blocs de temps fixes (par exemple le débit ou la pluie maximale annuelle) → ajustement de lois comme la Gumbel ou la GEV.
 
 #### 📉 La méthode des dépassements de seuil (POT)

@@ -95,7 +95,7 @@ str(Qdata)
 
 ## Échantillonnage des événements extrêmes
 
-### L'approche par maxima par blocs
+### L'approche des maxima par blocs
 
 L'**approche par maxima par blocs [@gumbel1958statistics]** consiste à échantillonner la valeur maximale du débit pour chaque année (ou bloc). Cette méthode est simple à mettre en œuvre et réduit la possibilité de dépendance sérielle.
 
@@ -438,7 +438,7 @@ senslope <- trend::sens.slope(x = extractedAMF$AMAX)
 print(senslope)
 ```
 
-Pourtant, la fonction `sens.slope(...)` renvoie la pente **absolue** (c'est-à-dire la variation médiane par unité de temps). Il est plus parlant d'exprimer la tendance en **pourcentage relatif** de variation sur la période.
+Or, la fonction `sens.slope(...)` renvoie la pente **absolue** (c'est-à-dire la variation médiane par unité de temps). Il est plus parlant d'exprimer la tendance en **pourcentage relatif** de variation sur la période.
 
 Pour cela, nous définissons une **fonction enveloppe** qui calcule la pente de Sen puis la convertit en taux de tendance relatif.
 

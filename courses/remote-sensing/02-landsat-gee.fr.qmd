@@ -37,7 +37,7 @@ Les étapes sont les suivantes :
 6. Vérifier les résultats.
 
 ::: {.callout-note title="Vous n'avez pas besoin d'un compte Earth Engine pour continuer"}
-Les blocs de code de ce chapitre qui communiquent avec Earth Engine sont affichés mais pas exécutés ici, car ils nécessitent votre propre compte. Les cinq composites qu'ils produisent se trouvent dans le [paquet de données](index.fr.qmd#data) du cours : vous pouvez donc poursuivre avec les chapitres suivants dans les deux cas.
+Les blocs de code de ce chapitre qui communiquent avec Earth Engine sont affichés mais pas exécutés ici, car ils nécessitent votre propre compte. Les cinq composites qu'ils produisent se trouvent dans le [jeu de données](index.fr.qmd#data) du cours : vous pouvez donc poursuivre avec les chapitres suivants dans les deux cas.
 :::
 
 ## Que contient une image Landsat ?
@@ -494,7 +494,7 @@ Les paramètres d'affichage fixent la réflectance minimale (noir) et maximale (
 
 ## Vérifier les résultats
 
-Les composites produits par cette chaîne se trouvent dans le paquet de données du cours. Ils ont six bandes (Blue, Green, Red, NIR, SWIR1, SWIR2) sur une grille de 30 m en `EPSG:32628`. Ouvrons-en un et affichons les cinq.
+Les composites produits par cette chaîne se trouvent dans le jeu de données du cours. Ils ont six bandes (Blue, Green, Red, NIR, SWIR1, SWIR2) sur une grille de 30 m en `EPSG:32628`. Ouvrons-en un et affichons les cinq.
 
 ```{python}
 import rasterio

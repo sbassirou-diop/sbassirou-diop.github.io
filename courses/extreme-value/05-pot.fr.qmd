@@ -906,7 +906,7 @@ print(rlplot)
 
 ## Comparaison avec l'approche par maxima par blocs {#sec-compare}
 
-Les approches par maxima par blocs et POT estiment les mêmes quantiles de crue à partir de deux échantillons différents : leurs niveaux de retour doivent donc être proches. Cette section le vérifie avec les modèles stationnaires ajustés plus haut.
+Les approches des maxima par blocs et des dépassements de seuil (POT) estiment les mêmes quantiles de crue à partir de deux échantillons différents : leurs niveaux de retour doivent donc être proches. Cette section le vérifie avec les modèles stationnaires ajustés plus haut.
 
 ::: {.margin-note}
 ::: {.callout-note}

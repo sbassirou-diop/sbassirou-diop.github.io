@@ -132,7 +132,7 @@ Collecter des données d'entraînement dans QGIS, entraîner et ajuster un class
 
 La zone d'étude couvre environ 90 km² autour de la ville de **Saint-Louis**, dans le nord-ouest du Sénégal : la côte atlantique, la Langue de Barbarie, l'estuaire du fleuve Sénégal, des zones humides, des terres agricoles, et une ville qui s'est étendue au fil des décennies.
 
-Le paquet de données contient tout ce dont les chapitres ont besoin, de sorte que vous pouvez suivre le cours sans compte Earth Engine :
+Le jeu de données contient tout ce dont les chapitres ont besoin, de sorte que vous pouvez suivre le cours sans compte Earth Engine :
 
 - le polygone de la **zone d'étude**,
 - cinq **composites Landsat** (1985, 1995, 2005, 2015 et 2025), six bandes de réflectance, pixels de 30 m, UTM zone 28N,

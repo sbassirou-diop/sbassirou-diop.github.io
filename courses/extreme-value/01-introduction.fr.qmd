@@ -49,7 +49,7 @@ Deux familles de méthodes sont utilisées pour détecter une tendance dans une 
 
 ## La suite
 
-Le chapitre suivant donne les concepts clés de l'analyse des valeurs extrêmes, le chapitre 3 installe R et les données, et les chapitres 4 et 5 appliquent les approches par maxima par blocs et par dépassements de seuil à une vraie série de débits.
+Le chapitre suivant donne les concepts clés de l'analyse des valeurs extrêmes, le chapitre 3 installe R et les données, et les chapitres 4 et 5 appliquent l’approche des maxima par blocs puis celle des dépassements de seuil à une vraie série de débits.
 
 ::: {.course-nav}
 [[Précédent]{.dir}[Introduction à l'analyse des valeurs extrêmes]{.ttl}](index.fr.qmd){.prev}
