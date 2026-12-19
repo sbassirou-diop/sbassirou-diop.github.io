@@ -53,7 +53,7 @@ Research and Education Centre for Environment and Risks (CREER), IMT Mines Alès
 ::: {.body}
 ### Flood management dashboard
 
-Historical flood trends, extreme value models and future projections across 246 river basins in West Africa, plus design flood estimates for 1,205 ungauged catchments.
+Historical flood trends, extreme value models and future projections across 246 river basins in West Africa, plus design flood estimates for 1,203 ungauged catchments.
 
 ::: {.go}
 [Open the dashboard (best on a laptop)](https://sbassirou-diop-thesis-dashboard.share.connect.posit.cloud/)

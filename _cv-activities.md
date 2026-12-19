@@ -15,7 +15,7 @@
 ## Interactive tools
 
 Dashboard
-: [Interactive decision-support tool for flood management in West Africa](https://sbassirou-diop-thesis-dashboard.share.connect.posit.cloud/) ([documentation](https://sbdiop.quarto.pub/ffa-westafrica-dashboard-about/)), historical and future flood trends across 246 river basins and design flood estimates for 1,205 ungauged catchments
+: [Interactive decision-support tool for flood management in West Africa](https://sbassirou-diop-thesis-dashboard.share.connect.posit.cloud/) ([documentation](https://sbdiop.quarto.pub/ffa-westafrica-dashboard-about/)), historical and future flood trends across 246 river basins and design flood estimates for 1,203 ungauged catchments
 
 ## Research stays and visits
 
