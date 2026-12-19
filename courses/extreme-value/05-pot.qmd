@@ -3,6 +3,10 @@ pagetitle: "Peaks over threshold | Extreme value course"
 description: "Extract independent flood peaks above a threshold, choose the threshold, fit the Generalized Pareto distribution and compare the quantiles with block maxima."
 ---
 
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[Français](05-pot.fr.qmd){lang=fr hreflang=fr}
+:::
+
 ::: {.course-top}
 [Extreme value course · Chapter 5 of 5]{.kicker}
 

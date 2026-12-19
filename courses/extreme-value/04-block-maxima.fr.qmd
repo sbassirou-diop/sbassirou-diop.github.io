@@ -1,0 +1,1045 @@
+---
+pagetitle: "Maxima par blocs | Cours sur les valeurs extrêmes"
+description: "Échantillonner les maxima annuels à partir des débits journaliers, tester l'indépendance et la tendance, ajuster les lois GEV et de Gumbel et estimer des quantiles de crue."
+lang: fr
+---
+
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[English](04-block-maxima.qmd){lang=en hreflang=en}
+:::
+
+::: {.course-top}
+[Cours sur les valeurs extrêmes · Chapitre 4 sur 5]{.kicker}
+
+# Analyse fréquentielle des crues (AFC) par maxima par blocs
+
+::: {.lead-in}
+Extraire la crue maximale annuelle, vérifier l'indépendance, tester une tendance, ajuster les lois GEV et de Gumbel et estimer des quantiles de crue.
+:::
+:::
+
+```{r}
+#| include: false
+library(ggplot2)
+source("_theme.R")
+```
+
+## Bibliothèques
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+library(lubridate)
+library(trend)
+library(extRemes)
+```
+
+## Importation des données {#sec-bmdata}
+
+::: {.callout-note icon="false"}
+### Télécharger les données utilisées dans cette section
+
+::: {.btn-cv}
+[Télécharger les données (CSV)](data/discharge.csv){download="discharge.csv"}
+:::
+:::
+
+Considérons le fichier de débits journaliers formatés du bassin cible. Nous pouvons lire les données dans un data frame avec la fonction `read.csv()`. Nous définissons aussi les noms de colonnes avec l'argument `col.names`, et nous utilisons la bibliothèque `lubridate` pour préparer une série temporelle.
+
+```{r}
+#| echo: true
+#| eval: true
+
+library(lubridate)
+
+filename <- "./data/discharge.csv"
+Qdata <- read.csv(filename, col.names = c("Year", "Month", "Day", "Q"))
+
+# construire la série temporelle
+Qdata$Date <- paste(Qdata[["Year"]], Qdata[["Month"]], Qdata[["Day"]], sep = "-")
+Qdata$Date <- ymd(Qdata$Date)
+
+# série temporelle finale
+Qdata <- Qdata[, c("Date", "Q")]
+```
+
+Le résultat est un data frame (ou une matrice) de 22799 lignes et 2 colonnes.
+
+```{r}
+#| echo: false
+#| eval: true
+#| label: tbl-bm_loaddata
+#| tbl-cap: "Six premières lignes des débits journaliers pour l'approche par maxima par blocs"
+
+head(Qdata, 6) %>% knitr::kable(align = rep("c", 2))
+```
+
+::: {.margin-note}
+::: callout-note
+Nous pouvons afficher la structure du data frame avec la fonction `str()`.
+
+```{r}
+#| echo: true
+#| eval: true
+
+str(Qdata)
+```
+:::
+:::
+
+## Échantillonnage des événements extrêmes
+
+### L'approche par maxima par blocs
+
+L'**approche par maxima par blocs [@gumbel1958statistics]** consiste à échantillonner la valeur maximale du débit pour chaque année (ou bloc). Cette méthode est simple à mettre en œuvre et réduit la possibilité de dépendance sérielle.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-height: 2
+#| label: fig-bm_illust
+#| fig-cap: "Illustration de l'approche par maxima par blocs : débits journaliers et maxima annuels"
+
+library(ggplot2)
+library(dplyr)
+library(lubridate)
+library(scales) # pour un meilleur formatage des dates
+
+# Simuler des débits journaliers
+set.seed(42)
+dates <- seq.Date(from = as.Date("1958-08-01"), to = as.Date("1962-07-31"), by = "day")
+Q <- rgamma(length(dates), shape = 3, scale = 10)
+streamflow <- tibble(date = dates, Q = Q)
+
+# Définir l'année hydrologique commençant le 1er août
+streamflow <- streamflow %>%
+    mutate(
+        hydro_year = if_else(month(date) >= 8, year(date) + 1, year(date)),
+        hydro_year_start = as.Date(paste0(hydro_year - 1, "-08-01"))
+    )
+
+# Extraire les maxima par bloc pour chaque année hydrologique
+maxima <- streamflow %>%
+    group_by(hydro_year) %>%
+    filter(Q == max(Q)) %>%
+    ungroup()
+
+# Récupérer les dates de début d'année hydrologique pour les lignes verticales
+hydro_year_starts <- unique(streamflow$hydro_year_start)
+
+# Tracer le graphique
+ggplot(streamflow, aes(x = date, y = Q)) +
+    geom_line(color = ev$river, size = 0.3, alpha = 0.8) +
+    geom_point(data = maxima, aes(x = date, y = Q), color = ev$rust, size = .7, shape = 8) +
+    geom_vline(xintercept = hydro_year_starts, linetype = "dashed", color = ev$mute, alpha = 0.6) +
+    scale_x_date(date_breaks = "5 years", date_labels = "%Y") +
+    labs(
+        x = "Date",
+        y = "Débit (Q)"
+    ) +
+    theme_course()
+
+
+```
+
+### Extraire les crues maximales annuelles (AMF) de la série de débits journaliers
+
+**1.** Pour extraire les crues maximales annuelles (AMF) de la série de débits, nous devons définir une fonction qui renvoie la valeur maximale d'un bloc de données :
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+extract_annual_max <- function(df) {
+    df %>%
+        mutate(Year = year(Date)) %>% # extraire l'année de la date
+        group_by(Year) %>%
+        filter(Q == max(Q)) %>% # garder uniquement le débit maximal de chaque année
+        slice(1) %>% # en cas d'égalité, garder le premier maximum
+        ungroup() %>%
+        select(Year, Date, AMAX = Q)
+}
+```
+
+**2.** Nous appliquons maintenant la fonction aux données pour extraire l'AMF de chaque année :
+
+```{r}
+#| echo: true
+#| eval: true
+#| message: false
+#| warning: false
+
+extractedAMF <- extract_annual_max(Qdata)
+```
+
+```{r}
+#| echo: false
+#| eval: true
+#| label: tbl-bm_extract
+#| tbl-cap: "Six premières lignes des AMF extraites avec l'approche par maxima par blocs"
+
+head(extractedAMF, 6) %>% knitr::kable(align = rep("c", 2))
+```
+
+Une valeur est conservée par année, mais les années comportant des valeurs journalières manquantes (ici 1993, 1995 et 2007) sont écartées, car `max()` renvoie `NA` pour elles. Nous obtenons au final `r nrow(extractedAMF)` maxima annuels.
+
+### Afficher les événements échantillonnés
+
+Nous superposons maintenant le **débit maximal annuel** extrait à la série originale des débits journaliers pour visualiser le processus d'échantillonnage. Nous utilisons les fonctions des bibliothèques `dplyr` et `ggplot2` pour créer le graphique.
+
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+#| output: false
+#| code-fold: true
+#| code-summary: "Afficher le code"
+
+amf.plot <- ggplot() +
+    geom_line(data = Qdata, aes(x = Date, y = Q), color = ev$river, size = 0.7, alpha = 0.8) +
+    geom_point(data = extractedAMF, aes(x = Date, y = AMAX), color = ev$rust, size = 1.2) +
+    labs(x = "Date", y = "Débit (Q)") +
+    theme_course()
+print(amf.plot)
+```
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-height: 2.8
+#| label: fig-amf_with_dailystreamflow
+#| fig-cap: "Série temporelle des débits journaliers (bleu) et crues maximales annuelles (rouge) extraites avec l'approche par maxima par blocs"
+
+print(amf.plot)
+```
+
+## Test d'autocorrélation
+
+::: {.margin-note}
+::: callout-tip
+### Rappel
+
+La variable `extractedAMF` utilisée dans les blocs de code suivants a été créée précédemment dans la section **Échantillonnage des événements extrêmes**. La fonction `acf` fait partie de R de base : aucune installation n'est nécessaire.
+:::
+:::
+
+### Qu'est-ce que l'autocorrélation ? {#sec-autocorrelation}
+
+**`L'autocorrélation (ou autocovariance)`** désigne le fait que, dans une série temporelle ou spatiale, la mesure d'un phénomène au temps t peut être corrélée avec les mesures précédentes (aux temps t-1, t-2, t-3, etc.) ou suivantes (à t+1, t+2, t+3, ...). Une série autocorrélée est donc corrélée avec elle-même, avec un décalage donné (voir [ici](https://perso.ens-lyon.fr/lise.vaudor/autocorrelation-de-series-temporelles-ou-spatiales/) pour plus de détails).
+
+::: callout-note
+### Pour évaluer l'autocorrélation, deux méthodes seront utilisées dans ce TP
+
+🔍 **Corrélogramme :**
+
+-   Visualisation des coefficients de corrélation entre la série et ses décalages
+-   Fondé sur la [fonction d'autocorrélation (ACF)](https://medium.com/@kis.andras.nandor/understanding-autocorrelation-and-partial-autocorrelation-functions-acf-and-pacf-2998e7e1bcb5)
+-   Aide à identifier la présence et l'étendue des dépendances dans le temps
+
+📊 **Test de Wald-Wolfowitz [@wald_test_1940] :**
+
+-   Test non paramétrique pour évaluer le caractère aléatoire d'une série temporelle
+-   Sert à détecter l'absence de caractère aléatoire dans la série
+-   **Hypothèse nulle : la séquence d'observations est aléatoire**
+:::
+
+#### Corrélogramme
+
+Le bloc ci-dessous génère la @fig-acfplot, le corrélogramme des maxima annuels :
+
+```{r}
+#| echo: true
+#| code-fold: true
+#| code-summary: "Afficher le code"
+#| message: true
+#| warning: false
+#| fig-height: 2.4
+#| label: fig-acfplot
+#| fig-cap: "Autocorrélation (à différents décalages) de la crue maximale annuelle (AMAX). La ligne rouge représente l'intervalle de confiance à 95 %."
+
+# calculer l'autocorrélation pour chaque décalage
+bacf <- acf(extractedAMF$AMAX, plot = FALSE)
+bacfdf <- with(bacf, data.frame(lag, acf))
+
+# intervalle de confiance
+n <- length(extractedAMF$AMAX)
+conf_limit <- 1.96 / sqrt(n)
+
+# corrélogramme
+library(ggplot2)
+ggplot(data = bacfdf, mapping = aes(x = lag, y = acf)) +
+    geom_hline(aes(yintercept = 0)) +
+    geom_bar(stat = "identity", position = "identity", width = .2) +
+    geom_hline(yintercept = conf_limit, linetype = "dashed", color = ev$rust) +
+    geom_hline(yintercept = -conf_limit, linetype = "dashed", color = ev$rust) +
+    labs(y = "ACF", x = "Décalage") +
+    theme_course()
+```
+
+::: {.margin-note}
+::: callout-tip
+### Interprétation
+
+En regardant les bornes de l'intervalle de confiance à 95 % du corrélogramme, on voit que, du décalage -1 au décalage -16, l'autocorrélation n'est significative qu'au décalage 8, ce qui permet de conclure que la crue maximale annuelle est une variable aléatoire.
+:::
+:::
+
+#### Test de Wald-Wolfowitz (WW) {#sec-wwtest}
+
+Dans le bloc ci-dessous, nous utilisons la fonction `ww.test(...)` du package `{trend}` pour réaliser le `test WW` au **seuil de significativité de 0,05**, afin de tester l'hypothèse que la crue maximale annuelle est une variable aléatoire.
+
+```{r}
+#| echo: true
+
+wwtest <- trend::ww.test(extractedAMF$AMAX)
+print(wwtest)
+```
+
+::: {.margin-note}
+::: callout-tip
+### Interprétation
+
+**`p.value = 0.4609 :`** indique que la série de données semble cohérente avec l'hypothèse d'indépendance et de stationnarité (autrement dit, il n'y a pas assez de preuves pour rejeter l'hypothèse nulle de caractère aléatoire).
+:::
+:::
+
+## Détection de tendance {#sec-trend}
+
+### Méthodes non paramétriques
+
+#### Le test de Mann-Kendall (MK) {#sec-mk}
+
+L'hypothèse nulle (H0) du test MK suppose l'absence de tendance dans les données [@mann1945nonparametric; @kendall_rank_1975]. Recommandé par l'Organisation météorologique mondiale (OMM), il est simple et ne requiert aucune hypothèse sur la distribution des données, ce qui est particulièrement avantageux pour les séries hydroclimatiques, qui **sont rarement normales**. De plus, les valeurs aberrantes ont très peu d'influence sur les résultats. La statistique $S$ du test de Mann-Kendall est définie par :
+
+$$
+S = \sum_{i=1}^{n-1} \sum_{j=i+1}^{n} \text{sgn}(x_j - x_i) \tag{1}
+$$
+
+La fonction signe $\text{sgn}(\cdot)$ est donnée par :
+
+$$
+\text{sgn}(x_j - x_i) =
+\begin{cases}
++1 & \text{si } (x_j - x_i) > 0 \\
+0 & \text{si } (x_j - x_i) = 0 \\
+-1 & \text{si } (x_j - x_i) < 0
+\end{cases} \tag{2}
+$$
+
+où $x_i$ et $x_j$ sont les valeurs de la variable aux temps $i$ et $j$ respectivement, et $n$ est le nombre total d'observations.
+
+Un seuil de significativité (couramment $\alpha = 0{,}05$) et la pente de la tendance, qui indique sa direction et son ampleur, sont des caractéristiques essentielles du test de Mann-Kendall. Si $n > 8$, la statistique $S$ suit approximativement une loi normale. Dans ce cas, la moyenne de $S$ est nulle et sa variance est :
+
+$$
+\text{var}(S) = \frac{n(n - 1)(2n + 5)}{18} \tag{3}
+$$
+
+La statistique normalisée $Z$, qui indique le sens de la tendance, se calcule ainsi :
+
+$$
+Z =
+\begin{cases}
+\frac{S - 1}{\sqrt{\text{var}(S)}} & \text{si } S > 0 \\
+0 & \text{si } S = 0 \\
+\frac{S + 1}{\sqrt{\text{var}(S)}} & \text{si } S < 0
+\end{cases} \tag{4}
+$$
+
+L'hypothèse nulle $H_0$ (pas de tendance) est rejetée si $|Z| > 1{,}96$ au niveau de confiance de 95 %.
+
+-   Une **tendance positive** est significative si $Z > 1{,}96$
+-   Une **tendance négative** est significative si $Z < -1{,}96$
+
+Nous utilisons la fonction `mk.test(...)` du package `{trend}` pour réaliser le `test MK` au **seuil de significativité de 0,05**, afin de tester l'hypothèse qu'il n'y a pas de tendance dans la série des crues maximales annuelles.
+
+::: {.margin-note}
+::: callout-note
+La **`non-stationnarité (NS)`** désigne l'évolution des propriétés statistiques au cours du temps.
+:::
+:::
+
+```{r}
+#| echo: true
+mktest <- trend::mk.test(extractedAMF$AMAX)
+print(mktest)
+```
+
+::: {.margin-note}
+::: callout-tip
+### Interprétation
+
+**`p.value = 0.2183 :`** il n'y a pas assez de preuves statistiques pour conclure à l'existence d'une tendance significative dans la série des AMF.
+
+**`tau = -0.1096665 :`** le tau de Kendall est une mesure non paramétrique de l'intensité de la tendance, comprise entre -1 (tendance décroissante parfaite) et +1 (tendance croissante parfaite). Une valeur proche de 0 indique une tendance faible ou nulle.
+
+**`z = -1.231 :`** la statistique de test calculée (un score z). Une valeur négative suggère une éventuelle tendance à la baisse, une valeur positive une éventuelle tendance à la hausse.
+:::
+:::
+
+La @fig-amfevolution montre l'évolution de l'AMF au cours du temps et une droite rouge indiquant la tendance linéaire globale. Le résultat du test de Mann-Kendall (valeur p = 0,2183) indique que cette tendance linéaire apparente (à la baisse) n'est pas statistiquement significative au seuil de 0,05.
+
+```{r}
+#| echo: true
+#| message: false
+#| code-fold: true
+#| code-summary: "Afficher le code"
+#| fig-height: 2.8
+#| label: fig-amfevolution
+#| fig-cap: "Évolution de la crue maximale annuelle au cours du temps."
+
+lineplot <- ggplot(extractedAMF, aes(Year, AMAX)) +
+    geom_line(color = ev$river, linewidth = 1) +
+    geom_smooth(color = ev$rust, linewidth = 1, method = "lm", se = F) +
+    labs(x = "Année", y = "AMAX")
+print(lineplot)
+```
+
+#### L'estimateur de pente de Sen {#sec-sens}
+
+La **méthode non paramétrique de Sen [-@Sen1968]**, aussi appelée **estimateur de Theil–Sen**, est couramment associée au test de Mann-Kendall pour estimer la pente $(\beta)$ d'une tendance. L'algorithme de Sen examine chaque paire de points, calcule la pente entre eux, puis prend la médiane de toutes ces pentes comme estimation de la tendance.
+
+$$
+\beta = \text{médiane} \left( \frac{x_j - x_i}{j - i} \right), \quad \forall\, j > i \tag{5}
+$$
+
+Pour exprimer la pente de Sen en **pourcentage de variation sur la période**, on peut la normaliser par la moyenne :
+
+$$
+\%\beta = \left( N \cdot \frac{\beta}{\bar{x}} \right) \times 100 \tag{6}
+$$ où $\%\beta$ est le taux de tendance relatif sur la période, $\bar{x}$ la valeur moyenne de la variable sur la période et $N$ le nombre de points de données (c'est-à-dire la longueur de la période).
+
+La pente de Sen se calcule facilement avec la fonction `sens.slope(...)` du package `{trend}`, comme dans le bloc ci-dessous :
+
+::: {.margin-note}
+::: callout-tip
+### Pente de Sen
+
+**`Slope = -0.1187375 :`** la tendance médiane est légèrement négative, ce qui suggère un faible déclin de $-0{,}11\ m^3/s$ par an.
+
+**`p-value = 0.2183 :`** cette tendance négative n'est pas statistiquement significative.
+:::
+:::
+
+```{r}
+#| echo: true
+
+# calculer la pente de Sen et l'ordonnée à l'origine
+senslope <- trend::sens.slope(x = extractedAMF$AMAX)
+print(senslope)
+```
+
+Pourtant, la fonction `sens.slope(...)` renvoie la pente **absolue** (c'est-à-dire la variation médiane par unité de temps). Il est plus parlant d'exprimer la tendance en **pourcentage relatif** de variation sur la période.
+
+Pour cela, nous définissons une **fonction enveloppe** qui calcule la pente de Sen puis la convertit en taux de tendance relatif.
+
+```{r}
+#| echo: true
+#| cache: false
+#| code-fold: true
+#| code-summary: "Afficher le code"
+
+sens_slope_percent <- function(x, time_step = NULL) {
+    #' Calculer la pente de Sen en pourcentage de variation sur toute la période
+    #' @param x Un vecteur numérique d'observations
+    #' @param time_step Optionnel (par exemple année), pour l'affichage uniquement
+    #' @return Variation relative en pourcentage sur la période
+
+    require(trend)
+
+    N <- length(x)
+    result <- sens.slope(x)
+    slope <- result$estimates # Pente absolue (par unité de temps)
+    p_val <- result$p.value # valeur p du test de tendance
+    mean_val <- mean(x, na.rm = TRUE)
+
+    percent_change <- (N * slope) / mean_val * 100
+
+    cat("Pente de Sen absolue : ", round(slope, 4), "\n", sep = "")
+    cat("Valeur p : ", format.pval(p_val, digits = 4), "\n", sep = "")
+    cat("Taux de tendance relatif : ", round(percent_change, 2), "%", "\n", sep = "")
+}
+```
+
+Nous pouvons maintenant calculer la **pente de Sen relative** pour les débits maximaux annuels :
+
+```{r}
+#| echo: true
+
+# calculer la pente de Sen en pourcentage de variation
+sens_slope_percent(extractedAMF$AMAX, time_step = "year")
+```
+
+::: {.margin-note}
+::: callout-tip
+### Pente de Sen relative
+
+Le débit maximal annuel montre une tendance à la baisse de −24 % par rapport à sa moyenne à long terme.
+:::
+:::
+
+### Méthodes paramétriques
+
+Les méthodes paramétriques reposent sur l'ajustement de lois adaptées aux événements extrêmes (par exemple la loi des valeurs extrêmes généralisée, la loi de Pareto généralisée, etc.) dans un contexte `non stationnaire (NS)`.
+
+::: callout-note
+La NS est prise en compte en laissant les paramètres du modèle varier comme une fonction linéaire du temps ou d'autres covariables. Ici, le paramètre de position **`(μ)`** sera exprimé comme une fonction linéaire du temps, notée **`μ(t)`**, les autres paramètres restant constants.
+:::
+
+## Analyse fréquentielle des crues (AFC)
+
+### Lois de probabilité
+
+Nous comparerons deux lois de probabilité adaptées au **`cadre des maxima par blocs`** : la loi des **valeurs extrêmes généralisée (GEV)** et la loi de **Gumbel**.
+
+::: callout-note
+### Loi GEV
+
+La loi des valeurs extrêmes généralisée (GEV) est une famille de lois de probabilité continues développée pour réunir les lois de **Gumbel**, de **Fréchet** et de **Weibull**. D'après le [**théorème des valeurs extrêmes**](02-overview.fr.qmd#sec-evt), la loi **GEV** est la seule loi limite possible pour des suites de maxima correctement normalisées de variables aléatoires indépendantes et identiquement distribuées. La **fonction de répartition (CDF)** de la loi **GEV** est donnée par :
+
+$$ 
+F(x; \mu, \alpha, \xi) = \exp\left\{ -\left[ 1 + \xi \left( \frac{x - \mu}{\alpha} \right) \right]^{-1/\xi} \right\} 
+\tag{7}
+$$
+
+pour $1 + \xi (x - \mu)/\alpha > 0$, où $\mu$ est le paramètre de position, $\alpha > 0$ le paramètre d'échelle et $\xi$ le paramètre de forme.
+
+Le paramètre de forme $\xi$ détermine le type de loi des valeurs extrêmes :
+
+-   Si $\xi > 0$, la loi est de type Fréchet.
+-   Si $\xi < 0$, la loi est de type Weibull.
+-   Si $\xi = 0$, la loi est de type Gumbel.
+:::
+
+::: callout-note
+### Loi de Gumbel
+
+La loi de **Gumbel** est un cas particulier de la loi GEV lorsque le paramètre de forme $\xi = 0$. Elle est souvent utilisée pour modéliser la distribution du maximum (ou du minimum) d'un certain nombre d'échantillons de lois diverses. La **fonction de répartition (CDF)** de la loi de **Gumbel** est donnée par :
+
+$$
+F(x; \mu, \alpha) = \exp\left\{ -\exp\left[ -\frac{x - \mu}{\alpha} \right] \right\}
+\tag{8}
+$$ où $\mu$ est le paramètre de position, $\alpha > 0$ le paramètre d'échelle et $x$ la variable
+:::
+
+### Ajustement des modèles
+
+Nous utiliserons la méthode du **`maximum de vraisemblance généralisé (GMLE)`** pour ajuster les lois de probabilité à nos données. Le package **`{extRemes}`** propose la fonction **`fevd(..)`**, qui permet d'ajuster plusieurs lois de probabilité (comme les lois **GEV** et de **Gumbel**) à un jeu de données avec trois méthodes d'ajustement distinctes : les **`L-moments`**, le **`maximum de vraisemblance (MLE)`** et le **`GMLE`**.
+
+::: {.margin-note}
+::: callout-tip
+### Pourquoi la méthode **`GMLE`** ?
+
+La méthode **`GMLE`** utilise une loi a priori pour contraindre le **`paramètre de forme de la GEV`** dans un intervalle raisonnable. Cet a priori évite des valeurs irréalistes ou extrêmement négatives du paramètre de forme, et donne des estimations de paramètres plus fiables et plus stables quand les données sont limitées (voir [**`Martins & Stedinger (2000)`**](https://agupubs.onlinelibrary.wiley.com/doi/10.1029/1999WR900330) pour plus de détails).
+:::
+:::
+
+L'avantage de **`GMLE`** et **`MLE`** sur les **`L-moments`** est que ces derniers sont limités dans leur capacité à prendre en compte des processus non stationnaires. À l'inverse, **`GMLE`** et **`MLE`** peuvent intégrer directement des covariables ou des tendances temporelles, ce qui les rend plus flexibles et adaptés à l'analyse de données dont la distribution sous-jacente peut changer au cours du temps ou en fonction de variables externes. Cette flexibilité est particulièrement importante pour la détection de tendance.
+
+### Sélection du modèle
+
+Pour choisir la meilleure loi de probabilité, nous utiliserons les critères **`AIC`** et **`BIC`**. Le modèle ayant les valeurs d'**`AIC`** et de **`BIC`** les **plus faibles** est le mieux adapté. L'**`AIC`** tend à favoriser les modèles qui s'ajustent mieux, même s'ils sont plus complexes, tandis que le **`BIC`** favorise les modèles plus simples, surtout quand la taille de l'échantillon augmente. Combiner ces deux métriques améliore l'efficacité de la sélection du modèle.
+
+::: {.margin-note}
+::: callout-tip
+### Utilisation conjointe de l'AIC et du BIC
+
+-   si les deux critères choisissent le même modèle, il est fortement préféré
+-   sinon, le choix dépend de votre objectif : **précision prédictive (AIC)** ou **simplicité du modèle (BIC)**
+:::
+:::
+
+::: callout-note
+### AIC (critère d'information d'Akaike)
+
+L'**`AIC`** équilibre la qualité d'ajustement du modèle et le nombre de paramètres utilisés. Il récompense donc les modèles qui s'ajustent bien aux données, mais pénalise ceux qui utilisent trop de paramètres. La formule de l'AIC est :
+
+$$ 
+\text{AIC} = 2k - 2\ln(\hat{L}) \tag{9}
+$$ où $k$ est le nombre de paramètres du modèle et $\hat{L}$ la valeur maximale de la [fonction de vraisemblance](https://fr.wikipedia.org/wiki/Fonction_de_vraisemblance) du modèle.
+:::
+
+::: callout-note
+### BIC (critère d'information bayésien)
+
+Le **`BIC`** pénalise la complexité du modèle **plus fortement que l'`AIC`**, surtout pour les grands échantillons. Il tend donc à favoriser des modèles plus simples que l'AIC. La formule du BIC est : $$ 
+\text{BIC} = k\ln(n) - 2\ln(\hat{L}) \tag{10}
+$$ où $k$ est le nombre de paramètres du modèle, $n$ le nombre de points de données et $\hat{L}$ la valeur maximale de la [fonction de vraisemblance](https://fr.wikipedia.org/wiki/Fonction_de_vraisemblance) du modèle.
+:::
+
+### Réaliser l'AFC
+
+#### Préparer les utilitaires {#sec-utils}
+
+Pour afficher joliment le résumé de l'ajustement de nos modèles, nous allons créer une fonction personnalisée qui prend le modèle ajusté en argument, extrait et met en forme les éléments clés de l'objet ajusté, puis affiche le résultat :
+
+```{r}
+#| echo: true
+
+pretty_fit_summary = function(fitobj, model) {
+  #' Afficher joliment le résumé de l'ajustement d'un modèle de valeurs extrêmes
+  #'
+  #' @param fitobj Objet du modèle ajusté, issu de extRemes::fevd()
+  #' @param model Chaîne de caractères décrivant le modèle (par exemple "GEV")
+  
+  cat("===", model, " Résumé de l'ajustement ===\n\n")
+  
+  # Paramètres estimés
+  cat("Paramètres estimés :\n")
+  params = fitobj$results$par
+  print(round(params, 4))
+  
+  # Log-vraisemblance, AIC et BIC
+  look = summary(fitobj, silent=TRUE)
+  cat("\nCritères d'ajustement du modèle :\n")
+  cat(sprintf("Log-vraisemblance : %.2f\n", -look$nllh))
+  cat(sprintf("AIC : %.2f\n", look$AIC))
+  cat(sprintf("BIC : %.2f\n", look$BIC))
+
+  # renvoyer les valeurs d'AIC et de BIC pour les comparer ensuite
+  return(data.frame(Model=model, Crit=c("AIC", "BIC"), Value=c(look$AIC, look$BIC)))
+}
+
+```
+
+#### Ajustement des lois
+
+##### Contexte stationnaire
+
+::: panel-tabset
+### [Ajustement de la GEV]{.custom-tabset-title2}
+
+Le bloc ci-dessous utilise la bibliothèque **`{extRemes}`** pour ajuster la loi GEV aux **crues maximales annuelles** extraites précédemment.
+
+```{r}
+#| message: false
+#| echo: true
+#| cache: false
+
+# ajuster la loi GEV aux AMF
+library(extRemes)
+gevfit = fevd(x=extractedAMF$AMAX, type="GEV", method="GMLE")
+```
+
+Nous affichons maintenant les résultats de l'ajustement avec la fonction **`pretty_fit_summary()`** définie plus haut. Elle montre les valeurs d'**AIC** et de **BIC**, ainsi que les paramètres estimés de la loi GEV ajustée.
+
+```{r}
+#| echo: true
+#| cache: false
+
+# afficher le résumé de l'ajustement
+gevfit_res = pretty_fit_summary(gevfit, "GEV")
+```
+
+::: {.margin-note}
+::: callout-tip
+### Et les paramètres ?
+
+**`location = 19.4868 :`** est la **`tendance centrale (μ)`** de la loi GEV. Il définit la position centrale de la distribution et sert de référence autour de laquelle se répartissent les valeurs extrêmes.
+
+**`scale = 9.8254 :`** reflète la dispersion ou la variabilité des valeurs extrêmes. Dans notre cas, la distribution des AMF a une dispersion modérée autour de la valeur centrale **`μ`**.
+
+**`shape = 0.3818 :`** ce paramètre de forme positif implique une loi de type Fréchet (à queue lourde). Cela signifie une probabilité plus grande de très fortes crues que dans une loi de Gumbel (forme = 0) ou de Weibull (forme \< 0).
+:::
+:::
+
+Enfin, la @fig-gevfitdiag-stationary montre les diagnostics de la loi GEV ajustée aux crues maximales annuelles : graphique de densité des données empiriques et de la fonction de répartition GEV ajustée (en haut à gauche), et quantiles d'un échantillon tiré de la GEV ajustée contre les quantiles des données empiriques avec des bandes de confiance à 95 % (en haut à droite).
+
+```{r}
+#| echo: true
+#| cache: false
+#| fig-height: 3.3
+#| label: fig-gevfitdiag-stationary
+#| fig-cap: "Graphiques de diagnostic de la loi des valeurs extrêmes généralisée (GEV) ajustée à la série des crues maximales annuelles (AMF) en contexte stationnaire"
+
+# afficher les graphiques de diagnostic de l'ajustement de la GEV
+par(mfrow=c(1,2))
+plot(gevfit, type="density", main="(a) Densité", ylim=c(0, .043))
+plot(gevfit, type="qq2", main=NULL)
+title(main="(b) Diagramme Q-Q")
+```
+
+### [Ajustement de la loi de Gumbel]{.custom-tabset-title2}
+
+Le bloc ci-dessous utilise la bibliothèque **`{extRemes}`** pour ajuster la loi de Gumbel aux **crues maximales annuelles** extraites précédemment.
+
+```{r}
+#| message: false
+#| warning: false
+#| echo: true
+#| cache: false
+
+# ajuster la loi de Gumbel aux AMF
+gumfit = fevd(x=extractedAMF$AMAX, type="Gumbel", method="GMLE")
+```
+
+Nous affichons maintenant les résultats de l'ajustement avec la fonction **`pretty_fit_summary()`** définie précédemment. Elle montre les valeurs d'**AIC** et de **BIC**, ainsi que les paramètres estimés de la loi de Gumbel ajustée.
+
+```{r}
+#| echo: true
+#| cache: false
+
+# afficher le résumé de l'ajustement
+gumfit_res = pretty_fit_summary(gumfit, "Gumbel")
+```
+
+Enfin, la @fig-gumfitdiag-stationary montre les diagnostics de la loi de Gumbel ajustée aux crues maximales annuelles :
+
+```{r}
+#| echo: true
+#| cache: false
+#| fig-height: 3.3
+#| label: fig-gumfitdiag-stationary
+#| fig-cap: "Graphiques de diagnostic de la loi de Gumbel ajustée à la série des crues maximales annuelles (AMF) en contexte stationnaire"
+
+# afficher les graphiques de diagnostic de l'ajustement de la loi de Gumbel
+par(mfrow=c(1,2))
+plot(gumfit, type="density", main="(a) Densité", ylim=c(0, .035))
+plot(gumfit, type="qq2", main=NULL)
+title(main="(b) Diagramme Q-Q")
+```
+
+### [Modèle le mieux adapté]{.custom-tabset-title2}
+
+Comme indiqué précédemment, le modèle ayant les valeurs d'**`AIC`** et de **`BIC`** les plus faibles est le mieux adapté. La fonction **`pretty_fit_summary()`** définie précédemment renvoie un data.frame des valeurs d'**AIC** et de **BIC** pour chaque loi. Comparons ces valeurs pour choisir la loi la mieux adaptée pour la suite.
+
+```{r}
+#| echo: true
+#| eval: false
+
+print(gevfit_res)
+print(gumfit_res)
+```
+
+```{r}
+#| echo: false
+#| eval: true
+#| label: tbl-bm_aicbictable
+#| tbl-cap: "Valeurs d'AIC et de BIC pour chaque loi"
+#| tbl-subcap: 
+#|   - GEV
+#|   - Gumbel
+#| layout-ncol: 2
+
+knitr::kable(slice(gevfit_res, -3), align=rep("c", 2))
+knitr::kable(slice(gumfit_res, -3), align=rep("c", 2))
+```
+
+::: {.margin-note}
+::: {.callout-tip icon="false"}
+### ✅ Mieux adapté : GEV
+
+L'**AIC et le BIC sont tous deux plus faibles pour le modèle GEV**, ce qui suggère qu'il offre un meilleur équilibre entre ajustement et complexité que le modèle de Gumbel.
+:::
+:::
+:::
+
+##### Détection paramétrique de tendance
+
+Quand on veut intégrer des covariables dans l'AVE, une approche courante pour tenir compte de la non-stationnarité consiste à les introduire dans les paramètres des lois **`à la manière d'une régression`**. Pour réaliser une **détection paramétrique de tendance**, nous modélisons le **`paramètre de position (μ)`** comme une fonction du temps, ce qui transforme les modèles en **`lois non stationnaires`**. Le paramètre de position des lois GEV et de Gumbel non stationnaires se calcule ainsi : $$
+\mu (t) = \mu 0 + \mu 1·t \tag{11}
+$$ où $\mu (t)$ est le paramètre de position dépendant du temps, $t$ l'indice temporel, $\mu 0$ l'ordonnée à l'origine et $\mu 1$ la pente.
+
+::: callout-tip
+## Tendance ?
+
+La décision d'adopter un modèle non stationnaire (ou plus complexe) en AFC dépend du caractère **`statistiquement significatif`** de la tendance temporelle.
+
+Le **`test de déviance`**, fondé sur la **`statistique du rapport de vraisemblance`** [(Coles, 2001)](https://link.springer.com/book/10.1007/978-1-4471-3675-0), offre une approche formelle pour tester cette hypothèse en comparant les modèles stationnaire et non stationnaire.
+:::
+
+###### Création de la covariable
+
+::: {.margin-note}
+::: callout-note
+Comme indiqué plus haut, nous utilisons un **indice temporel** pour tenir compte de la tendance dans la série des AMF. Nous créons dans ce bloc une nouvelle colonne, `TimeIndex`, qui servira de covariable.
+:::
+:::
+
+```{r}
+#| echo: true
+
+# ajouter un indice temporel pour l'ajustement en contexte non stationnaire
+extractedAMF[["TimeIndex"]] = 1:nrow(extractedAMF)
+head(tibble(extractedAMF), 5)
+```
+
+###### Ajustement de la GEV non stationnaire
+
+Le bloc ci-dessous utilise la bibliothèque **`{extRemes}`** pour ajuster la **`loi GEV non stationnaire (NS-GEV)`** aux **crues maximales annuelles** extraites précédemment.
+
+```{r}
+#| message: false
+#| echo: true
+#| cache: false
+
+# ajuster la loi GEV aux AMF
+extractedAMF = data.frame(extractedAMF)
+nsgevfit = fevd(x=AMAX, location.fun=~TimeIndex, data=extractedAMF, type="GEV", method="GMLE")
+```
+
+Nous affichons maintenant les résultats de l'ajustement avec la fonction **`pretty_fit_summary()`** définie plus haut. Elle montre les valeurs d'**AIC** et de **BIC**, ainsi que les paramètres estimés de la loi **`NS-GEV`** ajustée.
+
+```{r}
+#| echo: true
+#| cache: false
+
+# afficher le résumé de l'ajustement
+nsgevfit_res = pretty_fit_summary(nsgevfit, "GEV")
+```
+
+::: {.margin-note}
+::: callout-tip
+### Et les paramètres ?
+
+-   **`mu0 = μ0 = 20.5045 :`** est l'**`ordonnée à l'origine`** du paramètre de position variable dans le temps. Il représente l'ampleur de référence de la crue maximale annuelle (AMF) au début de la série temporelle.
+
+-   **`mu1 = μ1 = –0.0276 :`** est la **`pente`** du paramètre de position par rapport au temps. Elle indique une tendance à la baisse de la position (c'est-à-dire de la tendance centrale) de l'AMF au cours du temps. Concrètement, pour chaque unité de temps supplémentaire (chaque année), le paramètre de position diminue de $0{,}0276\ m^3/s$. Cela suggère que l'ampleur typique des crues extrêmes a progressivement diminué sur la période d'observation.
+:::
+:::
+
+Enfin, la @fig-gevfitdiag-ns montre les diagnostics de la loi **`NS-GEV`** ajustée aux crues maximales annuelles : graphique de densité des données empiriques et de la fonction de répartition GEV ajustée (en haut à gauche), quantiles d'un échantillon tiré de la GEV ajustée contre les quantiles des données empiriques avec des bandes de confiance à 95 % (en haut à droite).
+
+```{r}
+#| echo: true
+#| cache: false
+#| fig-height: 3.3
+#| label: fig-gevfitdiag-ns
+#| fig-cap: "Graphiques de diagnostic de la loi des valeurs extrêmes généralisée non stationnaire (NS-GEV) ajustée à la série des crues maximales annuelles (AMF)"
+
+# afficher les graphiques de diagnostic de l'ajustement de la GEV
+par(mfrow=c(1,2))
+plot(nsgevfit, type="density", main="(a) Densité", ylim=c(0, .4))
+plot(nsgevfit, type="qq2", main=NULL)
+title(main="(b) Diagramme Q-Q")
+```
+
+###### Test de déviance {#sec-deviancetest}
+
+::: callout-note
+### Mathématiques du test de déviance
+
+Comme indiqué plus haut, le **test de déviance**, ou test du **rapport de vraisemblance (LR)**, compare deux modèles emboîtés, typiquement un modèle simple (stationnaire) et un modèle plus complexe (non stationnaire). Il permet de déterminer si l'ajout de paramètres (comme un paramètre de position variable dans le temps dans un modèle GEV) améliore l'ajustement de façon statistiquement significative.
+
+$$ 
+D = 2{log(ML_{NSGEV}) - log(ML_{SGEV})} 
+\tag{12}
+$$
+
+$D$ représente la valeur de la statistique du test de déviance $(statistique\ D)$, $log(ML_{NSGEV})$ et $log(ML_{SGEV})$ sont les fonctions de log-vraisemblance maximisées des modèles $NSGEV$ et $SGEV$, respectivement.
+:::
+
+::: {.margin-note}
+::: callout-tip
+### Fonction de log-vraisemblance
+
+La **`fonction de vraisemblance`** mesure dans quelle mesure un modèle statistique explique les données observées, en donnant, pour un jeu de paramètres, la probabilité (ou la densité de probabilité) d'observer les données sous le modèle.
+:::
+:::
+
+Pour réaliser le **`test de déviance`**, nous pouvons utiliser la fonction **`lr.test(...)`** de **`{extRemes}`**. Elle requiert seulement les objets ajustés précédemment, de classe **`« fevd »`**, issus de la fonction **`fevd(...)`** :
+
+-   **`gevfit`** : modèle avec moins de paramètres (GEV stationnaire)
+-   **`nsgevfit`** : modèle avec plus de paramètres (GEV non stationnaire)
+
+L'hypothèse nulle du **test de déviance** est que **le modèle simple suffit**, c'est-à-dire qu'il n'y a pas de tendance (par exemple, le paramètre de position μ est constant dans le temps). Soit **`c.alpha`** le quantile d'ordre **`(1 - alpha)`** de la **`loi du khi-deux`** dont le nombre de degrés de liberté est égal à la différence du nombre de paramètres des modèles : l'hypothèse nulle $D = 0$ est rejetée si $D > c.alpha$ (c'est-à-dire en faveur du modèle GEV non stationnaire).
+
+```{r}
+#| echo: true
+#| cache: false
+
+# appliquer le test de déviance
+lr.test(x=gevfit, y=nsgevfit, alpha=0.05, df=1)
+```
+
+::: {.margin-note}
+::: {.callout-tip icon="false"}
+### Interprétation
+
+🚫 Nous ne rejetons pas l'hypothèse nulle.
+
+-   La **`statistique D (0,20)`** est très inférieure à la **`valeur critique (3,84)`**.
+-   La **`valeur p (0,6547)`** est très supérieure au **`seuil de significativité (0,05)`**.
+:::
+:::
+
+::: callout-note
+### Significativité de la tendance
+
+Il n'y a **aucune preuve significative** que le **modèle GEV non stationnaire (avec un paramètre de position variable dans le temps)** s'ajuste mieux que le **modèle stationnaire**. La tendance n'est pas statistiquement significative (p = 0,6547).
+:::
+
+## Conclusions de l'analyse de tendance
+
+🔎 **Méthodes de détection de tendance utilisées**
+
+-   Paramétrique : **`modèle GEV non stationnaire`** avec **paramètre de position variable dans le temps**
+-   Non paramétrique : **`test de Mann-Kendall`**
+
+🚫 **Aucune tendance significative détectée**
+
+-   Les deux méthodes indiquent de façon cohérente **l'absence de tendance statistiquement significative** dans la série des débits maximaux annuels.
+-   Le **test du rapport de vraisemblance** a donné une valeur p élevée (0,65), et le **test de Mann-Kendall** a aussi donné un résultat non significatif (p = 0,22).
+
+✅ **Conséquence pour la modélisation**
+
+-   Les résultats soutiennent l'utilisation d'un modèle GEV stationnaire.
+-   Il n'y a **pas de preuve solide** d'une évolution temporelle des crues extrêmes sur la période d'étude.
+
+## Estimation des quantiles de crue
+
+### Contexte stationnaire
+
+Pour estimer des **niveaux de retour** pour des **périodes de retour** données, nous pouvons utiliser la fonction **`return.level(...)`** du package **`{extRemes}`** :
+
+::: {.margin-note}
+::: callout-note
+Le **`niveau de retour`** est la valeur dépassée en moyenne **une fois tous les T ans**.
+:::
+:::
+
+```{r}
+#| echo: true
+
+# périodes de retour choisies (par exemple 10, 20 ans)
+rperiods = c(2, 5, 10, 20, 50, 100)
+# calculer les niveaux de retour (avec intervalles de confiance à 95 %)
+rlevels = return.level(gevfit, return.period=rperiods, do.ci=TRUE)
+# afficher les résultats
+print(rlevels)
+```
+
+::: {.margin-note}
+::: callout-note
+L'objet **`gevfit`** est l'objet renvoyé par la fonction **`fevd(...)`** quand nous avons ajusté le **modèle GEV stationnaire**.
+:::
+:::
+
+::: {.margin-note}
+::: {.callout-warning icon="false"}
+### ⚠️ Avertissement
+
+Par souci de simplicité et à titre d'illustration, nous utilisons la **méthode d'approximation normale** pour calculer les intervalles de confiance des niveaux de retour estimés. Cette méthode suppose que la **distribution d'échantillonnage** des estimations des niveaux de retour est **approximativement normale** (ce qui devient plus raisonnable avec de grands échantillons).
+
+**Pour des intervalles plus robustes, envisagez des méthodes de `bootstrap`.**
+:::
+:::
+
+### Contexte non stationnaire
+
+En contexte non stationnaire, comme le **paramètre de position dépend du temps**, les **niveaux de retour** doivent être calculés pour chaque année de la période. Nous parlons de **`niveaux de retour « effectifs »`**. La même fonction **`return.level(...)`** du package **`{extRemes}`** sert à calculer les **`niveaux de retour « effectifs »`**.
+
+::: {.margin-note}
+::: callout-note
+L'objet **`nsgevfit`** est l'objet renvoyé par la fonction **`fevd(...)`** quand nous avons ajusté le **modèle GEV non stationnaire**.
+:::
+:::
+
+```{r}
+#| echo: true
+
+# périodes de retour choisies (par exemple 10, 20 ans)
+rperiods = c(2, 5, 10, 20, 50, 100)
+# calculer les niveaux de retour (avec intervalles de confiance à 95 %)
+rlevels = return.level(nsgevfit, return.period=rperiods)
+```
+
+Pour faciliter la visualisation, nous allons tracer les **`niveaux de retour effectifs`** de chaque année sur la période. Convertissons la sortie de **`return.level(...)`** en un data.frame propre :
+
+```{r}
+#| echo: true
+
+# Convertir en data.frame
+df_rlevels <- data.frame(year=extractedAMF$Year,
+                         Q2=rlevels[, 1],
+                         Q5=rlevels[, 2],
+                         Q10=rlevels[, 3],
+                         Q20=rlevels[, 4],
+                         Q50=rlevels[, 5],
+                         Q100=rlevels[, 6])
+head(df_rlevels)
+```
+
+Nous transformons maintenant les données au format long (« tidy »), adapté au tracé de plusieurs lignes avec **`ggplot`** :
+
+```{r}
+#| echo: true
+
+dataplot = df_rlevels |> pivot_longer(-1, names_to="RL", values_to="Q")
+```
+
+Enfin, nous traçons les **`niveaux de retour effectifs`** :
+
+```{r}
+#| echo: true
+#| output: false
+
+rlplot = dataplot %>%
+         ggplot(aes(x=year, y=Q, color=RL, group=RL)) +
+         geom_line(linewidth=1) +
+         scale_x_continuous(expand=c(0.01, 0.01)) +
+         scale_y_continuous(expand=c(0.01, 0.01), limits = c(20, 150), breaks=seq(25, 200, by=25)) +
+         guides(color=guide_legend(keywidth=3)) +
+         theme_course() +
+         labs(x="Temps (année)", y="Niveau de retour (Q)", color=NULL)
+           
+print(rlplot)
+```
+
+La @fig-effective-return-levels aide à comprendre les variations et les tendances des quantiles de crue au fil des périodes.
+
+```{r}
+#| echo: false
+#| cache: false
+#| fig-height: 3.3
+#| label: fig-effective-return-levels
+#| fig-cap: "Niveaux de retour effectifs du modèle NS-GEV. Chaque ligne représente une période de retour différente (crues de 2, 5, 10, 20, 50 et 100 ans), et le code couleur indique ces périodes de retour. L'axe des abscisses indique l'indice temporel (année) et l'axe des ordonnées les quantiles de crue estimés."
+
+print(rlplot)
+```
+
+## Estimation de l'incertitude
+
+Calculer les incertitudes en AFC est essentiel, car cela permet de quantifier la **confiance** et la **fiabilité** des ampleurs de crue et des niveaux de retour estimés.
+
+🔍 **Reconnaître les limites des données**
+
+Les enregistrements hydrologiques sont souvent courts ou incomplets. L'analyse d'incertitude aide à refléter l'information limitée disponible et évite une confiance excessive dans les estimations.
+
+📊 **Appuyer la décision fondée sur le risque**
+
+Le dimensionnement des infrastructures, la cartographie des zones inondables et les politiques d'assurance reposent sur les niveaux de retour. Connaître l'incertitude aide les parties prenantes à évaluer les marges de risque et à faire des choix plus sûrs.
+
+📈 **Évaluer la robustesse des modèles**
+
+Comparer l'incertitude entre modèles (par exemple GEV et Gumbel) peut guider le choix du modèle et révéler la sensibilité aux hypothèses ou aux données d'entrée.
+
+::: {.callout-note icon="false"}
+### 🌊 Envie d'aller plus loin ? Quantifiez votre confiance !
+
+La façon la plus simple d'estimer l'incertitude est de calculer une **étendue d'incertitude normalisée**, définie ci-dessous :
+
+$$ 
+\text{Inc [-]} = \frac{Q_{97,5} - Q_{2,5}}{Q_{est}} 
+\tag{13}
+$$ où $Q_{97,5}$ est la borne supérieure (97,5 %) de l'intervalle de confiance, $Q_{2,5}$ la borne inférieure (2,5 %) de l'intervalle de confiance et $Q_{est}$ le quantile estimé.
+:::
+
+## Références
+
+::: {#refs}
+:::
+
+::: {.course-nav}
+[[Précédent]{.dir}[Chapitre 3 : Données, logiciels et installation]{.ttl}](03-setup.fr.qmd){.prev}
+[[Suivant]{.dir}[Chapitre 5 : Dépassements de seuil]{.ttl}](05-pot.fr.qmd){.next}
+:::

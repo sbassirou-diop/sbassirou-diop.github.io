@@ -1,0 +1,57 @@
+---
+pagetitle: "Détection de tendances dans les extrêmes hydrologiques | Cours sur les valeurs extrêmes"
+description: "Pourquoi les tendances comptent pour les extrêmes hydrologiques, et les façons non paramétriques et paramétriques de les détecter."
+lang: fr
+---
+
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[English](01-introduction.qmd){lang=en hreflang=en}
+:::
+
+::: {.course-top}
+[Cours sur les valeurs extrêmes · Chapitre 1 sur 5]{.kicker}
+
+# Détection de tendances dans les extrêmes hydrologiques
+
+::: {.lead-in}
+Avant d'ajuster une loi, posez une question simple : les crues deviennent-elles plus grandes, plus petites, ou restent-elles les mêmes ? Ce chapitre présente les deux familles de méthodes utilisées dans le cours.
+:::
+:::
+
+## La tendance : la direction à long terme
+
+- La **tendance** représente la direction ou le mouvement à long terme des données au fil du temps.
+- Elle peut être **croissante**, **décroissante** ou **constante**, et reflète l'évolution d'ensemble de la variable.
+- Elle traduit des **changements persistants** dus à des facteurs comme le changement climatique, la croissance démographique ou l'évolution technologique.
+
+![Les composantes d'une série temporelle : tendance, saisonnalité et bruit. *(Source : Ayushi, 2020)*](images/timeserie-components.webp){#fig-components fig-alt="Une série temporelle décomposée en tendance, composante saisonnière et résidus."}
+
+La tendance n'est qu'une partie d'une série temporelle. Deux autres composantes se confondent facilement avec elle :
+
+- **La saisonnalité :** des fluctuations régulières à court terme (par exemple, le régime annuel des pluies).
+- **La cyclicité :** des oscillations à plus long terme sans période fixe (par exemple, les cycles ENSO).
+
+## Détecter une tendance
+
+Deux familles de méthodes sont utilisées pour détecter une tendance dans une série temporelle. Ce cours applique les deux aux mêmes données de crues et compare leurs conclusions.
+
+### Méthodes non paramétriques
+
+- Elles ne font **aucune hypothèse sur la distribution statistique** des données, ce qui les rend adaptées aux extrêmes hydrologiques, dont les distributions sont rarement normales.
+- Le **test de Mann-Kendall** est l'une des approches non paramétriques les plus courantes. Il teste l'existence d'une tendance monotone.
+- L'**estimateur de pente de Sen** est souvent utilisé avec Mann-Kendall pour quantifier l'ampleur de la tendance.
+
+### Méthodes paramétriques
+
+- Elles **supposent une distribution statistique précise** pour les données.
+- Elles **peuvent fournir des estimations de l'ampleur** mais exigent un ajustement soigné de la loi.
+- Chaque méthode d'échantillonnage a sa propre loi : la loi des **valeurs extrêmes généralisée (GEV)** pour les maxima annuels (maxima par blocs) et la loi de **Pareto généralisée (GP)** pour les dépassements de seuil (POT). La tendance est introduite en laissant un paramètre de la loi varier avec le temps, et testée avec un test du rapport de vraisemblance.
+
+## La suite
+
+Le chapitre suivant donne les concepts clés de l'analyse des valeurs extrêmes, le chapitre 3 installe R et les données, et les chapitres 4 et 5 appliquent les approches par maxima par blocs et par dépassements de seuil à une vraie série de débits.
+
+::: {.course-nav}
+[[Précédent]{.dir}[Introduction à l'analyse des valeurs extrêmes]{.ttl}](index.fr.qmd){.prev}
+[[Suivant]{.dir}[Chapitre 2 : Vue d'ensemble et concepts clés]{.ttl}](02-overview.fr.qmd){.next}
+:::

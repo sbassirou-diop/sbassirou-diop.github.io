@@ -3,6 +3,10 @@ pagetitle: "Data, software and setup | Extreme value course"
 description: "Download the streamflow data, install R and RStudio, and the packages used in the practical."
 ---
 
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[Français](03-setup.fr.qmd){lang=fr hreflang=fr}
+:::
+
 ::: {.course-top}
 [Extreme value course · Chapter 3 of 5]{.kicker}
 

@@ -3,6 +3,10 @@ pagetitle: "Overview, key concepts and objectives | Extreme value course"
 description: "Extreme value theory, the two sampling approaches (block maxima and peaks over threshold) and the goals of the practical."
 ---
 
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[Français](02-overview.fr.qmd){lang=fr hreflang=fr}
+:::
+
 ::: {.course-top}
 [Extreme value course · Chapter 2 of 5]{.kicker}
 

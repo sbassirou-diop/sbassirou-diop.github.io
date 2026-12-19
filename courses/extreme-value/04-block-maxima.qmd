@@ -3,6 +3,10 @@ pagetitle: "Block maxima | Extreme value course"
 description: "Sample annual maxima from daily streamflow, test for independence and trend, fit the GEV and Gumbel distributions and estimate flood quantiles."
 ---
 
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[Français](04-block-maxima.fr.qmd){lang=fr hreflang=fr}
+:::
+
 ::: {.course-top}
 [Extreme value course · Chapter 4 of 5]{.kicker}
 

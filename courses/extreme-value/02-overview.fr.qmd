@@ -1,0 +1,183 @@
+---
+pagetitle: "Vue d'ensemble, concepts clés et objectifs | Cours sur les valeurs extrêmes"
+description: "La théorie des valeurs extrêmes, les deux approches d'échantillonnage (maxima par blocs et dépassements de seuil) et les objectifs des travaux pratiques."
+lang: fr
+---
+
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[English](02-overview.qmd){lang=en hreflang=en}
+:::
+
+::: {.course-top}
+[Cours sur les valeurs extrêmes · Chapitre 2 sur 5]{.kicker}
+
+# Vue d'ensemble, concepts clés et objectifs
+
+::: {.lead-in}
+Ce que dit la théorie des valeurs extrêmes, comment les événements extrêmes sont échantillonnés, et ce que vous saurez faire à la fin des travaux pratiques.
+:::
+:::
+
+```{r}
+#| include: false
+library(ggplot2)
+source("_theme.R")
+```
+
+## TVE : théorie des valeurs extrêmes {#sec-evt}
+
+Imaginons que nous disposons d'observations journalières d'une variable aléatoire (par exemple le débit d'une rivière) sur de nombreuses années. La [TVE](https://fr.wikipedia.org/wiki/Th%C3%A9orie_des_valeurs_extr%C3%AAmes) montre que les valeurs extrêmes de cette variable sont asymptotiquement proches de l'un des trois types de lois des valeurs extrêmes, quelle que soit la distribution d'origine des observations journalières (voir @coles2001). La [TVE](https://fr.wikipedia.org/wiki/Th%C3%A9orie_des_valeurs_extr%C3%AAmes) nous aide à estimer la probabilité d'événements rares à fort débit comme les crues.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+#| fig-height: 3.8
+#| layout-ncol: 3
+#| fig-cap: "Illustration de la théorie des valeurs extrêmes (TVE)"
+#| fig-subcap: 
+#|   - "(a) Distribution normale de la variable aléatoire"
+#|   - "(b) Distribution d'échantillonnage de la moyenne"
+#|   - "(c) Loi des valeurs extrêmes (maxima)"
+
+library(ggplot2)
+library(lubridate)
+library(dplyr)
+library(purrr)
+library(patchwork)
+library(extRemes)
+
+set.seed(123)
+
+# Panneau 1 : distribution normale de base
+x <- rnorm(10000, 0, 1)
+df1 <- data.frame(x = x)
+
+# Échantillonnage
+N <- 1000
+samples <- replicate(N, rnorm(N, 0, 1), simplify = FALSE)
+means <- sapply(samples, mean)
+maxima <- sapply(samples, max)
+
+df_means <- data.frame(value = means, type = "Mean")
+
+fit_gev = fevd(maxima, method="MLE", type="Gumbel")
+loc <- fit_gev$results$par["location"]
+scale <- fit_gev$results$par["scale"]
+simulated_gumbel <- revd(1000, loc = loc, scale = scale, shape = 0)
+df_maxima <- data.frame(value = simulated_gumbel, type = "Max")
+
+# df2 <- rbind(df_means, df_maxima)
+
+# thème
+mytheme = function()
+{
+    theme_course(base_size = 13)
+}
+
+# Panneau 1 : distribution normale avec les points échantillonnés
+p1 <- ggplot(df1, aes(x)) +
+  geom_density(fill = "#c9dce9", alpha = 0.5) +
+  geom_point(data = df_means, aes(x = value, y = 0), color = ev$river, alpha = 0.5, shape = 17, size = 2) +
+  geom_point(data = df_maxima, aes(x = value, y = 0), color = ev$rust, alpha = 0.5, shape = 17, size = 2) +
+  labs(x = "x", y = "Densité") +
+  mytheme()
+
+# Panneau 2 : distribution des moyennes
+p2 <- ggplot(df_means, aes(x = value)) +
+  geom_density(fill = ev$river, alpha = 0.5) +
+  labs(x = "Moyenne", y = "Densité") +
+  xlim(-1, 1) +
+  mytheme()
+  
+
+# Panneau 3 : distribution des maxima
+p3 <- ggplot(df_maxima, aes(x = value)) +
+  geom_density(fill = ev$rust, alpha = 0.5, adjust = 1) +
+  labs(x = "Valeur extrême (maxima)", y = "Densité") +
+  mytheme()
+
+# afficher les graphiques
+p1; p2; p3
+```
+
+
+
+## AVE : analyse des valeurs extrêmes
+
+::: {.margin-note}
+::: {.callout-note}
+L'**AVE** repose sur la **TVE**
+:::
+:::
+
+### 🌊 L'AVE en hydrologie
+
+L'AVE est un outil statistique puissant pour analyser les événements rares en hydrologie et en science du climat. Elle porte sur la fréquence et l'intensité des événements extrêmes.
+
+::: {.margin-note}
+::: {.callout-important}
+L'**indépendance (absence d'autocorrélation)** et la **stationnarité** des séries de valeurs extrêmes sont les hypothèses sous-jacentes de l'AVE.
+:::
+:::
+
+### 📌 Concepts clés de l'AVE
+
+#### 📈 L'approche par maxima par blocs
+Elle sélectionne la valeur maximale dans des blocs de temps fixes (par exemple le débit ou la pluie maximale annuelle) → ajustement de lois comme la Gumbel ou la GEV.
+
+#### 📉 La méthode des dépassements de seuil (POT)
+Elle considère tous les événements dépassant un seuil prédéfini → plus de données → ajustement de la loi de Pareto généralisée (GPD).
+
+### 🎯 Objectifs de l'AVE
+
+🔁 **Estimer des périodes de retour** : évaluer l'intensité d'événements rares dépassés, en moyenne, une fois tous les N ans (par exemple, un événement centennal correspond à une probabilité annuelle de dépassement de 1 %).
+
+📊 **Construire des courbes de fréquence** : ajuster des lois statistiques (par exemple GEV, Gumbel, log-Pearson de type III) aux extrêmes observés pour relier l'ampleur d'un événement à sa probabilité de dépassement.
+
+🧰 **Appuyer un dimensionnement fondé sur le risque** : éclairer les critères de conception en ingénierie (par exemple pour les barrages, digues et réseaux de drainage) à partir de seuils extrêmes scientifiquement justifiés.
+
+### 🏗️ Applications concrètes de l'AVE
+
+🏞️ **Dimensionnement des infrastructures :** concevoir barrages, ponts et buses à partir des débits extrêmes attendus.
+
+💧 **Gestion des ressources en eau :** planifier face aux sécheresses, gérer les réservoirs et assurer un usage durable.
+
+⚠️ **Évaluation et planification des risques :** élaborer le zonage des zones inondables et des stratégies de réduction des risques de catastrophe.
+
+🧭 **Politiques et adaptation au climat :** éclairer les stratégies publiques et les systèmes d'alerte précoce dans un climat qui change.
+
+## Objectifs pratiques de ce module
+
+📊 **Appliquer les approches d'échantillonnage des événements extrêmes**
+
+Utiliser les maxima annuels et les dépassements de seuil (POT), y compris le choix du seuil et la décorrélation pour identifier des événements indépendants.
+
+📈 **Comprendre la détection de tendances dans les séries de débits extrêmes**
+
+Se familiariser avec les méthodes statistiques d'identification des tendances dans les extrêmes hydrométéorologiques.
+
+🧪 **Comparer les techniques non paramétriques et paramétriques**
+
+Mettre en œuvre et comparer le test non paramétrique (par exemple Mann-Kendall) et des modèles paramétriques (fondés sur une loi) comme la loi des valeurs extrêmes généralisée (GEV) et la loi de Pareto généralisée (GPD) dans un cadre non stationnaire.
+
+🔍 **Interpréter la significativité statistique**
+
+Évaluer la fiabilité et le sens des résultats de détection de tendance sous différentes hypothèses statistiques.
+
+💻 **Utiliser des packages R libres**
+
+Appliquer toutes les méthodes en pratique avec des outils reproductibles et libres dans l'[environnement R](https://www.r-project.org/).
+
+
+
+## Références
+
+
+::: {#refs}
+:::
+
+::: {.course-nav}
+[[Précédent]{.dir}[Chapitre 1 : Détection de tendances]{.ttl}](01-introduction.fr.qmd){.prev}
+[[Suivant]{.dir}[Chapitre 3 : Données, logiciels et installation]{.ttl}](03-setup.fr.qmd){.next}
+:::

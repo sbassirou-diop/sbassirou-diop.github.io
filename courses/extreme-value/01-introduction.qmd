@@ -3,6 +3,10 @@ pagetitle: "Trend detection in hydrological extremes | Extreme value course"
 description: "Why trends matter for hydrological extremes, and the non-parametric and parametric ways of detecting them."
 ---
 
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[Français](01-introduction.fr.qmd){lang=fr hreflang=fr}
+:::
+
 ::: {.course-top}
 [Extreme value course · Chapter 1 of 5]{.kicker}
 

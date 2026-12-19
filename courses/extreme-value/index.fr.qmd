@@ -1,0 +1,154 @@
+---
+pagetitle: "Introduction à l'analyse des valeurs extrêmes | Cours"
+description: "Un tutoriel pratique sur la modélisation statistique des extrêmes hydrologiques avec R : détection de tendances, maxima par blocs, dépassements de seuil et quantiles de crue."
+image: hero.webp
+page-layout: full
+lang: fr
+---
+
+::: {style="text-align:right; margin:0 0 .5rem;"}
+[English](index.qmd){lang=en hreflang=en}
+:::
+
+::: {.hero-split}
+::: {.course-hero}
+[Cours ouvert · Analyse des valeurs extrêmes]{.kicker}
+
+# Introduction à l'analyse des valeurs extrêmes
+
+::: {.lead-in}
+Un tutoriel pratique sur la modélisation statistique des extrêmes hydrologiques. À partir de 62 ans de débits journaliers, vous allez échantillonner des crues, tester la présence de tendances, ajuster des lois des valeurs extrêmes avec R et estimer des niveaux de retour, c'est-à-dire les crues attendues une fois tous les 10, 20, 50 ou 100 ans.
+:::
+
+::: {.btn-cv}
+[Commencer par le chapitre 1](01-introduction.fr.qmd) [Télécharger les données](#data){.alt}
+:::
+
+::: {.hero-authors}
+**Yves Tramblay** ([ORCID](http://orcid.org/0000-0003-0481-5330){.orcid-icon aria-label="ORCID"}), IRD\
+**S. Bassirou Diop** ([ORCID](https://orcid.org/0009-0002-8743-3660){.orcid-icon aria-label="ORCID"}), IMT Alès, Espace-Dev
+:::
+:::
+
+::: {.hero-figure .compact}
+![Distribution des maxima annuels et son niveau de retour décennal.](hero.webp){fig-alt="Une courbe de densité de probabilité asymétrique des maxima annuels, avec sa queue supérieure ombrée et le niveau de retour décennal marqué, à côté de la formule de la loi des valeurs extrêmes généralisée."}
+:::
+:::
+
+::: {.facts}
+::: {}
+**Format**\
+Travaux pratiques, 5 chapitres
+:::
+::: {}
+**Outils**\
+R, RStudio, extRemes
+:::
+::: {}
+**Données**\
+Débits journaliers, 1958 à 2020
+:::
+::: {}
+**Méthodes**\
+Maxima par blocs, POT
+:::
+:::
+
+## Ce que vous allez apprendre
+
+::: {.cards}
+::: {.card}
+### Échantillonner les événements extrêmes
+Extraire les maxima annuels et les pics indépendants au-dessus d'un seuil avec une décorrélation en temps et en amplitude, et vérifier que les événements échantillonnés sont indépendants.
+:::
+::: {.card}
+### Détecter des tendances
+Tester une tendance avec le test non paramétrique de Mann-Kendall et la pente de Sen, et avec des lois non stationnaires comparées par un test du rapport de vraisemblance.
+:::
+::: {.card}
+### Ajuster des lois
+Ajuster les lois GEV et de Gumbel aux maxima annuels et la loi de Pareto généralisée aux dépassements de seuil, et choisir entre les modèles avec l'AIC et le BIC.
+:::
+::: {.card}
+### Estimer des quantiles de crue
+Calculer des niveaux de retour avec leurs intervalles de confiance, en contexte stationnaire ou non stationnaire, et comparer les deux approches d'échantillonnage.
+:::
+:::
+
+## Les cinq chapitres
+
+::: {.chapters}
+::: {.chapter}
+[1]{.num}
+
+::: {}
+### [Détection de tendances dans les extrêmes hydrologiques](01-introduction.fr.qmd)
+Ce qu'est une tendance, et les façons non paramétriques et paramétriques d'en détecter une.
+
+[Tendance · Mann-Kendall · pente de Sen]{.tags}
+:::
+:::
+::: {.chapter}
+[2]{.num}
+
+::: {}
+### [Vue d'ensemble et concepts clés](02-overview.fr.qmd)
+La théorie des valeurs extrêmes, l'analyse des valeurs extrêmes en hydrologie, les deux approches d'échantillonnage et les objectifs des travaux pratiques.
+
+[TVE · période de retour · maxima par blocs · POT]{.tags}
+:::
+:::
+::: {.chapter}
+[3]{.num}
+
+::: {}
+### [Données, logiciels et installation](03-setup.fr.qmd)
+Télécharger la série de débits, installer R et RStudio ainsi que les packages utilisés dans les chapitres.
+
+[R · RStudio · extRemes · trend]{.tags}
+:::
+:::
+::: {.chapter}
+[4]{.num}
+
+::: {}
+### [Maxima par blocs](04-block-maxima.fr.qmd)
+Extraire les maxima annuels, tester l'indépendance et la tendance, ajuster les lois GEV et de Gumbel, et estimer des quantiles de crue.
+
+[GEV · Gumbel · AIC · test de déviance]{.tags}
+:::
+:::
+::: {.chapter}
+[5]{.num}
+
+::: {}
+### [Dépassements de seuil](05-pot.fr.qmd)
+Décorréler les pics, choisir le seuil, ajuster la loi de Pareto généralisée et comparer les quantiles avec ceux des maxima par blocs.
+
+[GPD · décorrélation · seuil · niveaux de retour]{.tags}
+:::
+:::
+:::
+
+## Les données {#data}
+
+Les travaux pratiques utilisent les débits journaliers de **la Drôme à Luc-en-Diois**, un bassin versant de 194 km² en France. La série va du 1er août 1958 au 31 décembre 2020. La station est décrite sur le [site HydroPortail](https://www.hydro.eaufrance.fr/sitehydro/V4214010/fiche).
+
+::: {.btn-cv}
+[Télécharger les données (CSV)](data/discharge.csv){download="discharge.csv"}
+:::
+
+Le fichier a quatre colonnes : l'année, le mois, le jour et le débit en m³/s. Enregistrez-le dans un dossier nommé `data`, à côté de vos scripts.
+
+## Avant de commencer
+
+- Un ordinateur sous Windows, macOS ou Linux.
+- Des notions de base en statistiques (distributions, tests d'hypothèses). Aucune expérience de R n'est requise : le chapitre 3 explique comment l'installer.
+- [R](https://www.r-project.org/) et [RStudio](https://posit.co/download/rstudio-desktop/), tous deux gratuits.
+
+Les commentaires et corrections sont les bienvenus.
+
+::: {.course-nav}
+[[Précédent]{.dir}[Cours et guides]{.ttl}](../../fr/courses.qmd){.prev}
+[[Suivant]{.dir}[Chapitre 1 : Détection de tendances]{.ttl}](01-introduction.fr.qmd){.next}
+:::
