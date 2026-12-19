@@ -17,7 +17,7 @@ lang: fr
 # Introduction à l'analyse des valeurs extrêmes
 
 ::: {.lead-in}
-Un tutoriel pratique sur la modélisation statistique des extrêmes hydrologiques. À partir de 62 ans de débits journaliers, vous allez échantillonner des crues, tester la présence de tendances, ajuster des lois des valeurs extrêmes avec R et estimer des niveaux de retour, c'est-à-dire les crues attendues une fois tous les 10, 20, 50 ou 100 ans.
+Un tutoriel pratique sur la modélisation statistique des extrêmes hydrologiques. À partir d'une chronique de 62 ans de débits journaliers, vous constituerez un échantillon de crues (maxima annuels ou dépassements de seuil), testerez la stationnarité de la série (test de Mann-Kendall, par exemple), ajusterez des lois de valeurs extrêmes (GEV, Pareto généralisée) sous R, puis estimerez les niveaux de retour associés aux périodes de retour de 10, 20, 50 et 100 ans, c'est-à-dire les débits dont la probabilité annuelle de dépassement vaut respectivement 1/10, 1/20, 1/50 et 1/100.
 :::
 
 ::: {.btn-cv}
